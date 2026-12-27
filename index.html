@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Помощник репетитора — v2 (Часть 1)</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #f4f5f7);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text-color: var(--tg-theme-text-color, #1c1c1e);
+      --hint-color: var(--tg-theme-hint-color, #8e8e93);
+      --button-color: var(--tg-theme-button-color, #2481cc);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --border-color: rgba(142, 142, 147, 0.2);
+      --green: #28a745;
+      --green-bg: rgba(40, 167, 69, 0.12);
+      --yellow: #e09b00;
+      --yellow-bg: rgba(255, 193, 7, 0.16);
+      --red: #dc3545;
+      --red-bg: rgba(220, 53, 69, 0.12);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding-bottom: 84px;
+      line-height: 1.4;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: var(--secondary-bg);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .badge-plan {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--border-color);
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .badge-plan.pro {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      color: #000;
+    }
+
+    .container {
+      padding: 14px 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .card {
+      background-color: var(--secondary-bg);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--hint-color);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .status-green { background: var(--green-bg); color: var(--green); }
+    .status-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .status-red { background: var(--red-bg); color: var(--red); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      background-color: var(--button-color);
+      color: var(--button-text);
+      width: 100%;
+    }
+
+    .btn:active { opacity: 0.75; }
+    .btn-sm { padding: 8px 10px; font-size: 13px; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+    }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red-bg); color: var(--red); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--secondary-bg);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    .date-bar button {
+      background: var(--bg-color);
+      border: none;
+      color: var(--text-color);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background-color: var(--secondary-bg);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: var(--hint-color);
+      font-size: 11px;
+      font-weight: 500;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--button-color);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--secondary-bg);
+      width: 100%;
+      max-width: 600px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 28px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-close {
+      background: var(--bg-color);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--hint-color);
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 15px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--secondary-bg);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .day-section {
+      margin-bottom: 16px;
+    }
+
+    .day-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--hint-color);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .free-window {
+      font-size: 12px;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    .debtor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .debtor-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="header-title">Сегодня</h1>
+    <div id="plan-badge" class="badge-plan" onclick="openPaywall()">Тариф: Free (до 3)</div>
+  </header>
+
+  <div class="container">
+    <!-- ВКЛАДКА 1: СЕГОДНЯ -->
+    <section id="tab-today" class="tab-view active">
+      <div class="date-bar">
+        <button onclick="changeDate(-1)">‹</button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="position:relative; cursor:pointer; font-weight:600; font-size:15px;">
+            <span id="current-date-label">Сегодня</span> 📅
+            <input type="date" id="date-picker-input" onchange="pickDate(this.value)" style="position:absolute; inset:0; opacity:0; width:100%; cursor:pointer;" />
+          </label>
+          <button id="btn-go-today" onclick="goToday()" style="width:auto; padding:0 10px; font-size:12px; display:none; background:var(--button-color); color:var(--button-text);">Сегодня</button>
+        </div>
+        <button onclick="changeDate(1)">›</button>
+      </div>
+      <div id="today-list"></div>
+      <button class="btn btn-outline" style="margin-top: 8px;" onclick="openExtraModal()">+ Добавить разовый урок на этот день</button>
+    </section>
+
+    <!-- ВКЛАДКА 2: УЧЕНИКИ -->
+    <section id="tab-students" class="tab-view">
+      <button class="btn" style="margin-bottom: 14px;" onclick="handleAddStudentClick()">+ Добавить ученика</button>
+      <div id="students-list"></div>
+    </section>
+
+    <!-- ВКЛАДКА 3: РАСПИСАНИЕ -->
+    <section id="tab-schedule" class="tab-view">
+      <button class="btn" style="margin-bottom: 14px;" onclick="openModal('modal-slot')">+ Добавить регулярный слот</button>
+      <div id="schedule-list"></div>
+    </section>
+
+    <!-- ВКЛАДКА 4: ФИНАНСЫ И БЭКАП -->
+    <section id="tab-finance" class="tab-view">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="card-subtitle">Заработано за месяц</div>
+          <div class="stat-value" id="stat-earned">0 ₽</div>
+        </div>
+        <div class="stat-box">
+          <div class="card-subtitle">Прогноз до конца мес.</div>
+          <div class="stat-value" style="color: var(--green);" id="stat-forecast">0 ₽</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 8px;">Требуют оплаты (0 уроков или долг)</div>
+        <div id="debtors-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 6px;">Резервное копирование</div>
+        <div class="card-subtitle" style="margin-bottom: 12px;">
+          Все данные хранятся локально в вашем браузере / Telegram. Сохраняйте резервную копию раз в неделю, чтобы не потерять базу.
+        </div>
+        <div class="btn-row-2">
+          <button class="btn btn-outline" onclick="exportBackup()">⬇ Экспорт (JSON)</button>
+          <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">⬆ Импорт (JSON)</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 6px;">Управление подпиской (Тест монетизации)</div>
+        <div class="card-subtitle" style="margin-bottom: 10px;">
+          Переключатель для тестирования лимита в 3 ученика на бесплатном тарифе.
+        </div>
+        <button class="btn btn-sm btn-outline" id="toggle-pro-btn" onclick="toggleProMode()">Активировать Pro (тест)</button>
+      </div>
+    </section>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('today', 'Сегодня', this)">
+      <span class="nav-icon">📅</span>
+      <span>Сегодня</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('students', 'Ученики', this)">
+      <span class="nav-icon">🎓</span>
+      <span>Ученики</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('schedule', 'Расписание', this)">
+      <span class="nav-icon">🗓</span>
+      <span>Расписание</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('finance', 'Финансы', this)">
+      <span class="nav-icon">💰</span>
+      <span>Финансы</span>
+    </button>
+  </nav>
+
+  <!-- Модальное окно: Ученик -->
+  <div id="modal-student" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="student-modal-title">Новый ученик</h3>
+        <button class="modal-close" onclick="closeModal('modal-student')">✕</button>
+      </div>
+      <input type="hidden" id="st-id" />
+      <div class="form-group">
+        <label>Имя ученика *</label>
+        <input type="text" id="st-name" placeholder="Например: Артём Смирнов" />
+      </div>
+      <div class="form-group">
+        <label>Предмет</label>
+        <input type="text" id="st-subject" placeholder="Например: Английский язык" />
+      </div>
+      <div class="form-group">
+        <label>Стоимость 1 занятия (₽) *</label>
+        <input type="number" id="st-price" placeholder="1500" />
+      </div>
+      <div class="form-group">
+        <label>Длительность занятия</label>
+        <select id="st-duration">
+          <option value="30">30 минут</option>
+          <option value="45">45 минут</option>
+          <option value="60" selected>60 минут (1 час)</option>
+          <option value="90">90 минут (1.5 часа)</option>
+          <option value="120">120 минут (2 часа)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Начальный баланс (кол-во оплаченных уроков)</label>
+        <input type="number" id="st-balance" value="0" />
+      </div>
+      <div class="form-group">
+        <label>Telegram (@username) или телефон</label>
+        <input type="text" id="st-contact" placeholder="@username или +79990000000" />
+      </div>
+      <div class="form-group">
+        <label>Заметка</label>
+        <textarea id="st-note" rows="2" placeholder="Цель занятий, уровень, ссылки..."></textarea>
+      </div>
+      <button class="btn" onclick="saveStudent()">Сохранить</button>
+      <button class="btn btn-red" id="btn-delete-student" style="margin-top:8px; display:none;" onclick="deleteCurrentStudent()">Удалить ученика</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Регулярный слот -->
+  <div id="modal-slot" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Регулярный урок</h3>
+        <button class="modal-close" onclick="closeModal('modal-slot')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Ученик</label>
+        <select id="slot-student"></select>
+      </div>
+      <div class="form-group">
+        <label>День недели</label>
+        <select id="slot-day">
+          <option value="1">Понедельник</option>
+          <option value="2">Вторник</option>
+          <option value="3">Среда</option>
+          <option value="4">Четверг</option>
+          <option value="5">Пятница</option>
+          <option value="6">Суббота</option>
+          <option value="0">Воскресенье</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Время начала</label>
+        <input type="time" id="slot-time" value="16:00" />
+      </div>
+      <button class="btn" onclick="saveSlot()">Добавить в расписание</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Разовый урок / Перенос -->
+  <div id="modal-extra-lesson" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="extra-modal-title">Разовый урок</h3>
+        <button class="modal-close" onclick="closeModal('modal-extra-lesson')">✕</button>
+      </div>
+      <input type="hidden" id="reschedule-lesson-id" />
+      <input type="hidden" id="reschedule-slot-id" />
+      <div class="form-group" id="extra-student-group">
+        <label>Ученик</label>
+        <select id="extra-student"></select>
+      </div>
+      <div class="form-group">
+        <label>Дата</label>
+        <input type="date" id="extra-date" />
+      </div>
+      <div class="form-group">
+        <label>Время</label>
+        <input type="time" id="extra-time" value="15:00" />
+      </div>
+      <button class="btn" onclick="saveExtraOrReschedule()">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Завершение урока (Тема и ДЗ) -->
+  <div id="modal-complete" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Завершить урок</h3>
+        <button class="modal-close" onclick="closeModal('modal-complete')">✕</button>
+      </div>
+      <input type="hidden" id="comp-lesson-id" />
+      <input type="hidden" id="comp-slot-id" />
+      <input type="hidden" id="comp-student-id" />
+      <input type="hidden" id="comp-time" />
+      <div class="form-group">
+        <label>Тема урока / Домашнее задание (необязательно)</label>
+        <textarea id="comp-homework" rows="3" placeholder="Например: Повторить Present Perfect, упр. 4–6 стр. 42"></textarea>
+      </div>
+      <button class="btn btn-green" onclick="confirmCompleteLesson()">✓ Подтвердить и списать 1 урок</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Paywall PRO -->
+  <div id="modal-paywall" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⭐ Помощник репетитора PRO</h3>
+        <button class="modal-close" onclick="closeModal('modal-paywall')">✕</button>
+      </div>
+      <p style="font-size: 14px; margin-bottom: 12px;">
+        На бесплатном тарифе доступно ведение до <b>3 учеников</b>. Перейдите на PRO, чтобы снять ограничения:
+      </p>
+      <ul style="font-size: 14px; padding-left: 18px; margin-bottom: 16px; line-height: 1.7;">
+        <li>✅ Неограниченное количество учеников</li>
+        <li>✅ Полная финансовая аналитика и прогноз дохода</li>
+        <li>✅ Быстрая отправка напоминаний об оплате в Telegram</li>
+        <li>✅ Приоритетная поддержка и обновления</li>
+      </ul>
+      <button class="btn" onclick="activateProFromPaywall()">Подключить PRO — 299 ₽ / мес</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Скопировано!</div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let isPro = localStorage.getItem('tutor_is_pro') === 'true';
+    const FREE_STUDENT_LIMIT = 3;
+    let selectedDate = new Date();
+    let db;
+
+    const DAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+    const ORDERED_DAYS = [1, 2, 3, 4, 5, 6, 0];
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('TutorAssistantDB', 1);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains('students')) {
+            database.createObjectStore('students', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('slots')) {
+            database.createObjectStore('slots', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('lessons')) {
+            database.createObjectStore('lessons', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+      });
+    }
+
+    function dbPut(storeName, item) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(item);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function dbDelete(storeName, id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function seedDemoData() {
+      const students = await dbGetAll('students');
+      if (students.length === 0 && !localStorage.getItem('tutor_seeded')) {
+        const s1 = { id: 'st_1', name: 'Анна Морозова', subject: 'Математика (ЕГЭ)', price: 1800, duration: 60, balance: 1, contact: '@anna_m', note: 'Готовимся к профилю, упор на 2 часть' };
+        const s2 = { id: 'st_2', name: 'Максим Волков', subject: 'Английский язык', price: 1500, duration: 90, balance: 4, contact: '+79991234567', note: 'Уровень B1, разговорная практика' };
+        await dbPut('students', s1);
+        await dbPut('students', s2);
+
+        const todayDow = new Date().getDay();
+        await dbPut('slots', { id: 'sl_1', studentId: 'st_1', dayOfWeek: todayDow, time: '16:00' });
+        await dbPut('slots', { id: 'sl_2', studentId: 'st_2', dayOfWeek: todayDow, time: '18:30' });
+        localStorage.setItem('tutor_seeded', 'true');
+      }
+    }
+
+    function formatDateISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateHuman(date) {
+      const todayISO = formatDateISO(new Date());
+      const targetISO = formatDateISO(date);
+      const dayName = DAYS_FULL[date.getDay()];
+      const dStr = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+      return todayISO === targetISO ? `Сегодня, ${dStr}` : `${dayName}, ${dStr}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function switchTab(tabId, title, btnEl) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.getElementById('header-title').textContent = title;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderAll();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function getBalanceBadge(balance) {
+      if (balance <= 0) {
+        return `<span class="status-pill status-red">Долг (${balance} ур.)</span>`;
+      } else if (balance === 1) {
+        return `<span class="status-pill status-yellow">Последний урок (1)</span>`;
+      } else {
+        return `<span class="status-pill status-green">Оплачено: ${balance} ур.</span>`;
+      }
+    }
+    // --- ВКЛАДКА 1: СЕГОДНЯ ---
+    function changeDate(delta) {
+      selectedDate.setDate(selectedDate.getDate() + delta);
+      renderToday();
+    }
+
+    function goToday() {
+      selectedDate = new Date();
+      renderToday();
+    }
+
+    function pickDate(val) {
+      if (!val) return;
+      const [y, m, d] = val.split('-').map(Number);
+      selectedDate = new Date(y, m - 1, d);
+      renderToday();
+    }
+
+    async function renderToday() {
+      document.getElementById('current-date-label').textContent = formatDateHuman(selectedDate);
+      const todayISO = formatDateISO(new Date());
+      const currentISO = formatDateISO(selectedDate);
+      document.getElementById('date-picker-input').value = currentISO;
+      document.getElementById('btn-go-today').style.display = todayISO === currentISO ? 'none' : 'inline-flex';
+
+      const dow = selectedDate.getDay();
+      const [students, slots, lessons] = await Promise.all([
+        dbGetAll('students'),
+        dbGetAll('slots'),
+        dbGetAll('lessons')
+      ]);
+
+      const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+      const dayLessons = lessons.filter(l => l.date === currentISO);
+      const daySlots = slots.filter(s => Number(s.dayOfWeek) === dow);
+
+      const combined = [...dayLessons];
+      for (const slot of daySlots) {
+        const exists = dayLessons.some(l => l.slotId === slot.id);
+        if (!exists && studentMap[slot.studentId]) {
+          combined.push({
+            id: `virtual_${slot.id}_${currentISO}`,
+            slotId: slot.id,
+            studentId: slot.studentId,
+            date: currentISO,
+            time: slot.time,
+            status: 'scheduled',
+            isVirtual: true
+          });
+        }
+      }
+
+      combined.sort((a, b) => a.time.localeCompare(b.time));
+      const listEl = document.getElementById('today-list');
+
+      if (combined.length === 0) {
+        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--hint-color); padding:28px 14px;">На этот день занятий нет 🎉</div>`;
+        return;
+      }
+
+      listEl.innerHTML = combined.map(item => {
+        const st = studentMap[item.studentId];
+        if (!st) return '';
+
+        const hwHtml = item.homework
+          ? `<div style="margin-top:8px; font-size:13px; background:var(--bg-color); padding:8px 10px; border-radius:8px;">📚 <b>Тема / ДЗ:</b> ${item.homework}</div>`
+          : '';
+
+        let statusFooter = '';
+        if (item.status === 'completed') {
+          statusFooter = `
+            ${hwHtml}
+            <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; color:var(--green); font-weight:600;">✅ Урок проведен (+${item.price} ₽)</span>
+              <button class="btn btn-sm btn-outline" style="width:auto; padding:5px 10px; font-size:12px;" onclick="revertLesson('${item.id}')">↩ Вернуть в план</button>
+            </div>
+          `;
+        } else if (item.status === 'canceled') {
+          statusFooter = `
+            <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; color:var(--hint-color);">❌ Урок отменен</span>
+              <button class="btn btn-sm btn-outline" style="width:auto; padding:5px 10px; font-size:12px;" onclick="revertLesson('${item.id}')">↩ Вернуть в план</button>
+            </div>
+          `;
+        } else if (item.status === 'rescheduled') {
+          statusFooter = `
+            <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; color:var(--yellow);">➡ Перенесен на другой день</span>
+              <button class="btn btn-sm btn-outline" style="width:auto; padding:5px 10px; font-size:12px;" onclick="revertLesson('${item.id}')">↩ Вернуть в план</button>
+            </div>
+          `;
+        } else {
+          statusFooter = `
+            <div class="btn-row">
+              <button class="btn btn-sm btn-green" onclick="openCompleteModal('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}')">✓ Проведен</button>
+              <button class="btn btn-sm btn-outline" onclick="openReschedule('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}')">↻ Перенос</button>
+              <button class="btn btn-sm btn-red" onclick="cancelLesson('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}')">✕ Отмена</button>
+            </div>
+          `;
+        }
+
+        const duration = st.duration || 60;
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${item.time} — ${st.name}</div>
+                <div class="card-subtitle">${st.subject || 'Занятие'} • ${duration} мин • ${st.price} ₽</div>
+              </div>
+              ${getBalanceBadge(st.balance)}
+            </div>
+            ${statusFooter}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCompleteModal(lessonId, slotId, studentId, time) {
+      document.getElementById('comp-lesson-id').value = lessonId;
+      document.getElementById('comp-slot-id').value = slotId;
+      document.getElementById('comp-student-id').value = studentId;
+      document.getElementById('comp-time').value = time;
+      document.getElementById('comp-homework').value = '';
+      openModal('modal-complete');
+    }
+
+    async function confirmCompleteLesson() {
+      const lessonId = document.getElementById('comp-lesson-id').value;
+      const slotId = document.getElementById('comp-slot-id').value;
+      const studentId = document.getElementById('comp-student-id').value;
+      const time = document.getElementById('comp-time').value;
+      const homework = document.getElementById('comp-homework').value.trim();
+
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      st.balance -= 1;
+      await dbPut('students', st);
+
+      const finalId = lessonId.startsWith('virtual_') ? 'les_' + Date.now() : lessonId;
+      await dbPut('lessons', {
+        id: finalId,
+        slotId: slotId || null,
+        studentId,
+        date: formatDateISO(selectedDate),
+        time,
+        status: 'completed',
+        price: Number(st.price),
+        homework
+      });
+
+      closeModal('modal-complete');
+      showToast(`Проведено! Остаток: ${st.balance} ур.`);
+      renderAll();
+    }
+
+    async function revertLesson(lessonId) {
+      const lessons = await dbGetAll('lessons');
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      if (lesson.status === 'completed') {
+        const students = await dbGetAll('students');
+        const st = students.find(s => s.id === lesson.studentId);
+        if (st) {
+          st.balance += 1;
+          await dbPut('students', st);
+        }
+      }
+
+      if (lesson.slotId) {
+        await dbDelete('lessons', lessonId);
+      } else {
+        lesson.status = 'scheduled';
+        lesson.price = 0;
+        lesson.homework = '';
+        await dbPut('lessons', lesson);
+      }
+
+      showToast('Статус сброшен, урок возвращен в план');
+      renderAll();
+    }
+
+    async function cancelLesson(lessonId, slotId, studentId, time) {
+      const finalId = lessonId.startsWith('virtual_') ? 'les_' + Date.now() : lessonId;
+      await dbPut('lessons', {
+        id: finalId,
+        slotId: slotId || null,
+        studentId,
+        date: formatDateISO(selectedDate),
+        time,
+        status: 'canceled',
+        price: 0
+      });
+      showToast('Урок отменен (баланс не списан)');
+      renderAll();
+    }
+
+    function openExtraModal() {
+      document.getElementById('extra-modal-title').textContent = 'Разовый урок';
+      document.getElementById('reschedule-lesson-id').value = '';
+      document.getElementById('reschedule-slot-id').value = '';
+      document.getElementById('extra-student-group').style.display = 'block';
+      document.getElementById('extra-date').value = formatDateISO(selectedDate);
+      document.getElementById('extra-time').value = '15:00';
+      openModal('modal-extra-lesson');
+    }
+
+    function openReschedule(lessonId, slotId, studentId, time) {
+      document.getElementById('extra-modal-title').textContent = 'Перенести занятие';
+      document.getElementById('reschedule-lesson-id').value = lessonId;
+      document.getElementById('reschedule-slot-id').value = slotId;
+      document.getElementById('extra-student').value = studentId;
+      document.getElementById('extra-student-group').style.display = 'none';
+      const tomorrow = new Date(selectedDate);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      document.getElementById('extra-date').value = formatDateISO(tomorrow);
+      document.getElementById('extra-time').value = time;
+      openModal('modal-extra-lesson');
+    }
+
+    async function saveExtraOrReschedule() {
+      const oldLessonId = document.getElementById('reschedule-lesson-id').value;
+      const slotId = document.getElementById('reschedule-slot-id').value;
+      const studentId = document.getElementById('extra-student').value;
+      const newDate = document.getElementById('extra-date').value;
+      const newTime = document.getElementById('extra-time').value;
+
+      if (!studentId || !newDate || !newTime) return;
+
+      if (oldLessonId) {
+        const finalOldId = oldLessonId.startsWith('virtual_') ? 'les_old_' + Date.now() : oldLessonId;
+        await dbPut('lessons', {
+          id: finalOldId,
+          slotId: slotId || null,
+          studentId,
+          date: formatDateISO(selectedDate),
+          time: newTime,
+          status: 'rescheduled',
+          price: 0
+        });
+      }
+
+      await dbPut('lessons', {
+        id: 'les_' + Date.now(),
+        slotId: null,
+        studentId,
+        date: newDate,
+        time: newTime,
+        status: 'scheduled',
+        price: 0
+      });
+
+      document.getElementById('reschedule-lesson-id').value = '';
+      document.getElementById('reschedule-slot-id').value = '';
+      document.getElementById('extra-student-group').style.display = 'block';
+      document.getElementById('extra-modal-title').textContent = 'Разовый урок';
+
+      closeModal('modal-extra-lesson');
+      showToast(oldLessonId ? 'Урок перенесен' : 'Разовый урок добавлен');
+      renderAll();
+    }
+
+    // --- ВКЛАДКА 2: УЧЕНИКИ ---
+    async function handleAddStudentClick() {
+      const students = await dbGetAll('students');
+      if (!isPro && students.length >= FREE_STUDENT_LIMIT) {
+        openPaywall();
+        return;
+      }
+      document.getElementById('student-modal-title').textContent = 'Новый ученик';
+      document.getElementById('st-id').value = '';
+      document.getElementById('st-name').value = '';
+      document.getElementById('st-subject').value = '';
+      document.getElementById('st-price').value = '';
+      document.getElementById('st-duration').value = '60';
+      document.getElementById('st-balance').value = '0';
+      document.getElementById('st-contact').value = '';
+      document.getElementById('st-note').value = '';
+      document.getElementById('btn-delete-student').style.display = 'none';
+      openModal('modal-student');
+    }
+
+    async function editStudent(id) {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      document.getElementById('student-modal-title').textContent = 'Редактировать ученика';
+      document.getElementById('st-id').value = st.id;
+      document.getElementById('st-name').value = st.name;
+      document.getElementById('st-subject').value = st.subject || '';
+      document.getElementById('st-price').value = st.price;
+      document.getElementById('st-duration').value = String(st.duration || 60);
+      document.getElementById('st-balance').value = st.balance;
+      document.getElementById('st-contact').value = st.contact || '';
+      document.getElementById('st-note').value = st.note || '';
+      document.getElementById('btn-delete-student').style.display = 'block';
+      openModal('modal-student');
+    }
+
+    async function saveStudent() {
+      const id = document.getElementById('st-id').value || 'st_' + Date.now();
+      const name = document.getElementById('st-name').value.trim();
+      const price = Number(document.getElementById('st-price').value);
+      if (!name || !price) {
+        showToast('Укажите имя и цену урока');
+        return;
+      }
+
+      await dbPut('students', {
+        id,
+        name,
+        subject: document.getElementById('st-subject').value.trim(),
+        price,
+        duration: Number(document.getElementById('st-duration').value || 60),
+        balance: Number(document.getElementById('st-balance').value || 0),
+        contact: document.getElementById('st-contact').value.trim(),
+        note: document.getElementById('st-note').value.trim()
+      });
+
+      closeModal('modal-student');
+      showToast('Ученик сохранен');
+      renderAll();
+    }
+
+    async function deleteCurrentStudent() {
+      const id = document.getElementById('st-id').value;
+      if (!id) return;
+      if (!confirm('Удалить ученика и все его регулярные уроки из расписания?')) return;
+
+      await dbDelete('students', id);
+      const slots = await dbGetAll('slots');
+      for (const s of slots) {
+        if (s.studentId === id) await dbDelete('slots', s.id);
+      }
+
+      closeModal('modal-student');
+      showToast('Ученик удален');
+      renderAll();
+    }
+
+    async function topUpBalance(id, count) {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.balance += count;
+      await dbPut('students', st);
+      showToast(`Баланс пополнен на +${count} ур.`);
+      renderAll();
+    }
+
+    async function sendPaymentReminder(studentId) {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      const debtLessons = st.balance < 0 ? Math.abs(st.balance) : 4;
+      const sum = debtLessons * st.price;
+      const text = st.balance < 0
+        ? `Здравствуйте! Напоминаю об оплате прошедших занятий (${st.name}): к оплате ${debtLessons} ур. × ${st.price} ₽ = ${sum} ₽. Спасибо!`
+        : `Здравствуйте! У ${st.name} заканчиваются оплаченные занятия (остаток: ${st.balance} ур.). Для продления абонемента на 4 урока сумма составит ${4 * st.price} ₽. Спасибо!`;
+
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(text); } catch (e) {}
+      }
+
+      const contact = (st.contact || '').trim();
+      if (contact.startsWith('@') && contact.length > 1) {
+        const username = contact.slice(1);
+        const url = `https://t.me/${username}?text=${encodeURIComponent(text)}`;
+        if (tg && tg.openTelegramLink) {
+          tg.openTelegramLink(url);
+        } else {
+          window.open(url, '_blank');
+        }
+        showToast('Открываем диалог в Telegram...');
+      } else {
+        showToast('Шаблон напоминания скопирован в буфер!');
+      }
+    }
+
+    async function renderStudents() {
+      const students = await dbGetAll('students');
+      const listEl = document.getElementById('students-list');
+
+      const optionsHtml = students.map(s => `<option value="${s.id}">${s.name} (${s.price} ₽)</option>`).join('');
+      document.getElementById('slot-student').innerHTML = optionsHtml;
+      document.getElementById('extra-student').innerHTML = optionsHtml;
+
+      if (students.length === 0) {
+        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--hint-color);">Список учеников пуст</div>`;
+        return;
+      }
+
+      listEl.innerHTML = students.map(st => {
+        const duration = st.duration || 60;
+        const contactLink = st.contact
+          ? (st.contact.startsWith('@')
+              ? `<a href="https://t.me/${st.contact.slice(1)}" target="_blank" style="color:var(--button-color); text-decoration:none;">${st.contact}</a>`
+              : `<span>${st.contact}</span>`)
+          : '';
+
+        const remindLabel = (st.contact || '').trim().startsWith('@')
+          ? '✈️ Напомнить в Telegram'
+          : '📋 Скопировать напоминание';
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" onclick="editStudent('${st.id}')" style="cursor:pointer;">${st.name} ✎</div>
+                <div class="card-subtitle">${st.subject || 'Без предмета'} • ${duration} мин • ${st.price} ₽/ур. ${contactLink ? '• ' + contactLink : ''}</div>
+              </div>
+              ${getBalanceBadge(st.balance)}
+            </div>
+            ${st.note ? `<div style="font-size:13px; color:var(--hint-color); margin-bottom:10px;">📝 ${st.note}</div>` : ''}
+            <div style="font-size:12px; color:var(--hint-color); margin-bottom:6px;">Пополнить баланс:</div>
+            <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
+              <button class="btn btn-sm btn-outline" onclick="topUpBalance('${st.id}', 1)">+1 урок</button>
+              <button class="btn btn-sm btn-outline" onclick="topUpBalance('${st.id}', 4)">+4 урока</button>
+              <button class="btn btn-sm btn-outline" onclick="topUpBalance('${st.id}', 8)">+8 уроков</button>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="sendPaymentReminder('${st.id}')">${remindLabel}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- ВКЛАДКА 3: РАСПИСАНИЕ ---
+    async function saveSlot() {
+      const studentId = document.getElementById('slot-student').value;
+      const dayOfWeek = Number(document.getElementById('slot-day').value);
+      const time = document.getElementById('slot-time').value;
+      if (!studentId || !time) return;
+
+      await dbPut('slots', {
+        id: 'sl_' + Date.now(),
+        studentId,
+        dayOfWeek,
+        time
+      });
+
+      closeModal('modal-slot');
+      showToast('Добавлено в расписание');
+      renderAll();
+    }
+
+    async function deleteSlot(id) {
+      if (!confirm('Удалить этот регулярный урок из расписания?')) return;
+      await dbDelete('slots', id);
+      showToast('Слот удален');
+      renderAll();
+    }
+
+    function minutesToTime(totalMin) {
+      const h = Math.floor(totalMin / 60) % 24;
+      const m = totalMin % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    async function renderSchedule() {
+      const [students, slots] = await Promise.all([dbGetAll('students'), dbGetAll('slots')]);
+      const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+      const container = document.getElementById('schedule-list');
+
+      container.innerHTML = ORDERED_DAYS.map(dow => {
+        const daySlots = slots
+          .filter(s => Number(s.dayOfWeek) === dow && studentMap[s.studentId])
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        let windowsHtml = '';
+        for (let i = 0; i < daySlots.length - 1; i++) {
+          const st1 = studentMap[daySlots[i].studentId];
+          const dur1 = Number(st1.duration || 60);
+          const [h1, m1] = daySlots[i].time.split(':').map(Number);
+          const end1Min = h1 * 60 + m1 + dur1;
+
+          const [h2, m2] = daySlots[i + 1].time.split(':').map(Number);
+          const start2Min = h2 * 60 + m2;
+
+          const freeMin = start2Min - end1Min;
+          if (freeMin >= 60) {
+            windowsHtml += `<div class="free-window">🟢 Свободное окно (${freeMin} мин): ${minutesToTime(end1Min)} – ${daySlots[i + 1].time}</div>`;
+          }
+        }
+
+        const slotsHtml = daySlots.length > 0
+          ? daySlots.map(s => {
+              const st = studentMap[s.studentId];
+              const dur = st.duration || 60;
+              return `
+                <div class="card" style="padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <b>${s.time}</b> (${dur} мин) — ${st.name}
+                    <div class="card-subtitle">${st.subject || ''}</div>
+                  </div>
+                  <button class="btn btn-sm btn-red" style="width:auto;" onclick="deleteSlot('${s.id}')">Удалить</button>
+                </div>
+              `;
+            }).join('')
+          : `<div style="font-size:13px; color:var(--hint-color); padding:6px 0;">Свободный день</div>`;
+
+        return `
+          <div class="day-section">
+            <div class="day-title"><span>${DAYS_FULL[dow]}</span><span>${daySlots.length} ур.</span></div>
+            ${slotsHtml}
+            ${windowsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- ВКЛАДКА 4: ФИНАНСЫ И БЭКАП ---
+    async function renderFinance() {
+      const [students, slots, lessons] = await Promise.all([
+        dbGetAll('students'),
+        dbGetAll('slots'),
+        dbGetAll('lessons')
+      ]);
+      const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const currentMonthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      const completedThisMonth = lessons.filter(
+        l => l.status === 'completed' && l.date.startsWith(currentMonthPrefix)
+      );
+      const earned = completedThisMonth.reduce((sum, l) => sum + Number(l.price || 0), 0);
+
+      let forecastAdditional = 0;
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      for (let d = now.getDate(); d <= lastDay; d++) {
+        const iterDate = new Date(year, month, d);
+        const iso = formatDateISO(iterDate);
+        const dow = iterDate.getDay();
+
+        const dayLessons = lessons.filter(l => l.date === iso);
+        for (const l of dayLessons) {
+          if (l.status === 'scheduled' && studentMap[l.studentId]) {
+            forecastAdditional += Number(studentMap[l.studentId].price || 0);
+          }
+        }
+        const daySlots = slots.filter(s => Number(s.dayOfWeek) === dow);
+        for (const sl of daySlots) {
+          const hasRecord = dayLessons.some(l => l.slotId === sl.id);
+          if (!hasRecord && studentMap[sl.studentId]) {
+            forecastAdditional += Number(studentMap[sl.studentId].price || 0);
+          }
+        }
+      }
+
+      document.getElementById('stat-earned').textContent = `${earned.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('stat-forecast').textContent = `${(earned + forecastAdditional).toLocaleString('ru-RU')} ₽`;
+
+      const debtors = students.filter(s => Number(s.balance) <= 0);
+      const debtorsEl = document.getElementById('debtors-list');
+      if (debtors.length === 0) {
+        debtorsEl.innerHTML = `<div class="card-subtitle">Должников нет — у всех учеников положительный баланс 🎉</div>`;
+      } else {
+        debtorsEl.innerHTML = debtors.map(d => {
+          const label = d.balance < 0
+            ? `Долг: ${Math.abs(d.balance)} ур. (${Math.abs(d.balance) * d.price} ₽)`
+            : `Осталось: 0 ур.`;
+          return `
+            <div class="debtor-row">
+              <div>
+                <div style="font-weight:600; font-size:14px;">${d.name}</div>
+                <div style="font-size:12px; color:var(--red);">${label}</div>
+              </div>
+              <button class="btn btn-sm btn-outline" style="width:auto;" onclick="sendPaymentReminder('${d.id}')">Напомнить</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function exportBackup() {
+      const data = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        students: await dbGetAll('students'),
+        slots: await dbGetAll('slots'),
+        lessons: await dbGetAll('lessons')
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tutor_backup_${formatDateISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Файл бэкапа скачан');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data.students || !data.slots || !data.lessons) throw new Error('Неверный формат');
+          for (const s of data.students) await dbPut('students', s);
+          for (const sl of data.slots) await dbPut('slots', sl);
+          for (const l of data.lessons) await dbPut('lessons', l);
+          showToast('База успешно восстановлена!');
+          renderAll();
+        } catch (err) {
+          showToast('Ошибка чтения файла бэкапа');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- МОНЕТИЗАЦИЯ (PAYWALL) ---
+    function updatePlanUI() {
+      const badge = document.getElementById('plan-badge');
+      const toggleBtn = document.getElementById('toggle-pro-btn');
+      if (isPro) {
+        badge.textContent = 'Тариф: PRO ★';
+        badge.classList.add('pro');
+        toggleBtn.textContent = 'Вернуться на Free (тест)';
+      } else {
+        badge.textContent = 'Тариф: Free (до 3)';
+        badge.classList.remove('pro');
+        toggleBtn.textContent = 'Активировать PRO (тест)';
+      }
+    }
+
+    function openPaywall() {
+      if (!isPro) openModal('modal-paywall');
+    }
+
+    function activateProFromPaywall() {
+      isPro = true;
+      localStorage.setItem('tutor_is_pro', 'true');
+      updatePlanUI();
+      closeModal('modal-paywall');
+      showToast('Тариф PRO активирован!');
+    }
+
+    function toggleProMode() {
+      isPro = !isPro;
+      localStorage.setItem('tutor_is_pro', String(isPro));
+      updatePlanUI();
+      showToast(isPro ? 'Включен режим PRO' : 'Включен режим Free (лимит 3 ученика)');
+    }
+
+    async function renderAll() {
+      updatePlanUI();
+      document.getElementById('extra-date').value = formatDateISO(selectedDate);
+      await renderStudents();
+      await renderToday();
+      await renderSchedule();
+      await renderFinance();
+    }
+
+    (async () => {
+      await initDB();
+      await seedDemoData();
+      await renderAll();
+    })();
+  </script>
+</body>
+</html>
