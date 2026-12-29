@@ -561,7 +561,30 @@
 
     .cal-day.other-month {
       color: var(--hint-color);
-      opacity: 0.45;
+      opacity: 0.55;
+      cursor: pointer;
+    }
+
+    .cal-day.other-month:hover {
+      background: var(--bg-color);
+      opacity: 0.85;
+    }
+
+    .lesson-gap-badge {
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      margin: -2px 0 8px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-color);
+      color: var(--hint-color);
+      font-size: 12px;
+      font-weight: 500;
     }
 
     .cal-day.is-today {
@@ -575,16 +598,67 @@
       font-weight: 700;
     }
 
+    .cal-close-red {
+      background: #ff3b30;
+      color: #ffffff;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .cal-dot {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--button-color);
       margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .cal-dot.load-low {
+      background: #00b894;
+    }
+
+    .cal-dot.load-mid {
+      background: #0077ff;
+    }
+
+    .cal-dot.load-high {
+      background: #ff4d00;
     }
 
     .cal-day.is-selected .cal-dot {
-      background: var(--button-text);
+      box-shadow: 0 0 0 1.5px var(--button-text);
+    }
+
+    .cal-legend {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--hint-color);
+    }
+
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .cal-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
 
     /* Барабан времени (iOS-стиль) и контролы переноса */
@@ -630,6 +704,8 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       overflow: hidden;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
       user-select: none;
     }
 
@@ -654,6 +730,9 @@
       width: 76px;
       height: 100%;
       overflow-y: auto;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -737,6 +816,17 @@
     .scope-btn.active {
       background: var(--button-color);
       color: var(--button-text);
+    }
+
+    .scope-switch.is-error {
+      border-color: var(--danger-color, #e53935);
+    }
+
+    .scope-error-text {
+      color: var(--danger-color, #e53935);
+      font-size: 12px;
+      margin-top: 6px;
+      display: none;
     }
 
     /* Статистика на вкладке Финансы */
@@ -1105,19 +1195,17 @@
           <input type="number" id="guest-price" placeholder="1500" />
         </div>
       </div>
-      <div class="form-group" id="reschedule-scope-group" style="display:none;">
-        <label>Как применить перенос</label>
-        <div class="scope-switch">
-          <button type="button" class="scope-btn active" data-scope="single" onclick="setRescheduleScope('single')">Только это занятие</button>
-          <button type="button" class="scope-btn" data-scope="series" onclick="setRescheduleScope('series')">Это и все будущие</button>
-        </div>
-      </div>
       <div class="form-group">
         <label>Дата</label>
         <input type="hidden" id="extra-date" />
         <button type="button" class="date-picker-trigger" onclick="openExtraDateCalendar()">
           <span id="extra-date-display">Выберите дату</span>
-          <span>📅</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--hint-color); flex-shrink:0;">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
         </button>
       </div>
       <div class="form-group">
@@ -1135,6 +1223,14 @@
           <div class="wheel-col" id="wheel-minutes"></div>
           <div class="wheel-fade-bottom"></div>
         </div>
+      </div>
+      <div class="form-group" id="reschedule-scope-group" style="display:none;">
+        <label>Перенести занятие:</label>
+        <div class="scope-switch" id="reschedule-scope-switch">
+          <button type="button" class="scope-btn" data-scope="single" onclick="setRescheduleScope('single')">Только это</button>
+          <button type="button" class="scope-btn" data-scope="series" onclick="setRescheduleScope('series')">Это и будущие</button>
+        </div>
+        <div class="scope-error-text" id="reschedule-scope-error">Выберите, как перенести занятие</div>
       </div>
       <button class="btn" onclick="saveExtraOrReschedule()">Сохранить</button>
     </div>
@@ -1164,7 +1260,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3>Выбор даты</h3>
-        <button class="modal-close" onclick="closeModal('modal-calendar')">✕</button>
+        <button class="modal-close cal-close-red" onclick="closeModal('modal-calendar')">✕</button>
       </div>
       <div class="cal-nav">
         <button type="button" onclick="shiftCalendarMonth(-1)">‹</button>
@@ -1175,9 +1271,19 @@
         <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
       </div>
       <div id="cal-grid" class="cal-grid"></div>
-      <div class="btn-row-2" style="margin-top:16px;">
-        <button type="button" class="btn btn-outline" onclick="selectCalendarToday()">Сегодня</button>
-        <button type="button" class="btn" onclick="closeModal('modal-calendar')">Закрыть</button>
+      <div class="cal-legend">
+        <div class="cal-legend-item">
+          <span class="cal-legend-dot" style="background:#00b894;"></span>
+          <span>1–2 урока</span>
+        </div>
+        <div class="cal-legend-item">
+          <span class="cal-legend-dot" style="background:#0077ff;"></span>
+          <span>3–4 урока</span>
+        </div>
+        <div class="cal-legend-item">
+          <span class="cal-legend-dot" style="background:#ff4d00;"></span>
+          <span>5+ уроков</span>
+        </div>
       </div>
     </div>
   </div>
@@ -1424,10 +1530,7 @@
         dbGetAll('lessons')
       ]);
       const studentIds = new Set(students.map(s => s.id));
-      const activeDows = new Set(slots.filter(s => studentIds.has(s.studentId)).map(s => Number(s.dayOfWeek)));
-      const busyDates = new Set(
-        lessons.filter(l => l.status !== 'canceled' && l.status !== 'rescheduled').map(l => l.date)
-      );
+      const validSlots = slots.filter(s => studentIds.has(s.studentId));
 
       const firstDay = new Date(calViewYear, calViewMonth, 1);
       const startOffset = (firstDay.getDay() + 6) % 7;
@@ -1437,31 +1540,61 @@
       const todayISO = formatDateISO(new Date());
       const selectedISO = formatDateISO(selectedDate);
 
+      const getDayLessonCount = (dateObj, iso) => {
+        const dow = dateObj.getDay();
+        const dayLessons = lessons.filter(l => l.date === iso);
+        const activeExtraOrSaved = dayLessons.filter(
+          l => l.status !== 'canceled' && l.status !== 'rescheduled'
+        );
+        const handledSlotIds = new Set(dayLessons.map(l => l.slotId).filter(Boolean));
+        const activeRegularCount = validSlots.filter(
+          s => Number(s.dayOfWeek) === dow && !handledSlotIds.has(s.id)
+        ).length;
+        return activeExtraOrSaved.length + activeRegularCount;
+      };
+
+      const renderCalButton = (dateObj, dayNum, isOtherMonth) => {
+        const iso = formatDateISO(dateObj);
+        const lessonCount = getDayLessonCount(dateObj, iso);
+        const classes = ['cal-day'];
+        if (isOtherMonth) classes.push('other-month');
+        if (iso === todayISO) classes.push('is-today');
+        if (iso === selectedISO) classes.push('is-selected');
+
+        let dotClass = 'cal-dot';
+        if (lessonCount >= 5) {
+          dotClass += ' load-high';
+        } else if (lessonCount >= 3) {
+          dotClass += ' load-mid';
+        } else if (lessonCount >= 1) {
+          dotClass += ' load-low';
+        }
+
+        return `
+          <button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${iso}')">
+            <span>${dayNum}</span>
+            ${lessonCount > 0 ? `<span class="${dotClass}"></span>` : ''}
+          </button>
+        `;
+      };
+
       let html = '';
       for (let i = startOffset - 1; i >= 0; i--) {
-        html += `<div class="cal-day other-month">${prevMonthDays - i}</div>`;
+        const dayNum = prevMonthDays - i;
+        const dateObj = new Date(calViewYear, calViewMonth - 1, dayNum);
+        html += renderCalButton(dateObj, dayNum, true);
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateObj = new Date(calViewYear, calViewMonth, d);
-        const iso = formatDateISO(dateObj);
-        const hasLesson = activeDows.has(dateObj.getDay()) || busyDates.has(iso);
-        const classes = ['cal-day'];
-        if (iso === todayISO) classes.push('is-today');
-        if (iso === selectedISO) classes.push('is-selected');
-
-        html += `
-          <button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${iso}')">
-            <span>${d}</span>
-            ${hasLesson ? '<span class="cal-dot"></span>' : ''}
-          </button>
-        `;
+        html += renderCalButton(dateObj, d, false);
       }
 
       const totalCells = startOffset + daysInMonth;
       const nextDays = (7 - (totalCells % 7)) % 7;
       for (let i = 1; i <= nextDays; i++) {
-        html += `<div class="cal-day other-month">${i}</div>`;
+        const dateObj = new Date(calViewYear, calViewMonth + 1, i);
+        html += renderCalButton(dateObj, i, true);
       }
 
       document.getElementById('cal-grid').innerHTML = html;
@@ -1479,6 +1612,18 @@
       if (mins < 60) return `${mins} мин`;
       const hours = +(mins / 60).toFixed(1);
       return `${hours} ч`;
+    }
+
+    function timeToMinutes(timeStr) {
+      const [h, m] = (timeStr || '00:00').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function formatGapDuration(mins) {
+      if (mins < 60) return `${mins} мин`;
+      const h = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem === 0 ? `${h} ч` : `${h} ч ${rem} мин`;
     }
 
     function formatAgendaDayHeader(dateObj, todayISO) {
@@ -1539,17 +1684,22 @@
 
         combined.sort((a, b) => a.time.localeCompare(b.time));
 
-        const cardsHtml = combined.length === 0
-          ? `<div class="agenda-empty">Занятий нет</div>`
-          : combined.map(item => {
-              const isGuest = item.studentId === '__guest__';
-              const st = isGuest
-                ? { id: '__guest__', name: item.guestName || 'Разовый ученик', subject: 'Разовый', price: item.guestPrice || item.price || 0, duration: 60, balance: null }
-                : studentMap[item.studentId];
-              if (!st) return '';
+        const validItems = combined
+          .map(item => {
+            const isGuest = item.studentId === '__guest__';
+            const st = isGuest
+              ? { id: '__guest__', name: item.guestName || 'Разовый ученик', subject: 'Разовый', price: item.guestPrice || item.price || 0, duration: 60, balance: null }
+              : studentMap[item.studentId];
+            return st ? { item, st, isGuest } : null;
+          })
+          .filter(Boolean);
 
-              const duration = st.duration || 60;
-              const timeRange = `${item.time}–${getEndTime(item.time, duration)}`;
+        const cardsHtml = validItems.length === 0
+          ? `<div class="agenda-empty">Занятий нет</div>`
+          : validItems.map(({ item, st, isGuest }, idx) => {
+              const duration = Number(st.duration || 60);
+              const endTimeStr = getEndTime(item.time, duration);
+              const timeRange = `${item.time}–${endTimeStr}`;
               const badgeHtml = isGuest
                 ? `<span class="status-pill" style="background:var(--border-color); color:var(--text-color);">Разовый</span>`
                 : getBalanceBadge(st.balance);
@@ -1594,6 +1744,21 @@
               const durationLabel = formatDurationShort(duration);
               const subjectPart = st.subject ? ` • <span class="agenda-subject">${st.subject}</span>` : '';
 
+              let gapBadgeHtml = '';
+              if (idx < validItems.length - 1) {
+                const nextEntry = validItems[idx + 1];
+                const curEndMins = timeToMinutes(item.time) + duration;
+                const nextStartMins = timeToMinutes(nextEntry.item.time);
+                const gapMins = nextStartMins - curEndMins;
+                if (gapMins > 0) {
+                  gapBadgeHtml = `
+                    <div class="lesson-gap-badge">
+                      <span>Свободное окно: ${endTimeStr}–${nextEntry.item.time} (${formatGapDuration(gapMins)})</span>
+                    </div>
+                  `;
+                }
+              }
+
               return `
                 <div class="agenda-card">
                   <div class="agenda-card-main">
@@ -1610,6 +1775,7 @@
                   </div>
                   ${statusFooter}
                 </div>
+                ${gapBadgeHtml}
               `;
             }).join('');
 
@@ -1718,15 +1884,19 @@
       renderAll();
     }
 
-    let rescheduleScope = 'single';
+    let rescheduleScope = null;
     let activeRescheduleDuration = 60;
     let wheelInitialized = false;
 
     function setRescheduleScope(scope) {
       rescheduleScope = scope;
       document.querySelectorAll('.scope-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.scope === scope);
+        btn.classList.toggle('active', scope !== null && btn.dataset.scope === scope);
       });
+      const sw = document.getElementById('reschedule-scope-switch');
+      const err = document.getElementById('reschedule-scope-error');
+      if (sw) sw.classList.remove('is-error');
+      if (err) err.style.display = 'none';
     }
 
     function initTimeWheel() {
@@ -1839,7 +2009,7 @@
       document.getElementById('extra-student-group').style.display = 'none';
       document.getElementById('guest-fields').style.display = 'none';
 
-      setRescheduleScope('single');
+      setRescheduleScope(null);
       document.getElementById('reschedule-scope-group').style.display = slotId ? 'block' : 'none';
 
       await updateActiveDurationByStudent();
@@ -1858,6 +2028,15 @@
       const newTime = document.getElementById('extra-time').value;
 
       if (!studentId || !newDate || !newTime) return;
+
+      if (oldLessonId && slotId && !rescheduleScope) {
+        const sw = document.getElementById('reschedule-scope-switch');
+        const err = document.getElementById('reschedule-scope-error');
+        if (sw) sw.classList.add('is-error');
+        if (err) err.style.display = 'block';
+        showToast('Выберите: только это занятие или это и будущие');
+        return;
+      }
 
       let finalStudentId = studentId;
 
