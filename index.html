@@ -50,12 +50,17 @@
       padding: 0;
     }
 
+    html {
+      overflow-y: scroll;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-color);
       color: var(--text-color);
       padding-bottom: 84px;
       line-height: 1.4;
+      overflow-x: hidden;
     }
 
     header {
@@ -245,16 +250,19 @@
       bottom: 0;
       left: 0;
       right: 0;
+      width: 100%;
       height: 68px;
       background-color: var(--secondary-bg);
       border-top: 1px solid var(--border-color);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       z-index: 20;
       padding-bottom: env(safe-area-inset-bottom);
     }
 
     .nav-item {
+      width: 100%;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -263,18 +271,832 @@
       border: none;
       color: var(--hint-color);
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 600;
       gap: 4px;
+      padding: 0 2px;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .nav-item span:last-child {
+      display: block;
+      width: 100%;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .nav-item.active {
       color: var(--button-color);
-      font-weight: 700;
     }
 
     .nav-icon {
       font-size: 20px;
+    }
+
+    /* Поиск и фильтры учеников */
+    .students-toolbar {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .students-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .students-search-wrap input {
+      width: 100%;
+      padding: 10px 36px 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .students-search-wrap input:focus {
+      border-color: var(--button-color);
+    }
+
+    .students-search-clear {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--hint-color);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .filter-chip.active {
+      background: var(--button-color);
+      color: var(--button-text);
+      border-color: var(--button-color);
+      font-weight: 600;
+    }
+
+    /* Компактная карточка ученика */
+    .st-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .st-card-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .st-card-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .st-next-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--button-color);
+      background: rgba(36, 129, 204, 0.1);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 5px;
+    }
+
+    .st-edit-link {
+      display: inline;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--hint-color);
+      margin-left: 6px;
+      vertical-align: baseline;
+    }
+
+    .st-edit-link u {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .st-quick-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .st-quick-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--hint-color);
+      white-space: nowrap;
+    }
+
+    .st-quick-add {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .st-quick-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 4px 4px 7px;
+      cursor: pointer;
+      outline: none;
+      white-space: nowrap;
+    }
+
+    .st-quick-arrow {
+      font-size: 11px;
+      color: var(--hint-color);
+      transition: transform 0.18s ease;
+    }
+
+    .st-quick-add.open .st-quick-arrow {
+      transform: rotate(180deg);
+    }
+
+    .st-quick-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 116px;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      z-index: 35;
+      animation: fadeDrop 0.14s ease-out;
+    }
+
+    .st-quick-add.open .st-quick-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    @keyframes fadeDrop {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .st-quick-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .st-quick-option:active {
+      background: var(--bg-color);
+    }
+
+    .st-quick-option.selected {
+      background: rgba(36, 129, 204, 0.12);
+      color: var(--button-color);
+      font-weight: 700;
+    }
+
+    .st-quick-confirm {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .st-quick-confirm:active {
+      transform: scale(0.95);
+    }
+
+    .st-card-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .st-contacts-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .st-contact-tag {
+      font-size: 11px;
+      color: var(--hint-color);
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+
+    /* Две кнопки напоминания в расписании на день */
+    .agenda-remind-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .agenda-remind-btn {
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agenda-remind-btn:active {
+      opacity: 0.75;
+    }
+
+    /* Универсальные красивые выпадающие меню */
+    .custom-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .custom-select-trigger {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .custom-select.open .custom-select-trigger {
+      border-color: var(--button-color);
+      background: var(--secondary-bg);
+    }
+
+    .custom-select-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .custom-select-arrow {
+      font-size: 11px;
+      color: var(--hint-color);
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .custom-select.open .custom-select-arrow {
+      transform: rotate(180deg);
+      color: var(--button-color);
+    }
+
+    .custom-select-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 230px;
+      overflow-y: auto;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      z-index: 65;
+      animation: fadeDrop 0.14s ease-out;
+    }
+
+    .custom-select.open .custom-select-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .custom-select-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 10px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .custom-select-option:active {
+      background: var(--bg-color);
+    }
+
+    .custom-select-option.selected {
+      background: rgba(36, 129, 204, 0.12);
+      color: var(--button-color);
+      font-weight: 700;
+    }
+
+    .custom-select-check {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--button-color);
+      flex-shrink: 0;
+    }
+
+    /* Красивые карточки-секции внутри редактора ученика */
+    .editor-section {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .editor-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--hint-color);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-section .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .editor-section input,
+    .editor-section textarea,
+    .editor-section .custom-select-trigger {
+      background: var(--secondary-bg);
+    }
+
+    .editor-section-subjects {
+      background: rgba(36, 129, 204, 0.05);
+      border: 1.5px solid rgba(36, 129, 204, 0.32);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .editor-section-subjects .editor-section-title {
+      color: var(--button-color);
+      justify-content: space-between;
+    }
+
+    .subject-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .subject-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .subject-tab-btn.active {
+      background: var(--button-color);
+      color: var(--button-text);
+      border-color: var(--button-color);
+    }
+
+    .subject-tab-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px dashed rgba(36, 129, 204, 0.5);
+      background: transparent;
+      color: var(--button-color);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .subject-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .subject-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-save-template {
+      flex-shrink: 0;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(36, 129, 204, 0.35);
+      background: rgba(36, 129, 204, 0.12);
+      color: var(--button-color);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .subject-tpl-dropdown {
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .btn-pick-template {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .subject-tpl-dropdown.open .btn-pick-template {
+      border-color: var(--button-color);
+    }
+
+    .subject-tpl-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 210px;
+      overflow-y: auto;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      z-index: 65;
+      animation: fadeDrop 0.14s ease-out;
+    }
+
+    .subject-tpl-dropdown.open .subject-tpl-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .subject-tpl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-color);
+    }
+
+    .subject-tpl-item:active {
+      background: var(--bg-color);
+    }
+
+    .subject-tpl-item.active {
+      background: rgba(36, 129, 204, 0.12);
+      color: var(--button-color);
+      font-weight: 700;
+    }
+
+    .subject-tpl-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--red);
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .custom-duration-done-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--button-color);
+      color: var(--button-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Красивое модальное окно подтверждения вместо confirm() */
+    .confirm-backdrop {
+      z-index: 95;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .confirm-dialog {
+      background: var(--secondary-bg);
+      width: 100%;
+      max-width: 360px;
+      border-radius: 20px;
+      padding: 20px 18px 16px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border-color);
+      animation: popConfirm 0.16s ease-out;
+    }
+
+    @keyframes popConfirm {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .confirm-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: rgba(229, 57, 53, 0.12);
+      color: var(--red);
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .confirm-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-color);
+    }
+
+    .confirm-message {
+      font-size: 13px;
+      color: var(--hint-color);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Блоки отдельных предметов в карточке ученика */
+    .st-subjects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .st-subject-card {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .st-subject-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .st-subject-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .st-subject-meta {
+      font-size: 12px;
+      color: var(--hint-color);
+      margin-top: 2px;
+    }
+
+    .st-subject-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Блок выбора своей длительности (барабан как при переносе) */
+    .custom-duration-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .custom-duration-box.open {
+      display: block;
+    }
+
+    .custom-duration-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--bg-color);
+    }
+
+    .custom-duration-banner strong {
+      color: var(--button-color);
+      font-size: 14px;
+    }
+
+    .wheel-unit-label {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hint-color);
+      padding: 0 6px 0 2px;
+    }
+
+    /* Мобильный конструктор контактов в окне ученика */
+    .contact-row {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .contact-row-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .contact-row-top .custom-select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .contact-row-top .custom-select-trigger {
+      padding: 8px 10px;
+      font-size: 13px;
+      background: var(--bg-color);
+    }
+
+    .contact-row input.contact-value-input {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    .contact-remove-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--red);
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .modal-backdrop {
@@ -441,30 +1263,34 @@
     }
 
     .agenda-top-line {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--text-color);
-      line-height: 1.3;
+      line-height: 1.35;
     }
 
     .agenda-duration {
+      font-size: 13px;
       font-weight: 500;
       color: var(--hint-color);
     }
 
     .agenda-subject {
+      font-size: 14px;
       color: var(--button-color);
       font-weight: 600;
     }
 
     .agenda-bottom-line {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-color);
-      margin-top: 5px;
+      margin-top: 6px;
       display: flex;
-      align-items: center;
+      align-items: baseline;
       flex-wrap: wrap;
       gap: 6px;
+      line-height: 1.35;
     }
 
     .agenda-student-name {
@@ -472,8 +1298,29 @@
     }
 
     .agenda-price {
+      color: var(--text-color);
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .agenda-price::before {
+      content: "•";
       color: var(--hint-color);
-      font-size: 13px;
+      font-weight: 400;
+      margin-right: 6px;
+    }
+
+    .format-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(36, 129, 204, 0.12);
+      color: var(--button-color);
+      white-space: nowrap;
     }
 
     .agenda-empty {
@@ -982,7 +1829,7 @@
   <header>
     <h1 id="header-title">Сегодня</h1>
     <div class="date-bar-center">
-      <button id="theme-toggle-btn" onclick="cycleTheme()" title="Сменить тему" style="background:var(--bg-color); border:1px solid var(--border-color); color:var(--text-color); border-radius:20px; padding:4px 10px; font-size:13px; cursor:pointer;">🌓 Авто</button>
+      <button id="theme-toggle-btn" onclick="cycleTheme()" title="Сменить тему" style="background:var(--bg-color); border:1px solid var(--border-color); color:var(--text-color); border-radius:20px; padding:4px 10px; font-size:13px; cursor:pointer;">☀️ Светлая</button>
       <div id="plan-badge" class="badge-plan" onclick="openPaywall()">Тариф: Free (до 3)</div>
     </div>
   </header>
@@ -1004,7 +1851,18 @@
 
     <!-- ВКЛАДКА 2: УЧЕНИКИ -->
     <section id="tab-students" class="tab-view">
-      <button class="btn" style="margin-bottom: 14px;" onclick="handleAddStudentClick()">+ Добавить ученика</button>
+      <button class="btn" style="margin-bottom: 12px;" onclick="handleAddStudentClick()">+ Добавить ученика</button>
+      <div class="students-toolbar">
+        <div class="students-search-wrap">
+          <input type="text" id="students-search-input" placeholder="🔍 Поиск по имени или предмету..." oninput="onStudentsSearchInput()" />
+          <button type="button" id="students-search-clear" class="students-search-clear" onclick="clearStudentsSearch()">✕</button>
+        </div>
+        <div class="filter-chips" id="students-filter-chips">
+          <button type="button" class="filter-chip active" data-filter="all" onclick="setStudentsFilter('all')">Все</button>
+          <button type="button" class="filter-chip" data-filter="debtors" onclick="setStudentsFilter('debtors')">Должники</button>
+          <button type="button" class="filter-chip" data-filter="paid" onclick="setStudentsFilter('paid')">Оплаченные</button>
+        </div>
+      </div>
       <div id="students-list"></div>
     </section>
 
@@ -1098,46 +1956,107 @@
   <div id="modal-student" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="student-modal-title">Новый ученик</h3>
+        <div>
+          <h3 id="student-modal-title">Новый ученик</h3>
+          <div style="font-size:12px; color:var(--hint-color); margin-top:2px;">Карточка ученика и параметры занятий</div>
+        </div>
         <button class="modal-close" onclick="closeModal('modal-student')">✕</button>
       </div>
       <input type="hidden" id="st-id" />
-      <div class="form-group">
-        <label>Имя ученика *</label>
-        <input type="text" id="st-name" placeholder="Например: Артём Смирнов" />
+
+      <!-- Единое первое окно: Имя, контакты и заметка -->
+      <div class="editor-section">
+        <div class="editor-section-title">👤 Ученик и контакты</div>
+        <div class="form-group">
+          <label>Имя ученика *</label>
+          <input type="text" id="st-name" placeholder="Например: Артём Смирнов" />
+        </div>
+        <div class="form-group">
+          <label>Способ связи (можно несколько)</label>
+          <div id="st-contacts-container"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-top:4px; background:var(--secondary-bg);" onclick="addContactRow()">+ Добавить способ связи</button>
+        </div>
+        <div class="form-group">
+          <label>Заметка (например: цель занятий, уровень, ссылки)</label>
+          <textarea id="st-note" rows="2"></textarea>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Предмет</label>
-        <input type="text" id="st-subject" placeholder="Например: Английский язык" />
+
+      <!-- Отдельное выделенное окно: Предметы ученика -->
+      <div class="editor-section editor-section-subjects">
+        <div class="editor-section-title">
+          <span>📚 Предметы ученика</span>
+          <button type="button" id="btn-remove-subject-tab" class="btn btn-sm btn-red" style="width:auto; padding:3px 8px; font-size:11px; display:none;" onclick="removeActiveSubjectTab()">Удалить предмет</button>
+        </div>
+        <div class="subject-tabs-bar" id="subject-tabs-bar"></div>
+
+        <div class="form-group">
+          <label>Название предмета</label>
+          <div class="subject-input-row">
+            <input type="text" id="st-subject" placeholder="Напишите предмет..." oninput="onActiveSubjectFieldChange()" />
+            <button type="button" class="btn-save-template" onclick="saveCurrentSubjectAsTemplate()" title="Сохранить в свои шаблоны">+ В шаблон</button>
+          </div>
+          <div class="subject-tpl-dropdown" id="subject-tpl-dropdown">
+            <button type="button" class="btn-pick-template" onclick="toggleSubjectTemplateMenu(event)">
+              <span>📋 Выбрать шаблон</span>
+              <span class="custom-select-arrow">▾</span>
+            </button>
+            <div class="subject-tpl-menu" id="subject-tpl-menu"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Формат занятий</label>
+          <input type="hidden" id="st-format" value="individual" />
+          <div class="custom-select" id="cs-st-format"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Стоимость 1 занятия (₽) *</label>
+          <input type="number" id="st-price" placeholder="1500" oninput="onActiveSubjectFieldChange()" />
+        </div>
+
+        <div class="form-group">
+          <label>Длительность занятия</label>
+          <input type="hidden" id="st-duration" value="60" />
+          <div class="custom-select" id="cs-st-duration"></div>
+          <div class="custom-duration-box" id="custom-duration-box">
+            <div class="custom-duration-banner">
+              <span style="color:var(--hint-color);">Своя длительность:</span>
+              <strong id="custom-duration-display">1 ч 00 мин (60 мин)</strong>
+            </div>
+            <div class="wheel-picker" style="height:136px;">
+              <div class="wheel-highlight"></div>
+              <div class="wheel-fade-top"></div>
+              <div class="wheel-col" id="dur-wheel-hours" style="padding:48px 0; width:64px;"></div>
+              <div class="wheel-unit-label">ч</div>
+              <div class="wheel-col" id="dur-wheel-minutes" style="padding:48px 0; width:64px;"></div>
+              <div class="wheel-unit-label">мин</div>
+              <div class="wheel-fade-bottom"></div>
+            </div>
+            <button type="button" class="custom-duration-done-btn" onclick="confirmCustomDurationSelection()">✓ Готово</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Начальный баланс (кол-во оплаченных уроков)</label>
+          <input type="number" id="st-balance" value="0" oninput="onActiveSubjectFieldChange()" />
+        </div>
       </div>
-      <div class="form-group">
-        <label>Стоимость 1 занятия (₽) *</label>
-        <input type="number" id="st-price" placeholder="1500" />
-      </div>
-      <div class="form-group">
-        <label>Длительность занятия</label>
-        <select id="st-duration">
-          <option value="30">30 минут</option>
-          <option value="45">45 минут</option>
-          <option value="60" selected>60 минут (1 час)</option>
-          <option value="90">90 минут (1.5 часа)</option>
-          <option value="120">120 минут (2 часа)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Начальный баланс (кол-во оплаченных уроков)</label>
-        <input type="number" id="st-balance" value="0" />
-      </div>
-      <div class="form-group">
-        <label>Telegram (@username) или телефон</label>
-        <input type="text" id="st-contact" placeholder="@username или +79990000000" />
-      </div>
-      <div class="form-group">
-        <label>Заметка</label>
-        <textarea id="st-note" rows="2" placeholder="Цель занятий, уровень, ссылки..."></textarea>
-      </div>
-      <button class="btn" onclick="saveStudent()">Сохранить</button>
+
+      <button class="btn" onclick="saveStudent()">Сохранить ученика</button>
       <button class="btn btn-red" id="btn-delete-student" style="margin-top:8px; display:none;" onclick="deleteCurrentStudent()">Удалить ученика</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Выбор способа отправки напоминания -->
+  <div id="modal-remind-picker" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-remind-picker')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Куда отправить напоминание?</h3>
+        <button class="modal-close" onclick="closeModal('modal-remind-picker')">✕</button>
+      </div>
+      <div id="remind-picker-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
 
@@ -1150,19 +2069,18 @@
       </div>
       <div class="form-group">
         <label>Ученик</label>
-        <select id="slot-student"></select>
+        <input type="hidden" id="slot-student" value="" />
+        <div class="custom-select" id="cs-slot-student"></div>
+      </div>
+      <div class="form-group" id="slot-subject-group" style="display:none;">
+        <label>Предмет</label>
+        <input type="hidden" id="slot-subject" value="" />
+        <div class="custom-select" id="cs-slot-subject"></div>
       </div>
       <div class="form-group">
         <label>День недели</label>
-        <select id="slot-day">
-          <option value="1">Понедельник</option>
-          <option value="2">Вторник</option>
-          <option value="3">Среда</option>
-          <option value="4">Четверг</option>
-          <option value="5">Пятница</option>
-          <option value="6">Суббота</option>
-          <option value="0">Воскресенье</option>
-        </select>
+        <input type="hidden" id="slot-day" value="1" />
+        <div class="custom-select" id="cs-slot-day"></div>
       </div>
       <div class="form-group">
         <label>Время начала</label>
@@ -1183,12 +2101,23 @@
       <input type="hidden" id="reschedule-slot-id" />
       <div class="form-group" id="extra-student-group">
         <label>Ученик</label>
-        <select id="extra-student" onchange="toggleGuestFields()"></select>
+        <input type="hidden" id="extra-student" value="__guest__" />
+        <div class="custom-select" id="cs-extra-student"></div>
+      </div>
+      <div class="form-group" id="extra-subject-group" style="display:none;">
+        <label>Предмет</label>
+        <input type="hidden" id="extra-subject" value="" />
+        <div class="custom-select" id="cs-extra-subject"></div>
       </div>
       <div id="guest-fields" style="display:none; background:var(--bg-color); padding:10px; border-radius:10px; margin-bottom:12px;">
         <div class="form-group">
-          <label>Имя нового ученика *</label>
-          <input type="text" id="guest-name" placeholder="Например: Иван Соколов" />
+          <label>Имя ученика или название группы *</label>
+          <input type="text" id="guest-name" placeholder="Например: Иван Соколов или Мини-группа ЕГЭ" />
+        </div>
+        <div class="form-group">
+          <label>Формат занятия</label>
+          <input type="hidden" id="guest-format" value="individual" />
+          <div class="custom-select" id="cs-guest-format"></div>
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label>Стоимость урока (₽) *</label>
@@ -1308,6 +2237,19 @@
     </div>
   </div>
 
+  <!-- Красивое окно подтверждения действий -->
+  <div id="modal-confirm" class="modal-backdrop confirm-backdrop">
+    <div class="confirm-dialog">
+      <div class="confirm-icon" id="confirm-icon">🗑️</div>
+      <div class="confirm-title" id="confirm-title">Подтверждение</div>
+      <div class="confirm-message" id="confirm-message">Вы уверены?</div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" id="confirm-cancel-btn">Отмена</button>
+        <button type="button" class="btn btn-red" id="confirm-ok-btn">Удалить</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast">Скопировано!</div>
 
   <script>
@@ -1380,8 +2322,8 @@
     async function seedDemoData() {
       const students = await dbGetAll('students');
       if (students.length === 0 && !localStorage.getItem('tutor_seeded')) {
-        const s1 = { id: 'st_1', name: 'Анна Морозова', subject: 'Математика (ЕГЭ)', price: 1800, duration: 60, balance: 1, contact: '@anna_m', note: 'Готовимся к профилю, упор на 2 часть' };
-        const s2 = { id: 'st_2', name: 'Максим Волков', subject: 'Английский язык', price: 1500, duration: 90, balance: 4, contact: '+79991234567', note: 'Уровень B1, разговорная практика' };
+        const s1 = { id: 'st_1', name: 'Анна Морозова', subject: 'Математика (ЕГЭ)', price: 1800, duration: 60, balance: 0, contact: '@anna_m', note: 'Готовимся к профилю, упор на 2 часть' };
+        const s2 = { id: 'st_2', name: 'Максим Волков', subject: 'Английский язык', price: 1500, duration: 90, balance: 0, contact: '+79991234567', note: 'Уровень B1, разговорная практика' };
         await dbPut('students', s1);
         await dbPut('students', s2);
 
@@ -1412,6 +2354,40 @@
       t.textContent = msg;
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function showConfirmDialog({ title = 'Подтверждение', message = 'Вы уверены?', confirmText = 'Удалить', cancelText = 'Отмена', icon = '🗑️', danger = true } = {}) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('modal-confirm');
+        const titleEl = document.getElementById('confirm-title');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+        const iconEl = document.getElementById('confirm-icon');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = confirmText;
+        cancelBtn.textContent = cancelText;
+        iconEl.textContent = icon;
+        okBtn.className = danger ? 'btn btn-red' : 'btn';
+
+        const cleanup = (result) => {
+          modal.classList.remove('open');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        modal.onclick = (e) => {
+          if (e.target === modal) cleanup(false);
+        };
+
+        modal.classList.add('open');
+      });
     }
 
     function switchTab(tabId, title, btnEl) {
@@ -1636,6 +2612,15 @@
       return `${dStr}, ${dayName}`;
     }
 
+    function getStudentSubjectInfo(st, subjectId) {
+      const list = normalizeStudentSubjects(st);
+      if (subjectId) {
+        const found = list.find(s => s.id === subjectId);
+        if (found) return found;
+      }
+      return list[0];
+    }
+
     async function renderToday() {
       const endRangeDate = new Date(selectedDate);
       endRangeDate.setDate(selectedDate.getDate() + 6);
@@ -1654,6 +2639,7 @@
       ]);
 
       const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+      const slotMap = Object.fromEntries(slots.map(s => [s.id, s]));
       const listEl = document.getElementById('today-list');
       let html = '';
 
@@ -1674,6 +2660,7 @@
               id: `virtual_${slot.id}_${iterISO}`,
               slotId: slot.id,
               studentId: slot.studentId,
+              subjectId: slot.subjectId || '',
               date: iterISO,
               time: slot.time,
               status: 'scheduled',
@@ -1687,22 +2674,35 @@
         const validItems = combined
           .map(item => {
             const isGuest = item.studentId === '__guest__';
-            const st = isGuest
-              ? { id: '__guest__', name: item.guestName || 'Разовый ученик', subject: 'Разовый', price: item.guestPrice || item.price || 0, duration: 60, balance: null }
-              : studentMap[item.studentId];
-            return st ? { item, st, isGuest } : null;
+            if (isGuest) {
+              const guestSubj = {
+                id: '',
+                subject: 'Разовый',
+                format: 'individual',
+                price: Number(item.guestPrice || item.price || 0),
+                duration: 60,
+                balance: null
+              };
+              const st = { id: '__guest__', name: item.guestName || 'Разовый ученик' };
+              return { item, st, subjInfo: guestSubj, isGuest: true };
+            }
+            const st = studentMap[item.studentId];
+            if (!st) return null;
+            const resolvedSubjectId = item.subjectId || (item.slotId && slotMap[item.slotId] ? slotMap[item.slotId].subjectId : '') || '';
+            const subjInfo = getStudentSubjectInfo(st, resolvedSubjectId);
+            return { item: { ...item, subjectId: subjInfo.id }, st, subjInfo, isGuest: false };
           })
           .filter(Boolean);
 
         const cardsHtml = validItems.length === 0
           ? `<div class="agenda-empty">Занятий нет</div>`
-          : validItems.map(({ item, st, isGuest }, idx) => {
-              const duration = Number(st.duration || 60);
+          : validItems.map(({ item, st, subjInfo, isGuest }, idx) => {
+              const duration = Number(subjInfo.duration || 60);
               const endTimeStr = getEndTime(item.time, duration);
               const timeRange = `${item.time}–${endTimeStr}`;
               const badgeHtml = isGuest
                 ? `<span class="status-pill" style="background:var(--border-color); color:var(--text-color);">Разовый</span>`
-                : getBalanceBadge(st.balance);
+                : getBalanceBadge(Number(subjInfo.balance ?? 0));
 
               const hwHtml = item.homework
                 ? `<div style="margin-top:8px; font-size:12px; background:var(--bg-color); padding:6px 9px; border-radius:8px;">📚 <b>ДЗ:</b> ${item.homework}</div>`
@@ -1713,7 +2713,7 @@
                 statusFooter = `
                   ${hwHtml}
                   <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:12px; color:var(--green); font-weight:600;">✅ Проведен (+${item.price} ₽)</span>
+                    <span style="font-size:12px; color:var(--green); font-weight:600;">✅ Проведен (+${Number(item.price || subjInfo.price || 0).toLocaleString('ru-RU')} ₽)</span>
                     <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px;" onclick="revertLesson('${item.id}')">↩ Вернуть</button>
                   </div>
                 `;
@@ -1732,17 +2732,28 @@
                   </div>
                 `;
               } else {
+                const remindButtonsHtml = isGuest ? '' : `
+                  <div class="agenda-remind-row">
+                    <button type="button" class="agenda-remind-btn" onclick="triggerLessonReminder('${st.id}', '${iterISO}', '${item.time}', '${subjInfo.id}')">🔔 Напомнить об уроке</button>
+                    <button type="button" class="agenda-remind-btn" onclick="triggerPaymentReminder('${st.id}', '${subjInfo.id}')">💳 Напомнить об оплате</button>
+                  </div>
+                `;
                 statusFooter = `
                   <div class="btn-row" style="margin-top:10px;">
-                    <button class="btn btn-sm btn-green" style="padding:7px 8px; font-size:12px;" onclick="openCompleteModal('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}')">✓ Проведен</button>
-                    <button class="btn btn-sm btn-outline" style="padding:7px 8px; font-size:12px;" onclick="openReschedule('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}')">↻ Перенос</button>
-                    <button class="btn btn-sm btn-red" style="padding:7px 8px; font-size:12px;" onclick="cancelLesson('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}')">✕ Отмена</button>
+                    <button class="btn btn-sm btn-green" style="padding:7px 8px; font-size:12px;" onclick="openCompleteModal('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}', '${subjInfo.id}')">✓ Проведен</button>
+                    <button class="btn btn-sm btn-outline" style="padding:7px 8px; font-size:12px;" onclick="openReschedule('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}', '${subjInfo.id}')">↻ Перенос</button>
+                    <button class="btn btn-sm btn-red" style="padding:7px 8px; font-size:12px;" onclick="cancelLesson('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}', '${subjInfo.id}')">✕ Отмена</button>
                   </div>
+                  ${remindButtonsHtml}
                 `;
               }
 
               const durationLabel = formatDurationShort(duration);
-              const subjectPart = st.subject ? ` • <span class="agenda-subject">${st.subject}</span>` : '';
+              const subjectPart = subjInfo.subject ? ` • <span class="agenda-subject">${subjInfo.subject}</span>` : '';
+              const isGroup = subjInfo.format === 'group';
+              const personIcon = isGroup ? '👥' : '👤';
+              const formatPillHtml = isGroup ? `<span class="format-pill">Группа</span>` : '';
+              const formattedPrice = Number(subjInfo.price || 0).toLocaleString('ru-RU');
 
               let gapBadgeHtml = '';
               if (idx < validItems.length - 1) {
@@ -1767,8 +2778,9 @@
                         ${timeRange} <span class="agenda-duration">(${durationLabel})</span>${subjectPart}
                       </div>
                       <div class="agenda-bottom-line">
-                        <span class="agenda-student-name">👤 ${st.name}</span>
-                        <span class="agenda-price">• ${st.price} ₽</span>
+                        <span class="agenda-student-name">${personIcon} ${st.name}</span>
+                        ${formatPillHtml}
+                        <span class="agenda-price">${formattedPrice} ₽</span>
                       </div>
                     </div>
                     ${badgeHtml}
@@ -1790,8 +2802,11 @@
       listEl.innerHTML = html;
     }
 
-    function openCompleteModal(lessonId, slotId, studentId, time, dateISO) {
+    let activeLessonSubjectId = '';
+
+    function openCompleteModal(lessonId, slotId, studentId, time, dateISO, subjectId = '') {
       activeLessonDateISO = dateISO || formatDateISO(selectedDate);
+      activeLessonSubjectId = subjectId || '';
       document.getElementById('comp-lesson-id').value = lessonId;
       document.getElementById('comp-slot-id').value = slotId;
       document.getElementById('comp-student-id').value = studentId;
@@ -1810,18 +2825,34 @@
       const lessons = await dbGetAll('lessons');
       const existingLesson = lessons.find(l => l.id === lessonId);
       let lessonPrice = 0;
+      let resolvedSubjId = activeLessonSubjectId || existingLesson?.subjectId || '';
 
       if (studentId === '__guest__') {
         lessonPrice = Number(existingLesson?.guestPrice || existingLesson?.price || 0);
-        showToast(`Разовый урок проведен (+${lessonPrice} ₽)`);
+        showToast(`Разовый урок проведен (+${lessonPrice.toLocaleString('ru-RU')} ₽)`);
       } else {
         const students = await dbGetAll('students');
         const st = students.find(s => s.id === studentId);
         if (!st) return;
-        st.balance -= 1;
-        lessonPrice = Number(st.price);
+
+        const subjList = normalizeStudentSubjects(st);
+        const targetSubj = resolvedSubjId
+          ? (subjList.find(s => s.id === resolvedSubjId) || subjList[0])
+          : subjList[0];
+
+        if (targetSubj) {
+          resolvedSubjId = targetSubj.id;
+          targetSubj.balance = Number(targetSubj.balance || 0) - 1;
+          lessonPrice = Number(targetSubj.price || 0);
+        }
+
+        st.subjects = subjList;
+        st.balance = subjList.reduce((sum, s) => sum + Number(s.balance || 0), 0);
         await dbPut('students', st);
-        showToast(`Проведено! Остаток: ${st.balance} ур.`);
+
+        const subjName = targetSubj && targetSubj.subject ? ` (${targetSubj.subject})` : '';
+        const rem = targetSubj ? Number(targetSubj.balance || 0) : st.balance;
+        showToast(`Проведено${subjName}! Остаток: ${rem} ур.`);
       }
 
       const finalId = lessonId.startsWith('virtual_') ? 'les_' + Date.now() : lessonId;
@@ -1829,6 +2860,7 @@
         id: finalId,
         slotId: slotId || null,
         studentId,
+        subjectId: resolvedSubjId,
         guestName: existingLesson?.guestName || '',
         guestPrice: existingLesson?.guestPrice || 0,
         date: activeLessonDateISO,
@@ -1851,7 +2883,15 @@
         const students = await dbGetAll('students');
         const st = students.find(s => s.id === lesson.studentId);
         if (st) {
-          st.balance += 1;
+          const subjList = normalizeStudentSubjects(st);
+          const targetSubj = lesson.subjectId
+            ? (subjList.find(s => s.id === lesson.subjectId) || subjList[0])
+            : subjList[0];
+          if (targetSubj) {
+            targetSubj.balance = Number(targetSubj.balance || 0) + 1;
+          }
+          st.subjects = subjList;
+          st.balance = subjList.reduce((sum, s) => sum + Number(s.balance || 0), 0);
           await dbPut('students', st);
         }
       }
@@ -1869,12 +2909,13 @@
       renderAll();
     }
 
-    async function cancelLesson(lessonId, slotId, studentId, time, dateISO) {
+    async function cancelLesson(lessonId, slotId, studentId, time, dateISO, subjectId = '') {
       const finalId = lessonId.startsWith('virtual_') ? 'les_' + Date.now() : lessonId;
       await dbPut('lessons', {
         id: finalId,
         slotId: slotId || null,
         studentId,
+        subjectId: subjectId || '',
         date: dateISO || formatDateISO(selectedDate),
         time,
         status: 'canceled',
@@ -1970,12 +3011,18 @@
 
     async function updateActiveDurationByStudent() {
       const val = document.getElementById('extra-student').value;
+      const subjId = document.getElementById('extra-subject')?.value || activeLessonSubjectId || '';
       if (!val || val === '__guest__') {
         activeRescheduleDuration = 60;
       } else {
         const students = await dbGetAll('students');
         const st = students.find(s => s.id === val);
-        activeRescheduleDuration = st ? Number(st.duration || 60) : 60;
+        if (st) {
+          const subjInfo = getStudentSubjectInfo(st, subjId);
+          activeRescheduleDuration = Number(subjInfo?.duration || 60);
+        } else {
+          activeRescheduleDuration = 60;
+        }
       }
       updateTimeRangeBanner();
     }
@@ -1987,6 +3034,7 @@
     }
 
     async function openExtraModal() {
+      activeLessonSubjectId = '';
       document.getElementById('extra-modal-title').textContent = 'Разовый урок';
       document.getElementById('reschedule-lesson-id').value = '';
       document.getElementById('reschedule-slot-id').value = '';
@@ -1994,19 +3042,26 @@
       document.getElementById('extra-student-group').style.display = 'block';
       document.getElementById('guest-name').value = '';
       document.getElementById('guest-price').value = '';
+      const students = await dbGetAll('students');
+      updateSubjectSelectorForStudent('extra', document.getElementById('extra-student').value, students);
       await toggleGuestFields();
       updateExtraDateDisplay(formatDateISO(selectedDate));
       openModal('modal-extra-lesson');
       setTimeWheelValue('15:00');
     }
 
-    async function openReschedule(lessonId, slotId, studentId, time, dateISO) {
+    async function openReschedule(lessonId, slotId, studentId, time, dateISO, subjectId = '') {
       activeLessonDateISO = dateISO || formatDateISO(selectedDate);
+      activeLessonSubjectId = subjectId || '';
       document.getElementById('extra-modal-title').textContent = 'Перенести занятие';
       document.getElementById('reschedule-lesson-id').value = lessonId;
       document.getElementById('reschedule-slot-id').value = slotId;
       document.getElementById('extra-student').value = studentId;
+      if (document.getElementById('extra-subject')) {
+        document.getElementById('extra-subject').value = activeLessonSubjectId;
+      }
       document.getElementById('extra-student-group').style.display = 'none';
+      document.getElementById('extra-subject-group').style.display = 'none';
       document.getElementById('guest-fields').style.display = 'none';
 
       setRescheduleScope(null);
@@ -2024,6 +3079,7 @@
       const oldLessonId = document.getElementById('reschedule-lesson-id').value;
       const slotId = document.getElementById('reschedule-slot-id').value;
       const studentId = document.getElementById('extra-student').value;
+      const subjectId = document.getElementById('extra-subject')?.value || activeLessonSubjectId || '';
       const newDate = document.getElementById('extra-date').value;
       const newTime = document.getElementById('extra-time').value;
 
@@ -2050,6 +3106,7 @@
 
         const newName = document.getElementById('guest-name').value.trim();
         const newPrice = Number(document.getElementById('guest-price').value || 0);
+        const newFormat = document.getElementById('guest-format').value || 'individual';
         if (!newName || !newPrice) {
           showToast('Введите имя и стоимость урока');
           return;
@@ -2060,6 +3117,7 @@
           id: finalStudentId,
           name: newName,
           subject: '',
+          format: newFormat,
           price: newPrice,
           duration: 60,
           balance: 0,
@@ -2098,6 +3156,7 @@
           id: finalOldId,
           slotId: slotId || null,
           studentId: finalStudentId,
+          subjectId,
           date: activeLessonDateISO,
           time: newTime,
           status: 'rescheduled',
@@ -2109,6 +3168,7 @@
         id: 'les_' + Date.now(),
         slotId: null,
         studentId: finalStudentId,
+        subjectId,
         date: newDate,
         time: newTime,
         status: 'scheduled',
@@ -2126,7 +3186,513 @@
       renderAll();
     }
 
+    // --- УНИВЕРСАЛЬНЫЕ КАСТОМНЫЕ ВЫПАДАЮЩИЕ СПИСКИ ---
+    const customSelectRegistry = {};
+
+    function renderCustomSelect(containerId, hiddenInputId, options, selectedValue, onSelectCallback = null) {
+      const container = document.getElementById(containerId);
+      const hiddenEl = hiddenInputId ? document.getElementById(hiddenInputId) : null;
+      if (!container) return;
+
+      const normalizedVal = String(selectedValue ?? (options[0] ? options[0].value : ''));
+      if (hiddenEl) hiddenEl.value = normalizedVal;
+
+      customSelectRegistry[containerId] = { hiddenInputId, options, onSelectCallback };
+
+      const currentOpt = options.find(o => String(o.value) === normalizedVal) || options[0] || { label: 'Выбрать...', value: '' };
+
+      const menuHtml = options.map(opt => {
+        const isSel = String(opt.value) === normalizedVal;
+        const escapedVal = String(opt.value).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `
+          <button type="button" class="custom-select-option ${isSel ? 'selected' : ''}" data-val="${String(opt.value).replace(/"/g, '&quot;')}" onclick="pickCustomSelectOption(event, '${containerId}', '${escapedVal}')">
+            <span>${opt.label}</span>
+            <span class="custom-select-check">${isSel ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <button type="button" class="custom-select-trigger" onclick="toggleCustomSelect(event, '${containerId}')">
+          <span class="custom-select-text">${currentOpt.label}</span>
+          <span class="custom-select-arrow">▾</span>
+        </button>
+        <div class="custom-select-menu">${menuHtml}</div>
+      `;
+    }
+
+    function toggleCustomSelect(event, containerId) {
+      event.stopPropagation();
+      const target = document.getElementById(containerId);
+      const wasOpen = target && target.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open').forEach(el => el.classList.remove('open'));
+      if (target && !wasOpen) {
+        target.classList.add('open');
+      }
+    }
+
+    function pickCustomSelectOption(event, containerId, value) {
+      event.stopPropagation();
+      const reg = customSelectRegistry[containerId];
+      const container = document.getElementById(containerId);
+      if (!reg || !container) return;
+
+      renderCustomSelect(containerId, reg.hiddenInputId, reg.options, value, reg.onSelectCallback);
+      container.classList.remove('open');
+      if (typeof reg.onSelectCallback === 'function') {
+        reg.onSelectCallback(value);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.custom-select') && !e.target.closest('.st-quick-add') && !e.target.closest('.subject-tpl-dropdown')) {
+        document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      }
+    });
+
+    // --- СВОИ ШАБЛОНЫ ПРЕДМЕТОВ И ВКЛАДКИ ПРЕДМЕТОВ УЧЕНИКА ---
+    let editorSubjects = [];
+    let activeSubjectIdx = 0;
+
+    function getUserSubjectTemplates() {
+      try {
+        const list = JSON.parse(localStorage.getItem('tutor_user_subject_templates') || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setUserSubjectTemplates(list) {
+      localStorage.setItem('tutor_user_subject_templates', JSON.stringify(Array.from(new Set(list))));
+    }
+
+    function toggleSubjectTemplateMenu(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById('subject-tpl-dropdown');
+      if (!dropdown) return;
+      const wasOpen = dropdown.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) {
+        renderSubjectTemplatesBar();
+        dropdown.classList.add('open');
+      }
+    }
+
+    function renderSubjectTemplatesBar() {
+      const menu = document.getElementById('subject-tpl-menu');
+      if (!menu) return;
+      const templates = getUserSubjectTemplates();
+      const currentVal = (document.getElementById('st-subject')?.value || '').trim().toLowerCase();
+
+      if (templates.length === 0) {
+        menu.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--hint-color); text-align:center;">Пока нет сохранённых шаблонов.<br>Введите предмет выше и нажмите «+ В шаблон».</div>`;
+        return;
+      }
+
+      menu.innerHTML = templates.map((tpl, idx) => {
+        const isActive = tpl.toLowerCase() === currentVal;
+        const safeTpl = tpl.replace(/"/g, '&quot;');
+        return `
+          <div class="subject-tpl-item ${isActive ? 'active' : ''}" onclick="applySubjectTemplate(${idx})">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${safeTpl}</span>
+            <button type="button" class="subject-tpl-del" onclick="deleteSubjectTemplate(event, ${idx})" title="Удалить шаблон">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveCurrentSubjectAsTemplate() {
+      const val = (document.getElementById('st-subject').value || '').trim();
+      if (!val) {
+        showToast('Сначала введите название предмета');
+        return;
+      }
+      const list = getUserSubjectTemplates();
+      if (list.some(item => item.toLowerCase() === val.toLowerCase())) {
+        showToast('Такой шаблон уже есть');
+        return;
+      }
+      list.push(val);
+      setUserSubjectTemplates(list);
+      renderSubjectTemplatesBar();
+      showToast(`Шаблон «${val}» сохранён`);
+    }
+
+    function applySubjectTemplate(idx) {
+      const list = getUserSubjectTemplates();
+      if (!list[idx]) return;
+      document.getElementById('st-subject').value = list[idx];
+      onActiveSubjectFieldChange();
+      document.getElementById('subject-tpl-dropdown')?.classList.remove('open');
+    }
+
+    function deleteSubjectTemplate(event, idx) {
+      event.stopPropagation();
+      const list = getUserSubjectTemplates();
+      list.splice(idx, 1);
+      setUserSubjectTemplates(list);
+      renderSubjectTemplatesBar();
+      showToast('Шаблон удалён');
+    }
+
+    function normalizeStudentSubjects(st) {
+      if (Array.isArray(st.subjects) && st.subjects.length > 0) {
+        return st.subjects.map((item, idx) => ({
+          id: item.id || `subj_${idx}_${Date.now()}`,
+          subject: item.subject || '',
+          format: item.format || 'individual',
+          price: item.price !== undefined ? item.price : '',
+          duration: Number(item.duration || 60),
+          balance: Number(item.balance ?? 0)
+        }));
+      }
+      return [{
+        id: 'subj_main',
+        subject: st.subject || '',
+        format: st.format || 'individual',
+        price: st.price !== undefined ? st.price : '',
+        duration: Number(st.duration || 60),
+        balance: Number(st.balance ?? 0)
+      }];
+    }
+
+    function syncActiveSubjectToArray() {
+      if (!editorSubjects[activeSubjectIdx]) return;
+      editorSubjects[activeSubjectIdx] = {
+        ...editorSubjects[activeSubjectIdx],
+        subject: document.getElementById('st-subject').value.trim(),
+        format: document.getElementById('st-format').value || 'individual',
+        price: document.getElementById('st-price').value === '' ? '' : Number(document.getElementById('st-price').value),
+        duration: Number(document.getElementById('st-duration').value || 60),
+        balance: Number(document.getElementById('st-balance').value || 0)
+      };
+    }
+
+    function onActiveSubjectFieldChange() {
+      syncActiveSubjectToArray();
+      renderSubjectTabsBar();
+      renderSubjectTemplatesBar();
+    }
+
+    function renderSubjectTabsBar() {
+      const bar = document.getElementById('subject-tabs-bar');
+      const delBtn = document.getElementById('btn-remove-subject-tab');
+      if (!bar) return;
+
+      const tabsHtml = editorSubjects.map((item, idx) => {
+        const title = (item.subject || '').trim() || `Предмет ${idx + 1}`;
+        return `
+          <button type="button" class="subject-tab-btn ${idx === activeSubjectIdx ? 'active' : ''}" onclick="switchSubjectTab(${idx})">
+            <span>📘 ${title}</span>
+          </button>
+        `;
+      }).join('');
+
+      bar.innerHTML = `${tabsHtml}<button type="button" class="subject-tab-add" onclick="addNewSubjectTab()">+ Предмет</button>`;
+      if (delBtn) {
+        delBtn.style.display = editorSubjects.length > 1 ? 'inline-flex' : 'none';
+      }
+    }
+
+    function loadActiveSubjectToForm() {
+      const item = editorSubjects[activeSubjectIdx];
+      if (!item) return;
+      document.getElementById('st-subject').value = item.subject || '';
+      renderCustomSelect('cs-st-format', 'st-format', [
+        { value: 'individual', label: '👤 Индивидуальное' },
+        { value: 'group', label: '👥 Групповое' }
+      ], item.format || 'individual', () => {
+        syncActiveSubjectToArray();
+      });
+      document.getElementById('st-price').value = item.price !== '' && item.price !== undefined ? item.price : '';
+      renderDurationPicker(String(item.duration || 60));
+      document.getElementById('st-balance').value = Number(item.balance ?? 0);
+      renderSubjectTabsBar();
+      renderSubjectTemplatesBar();
+    }
+
+    function switchSubjectTab(idx) {
+      if (idx === activeSubjectIdx || !editorSubjects[idx]) return;
+      syncActiveSubjectToArray();
+      activeSubjectIdx = idx;
+      loadActiveSubjectToForm();
+    }
+
+    function addNewSubjectTab() {
+      syncActiveSubjectToArray();
+      const prevPrice = editorSubjects[activeSubjectIdx]?.price ?? '';
+      editorSubjects.push({
+        id: 'subj_' + Date.now(),
+        subject: '',
+        format: 'individual',
+        price: prevPrice,
+        duration: 60,
+        balance: 0
+      });
+      activeSubjectIdx = editorSubjects.length - 1;
+      loadActiveSubjectToForm();
+      document.getElementById('st-subject').focus();
+    }
+
+    async function removeActiveSubjectTab() {
+      if (editorSubjects.length <= 1) return;
+      const subjTitle = (editorSubjects[activeSubjectIdx]?.subject || '').trim() || `Предмет ${activeSubjectIdx + 1}`;
+      const ok = await showConfirmDialog({
+        title: 'Удалить предмет?',
+        message: `Предмет «${subjTitle}» и его баланс уроков будут удалены из карточки ученика.`,
+        confirmText: 'Удалить',
+        icon: '📘'
+      });
+      if (!ok) return;
+      editorSubjects.splice(activeSubjectIdx, 1);
+      activeSubjectIdx = Math.max(0, activeSubjectIdx - 1);
+      loadActiveSubjectToForm();
+      showToast('Предмет удалён');
+    }
+
+    // --- СВОЙ ВАРИАНТ ДЛИТЕЛЬНОСТИ (БАРАБАН ЧАСЫ / МИНУТЫ) ---
+    let durationWheelInitialized = false;
+    const PRESET_DURATIONS = ['30', '45', '60', '90', '120'];
+
+    function initDurationWheel() {
+      if (durationWheelInitialized) return;
+      const hCol = document.getElementById('dur-wheel-hours');
+      const mCol = document.getElementById('dur-wheel-minutes');
+
+      let hHtml = '';
+      for (let h = 0; h <= 6; h++) {
+        hHtml += `<div class="wheel-item" onclick="scrollWheelTo('dur-wheel-hours', ${h})">${h}</div>`;
+      }
+      hCol.innerHTML = hHtml;
+
+      let mHtml = '';
+      for (let m = 0; m < 60; m += 5) {
+        const label = String(m).padStart(2, '0');
+        mHtml += `<div class="wheel-item" onclick="scrollWheelTo('dur-wheel-minutes', ${m / 5})">${label}</div>`;
+      }
+      mCol.innerHTML = mHtml;
+
+      const sync = () => syncDurationFromWheel();
+      hCol.addEventListener('scroll', sync, { passive: true });
+      mCol.addEventListener('scroll', sync, { passive: true });
+      durationWheelInitialized = true;
+    }
+
+    function setDurationWheelMinutes(totalMinutes) {
+      initDurationWheel();
+      const safeTotal = Math.max(5, Math.min(415, Number(totalMinutes) || 60));
+      const h = Math.min(6, Math.floor(safeTotal / 60));
+      const mIdx = Math.min(11, Math.round((safeTotal % 60) / 5));
+      const finalMinutes = Math.max(5, h * 60 + mIdx * 5);
+
+      document.getElementById('st-duration').value = String(finalMinutes);
+      updateCustomDurationBanner(finalMinutes);
+
+      requestAnimationFrame(() => {
+        scrollWheelTo('dur-wheel-hours', h, false);
+        scrollWheelTo('dur-wheel-minutes', mIdx, false);
+        syncDurationFromWheel();
+      });
+    }
+
+    function syncDurationFromWheel() {
+      const hCol = document.getElementById('dur-wheel-hours');
+      const mCol = document.getElementById('dur-wheel-minutes');
+      const hIdx = Math.max(0, Math.min(6, Math.round(hCol.scrollTop / 40)));
+      const mIdx = Math.max(0, Math.min(11, Math.round(mCol.scrollTop / 40)));
+
+      hCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === hIdx));
+      mCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === mIdx));
+
+      const total = Math.max(5, hIdx * 60 + mIdx * 5);
+      document.getElementById('st-duration').value = String(total);
+      updateCustomDurationBanner(total);
+    }
+
+    function updateCustomDurationBanner(totalMinutes) {
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      const hPart = h > 0 ? `${h} ч ` : '';
+      const mPart = `${String(m).padStart(2, '0')} мин`;
+      document.getElementById('custom-duration-display').textContent = `${hPart}${mPart} (${totalMinutes} мин)`;
+    }
+
+    function formatCustomDurationShortLabel(totalMinutes) {
+      const mins = Number(totalMinutes || 60);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `⚙️ Свой вариант (${mins} мин)`;
+      if (m === 0) return `⚙️ Свой вариант (${h} ч)`;
+      return `⚙️ Свой вариант (${h} ч ${m} мин)`;
+    }
+
+    function renderDurationPicker(durationValue, keepWheelOpen = false) {
+      const strVal = String(durationValue || '60');
+      const isCustom = !PRESET_DURATIONS.includes(strVal);
+      const customLabel = isCustom ? formatCustomDurationShortLabel(strVal) : '⚙️ Свой вариант...';
+      const options = [
+        { value: '30', label: '30 минут' },
+        { value: '45', label: '45 минут' },
+        { value: '60', label: '60 минут (1 час)' },
+        { value: '90', label: '90 минут (1.5 часа)' },
+        { value: '120', label: '120 минут (2 часа)' },
+        { value: 'custom', label: customLabel }
+      ];
+
+      renderCustomSelect('cs-st-duration', null, options, isCustom ? 'custom' : strVal, (picked) => {
+        const box = document.getElementById('custom-duration-box');
+        if (picked === 'custom') {
+          box.classList.add('open');
+          const cur = Number(document.getElementById('st-duration').value || 60);
+          setDurationWheelMinutes(cur);
+          syncActiveSubjectToArray();
+        } else {
+          box.classList.remove('open');
+          document.getElementById('st-duration').value = picked;
+          syncActiveSubjectToArray();
+        }
+      });
+
+      const box = document.getElementById('custom-duration-box');
+      if (isCustom && keepWheelOpen) {
+        box.classList.add('open');
+        setDurationWheelMinutes(Number(strVal));
+      } else {
+        box.classList.remove('open');
+        document.getElementById('st-duration').value = strVal;
+      }
+    }
+
+    function confirmCustomDurationSelection() {
+      syncDurationFromWheel();
+      const mins = Number(document.getElementById('st-duration').value || 60);
+      syncActiveSubjectToArray();
+      renderDurationPicker(String(mins), false);
+      showToast(`Длительность: ${mins} мин`);
+    }
+
+    function initStaticModalSelects() {
+      const formatOptions = [
+        { value: 'individual', label: '👤 Индивидуальное' },
+        { value: 'group', label: '👥 Групповое' }
+      ];
+      renderCustomSelect('cs-st-format', 'st-format', formatOptions, 'individual');
+      renderCustomSelect('cs-guest-format', 'guest-format', formatOptions, 'individual');
+
+      const dayOptions = [
+        { value: '1', label: 'Понедельник' },
+        { value: '2', label: 'Вторник' },
+        { value: '3', label: 'Среда' },
+        { value: '4', label: 'Четверг' },
+        { value: '5', label: 'Пятница' },
+        { value: '6', label: 'Суббота' },
+        { value: '0', label: 'Воскресенье' }
+      ];
+      renderCustomSelect('cs-slot-day', 'slot-day', dayOptions, '1');
+    }
+
     // --- ВКЛАДКА 2: УЧЕНИКИ ---
+    const CONTACT_PLATFORMS = {
+      tg: { label: 'Telegram', icon: '✈️', placeholder: '@username или +79991234567' },
+      email: { label: 'Почта', icon: '✉️', placeholder: 'student@mail.ru' },
+      wa: { label: 'WhatsApp', icon: '💬', placeholder: '+79991234567' },
+      max: { label: 'Max', icon: '🟣', placeholder: '@username или +79991234567' },
+      vk: { label: 'ВКонтакте', icon: '🔵', placeholder: 'https://vk.com или @username' }
+    };
+
+    let studentsSearchQuery = '';
+    let studentsFilterMode = 'all';
+    let contactRowCounter = 0;
+
+    function normalizeStudentContacts(st) {
+      if (Array.isArray(st.contacts) && st.contacts.length > 0) {
+        return st.contacts.filter(c => c && (c.value || '').trim());
+      }
+      const raw = (st.contact || '').trim();
+      if (!raw) return [];
+      if (raw.includes('@') && raw.includes('.') && !raw.startsWith('@')) {
+        return [{ type: 'email', value: raw }];
+      }
+      if (raw.includes('vk.com')) {
+        return [{ type: 'vk', value: raw }];
+      }
+      return [{ type: 'tg', value: raw }];
+    }
+
+    function addContactRow(type = 'tg', value = '') {
+      const container = document.getElementById('st-contacts-container');
+      contactRowCounter += 1;
+      const rowUid = `contact-row-${contactRowCounter}`;
+      const csId = `cs-${rowUid}`;
+      const hiddenId = `val-type-${rowUid}`;
+
+      const row = document.createElement('div');
+      row.className = 'contact-row';
+      row.id = rowUid;
+
+      const ph = (CONTACT_PLATFORMS[type] || CONTACT_PLATFORMS.tg).placeholder;
+      row.innerHTML = `
+        <div class="contact-row-top">
+          <input type="hidden" id="${hiddenId}" class="contact-type-val" value="${type}" />
+          <div class="custom-select" id="${csId}"></div>
+          <button type="button" class="contact-remove-btn" onclick="document.getElementById('${rowUid}').remove()" title="Удалить">✕</button>
+        </div>
+        <input type="text" class="contact-value-input" value="${value.replace(/"/g, '&quot;')}" placeholder="${ph}" />
+      `;
+      container.appendChild(row);
+
+      const platformOptions = Object.entries(CONTACT_PLATFORMS).map(([key, info]) => ({
+        value: key,
+        label: `${info.icon} ${info.label}`
+      }));
+
+      renderCustomSelect(csId, hiddenId, platformOptions, type, (newType) => {
+        const info = CONTACT_PLATFORMS[newType] || CONTACT_PLATFORMS.tg;
+        const inputEl = row.querySelector('.contact-value-input');
+        if (inputEl) inputEl.placeholder = info.placeholder;
+      });
+    }
+
+    function collectContactRows() {
+      const rows = document.querySelectorAll('#st-contacts-container .contact-row');
+      const result = [];
+      rows.forEach(row => {
+        const typeEl = row.querySelector('.contact-type-val');
+        const inputEl = row.querySelector('.contact-value-input');
+        const type = typeEl ? typeEl.value : 'tg';
+        const value = inputEl ? inputEl.value.trim() : '';
+        if (value) {
+          result.push({ type, value });
+        }
+      });
+      return result;
+    }
+
+    function onStudentsSearchInput() {
+      const input = document.getElementById('students-search-input');
+      const clearBtn = document.getElementById('students-search-clear');
+      studentsSearchQuery = (input.value || '').trim().toLowerCase();
+      clearBtn.style.display = studentsSearchQuery ? 'block' : 'none';
+      renderStudents();
+    }
+
+    function clearStudentsSearch() {
+      const input = document.getElementById('students-search-input');
+      input.value = '';
+      studentsSearchQuery = '';
+      document.getElementById('students-search-clear').style.display = 'none';
+      renderStudents();
+    }
+
+    function setStudentsFilter(mode) {
+      studentsFilterMode = mode;
+      document.querySelectorAll('#students-filter-chips .filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === mode);
+      });
+      renderStudents();
+    }
+
     async function handleAddStudentClick() {
       const students = await dbGetAll('students');
       if (!isPro && students.length >= FREE_STUDENT_LIMIT) {
@@ -2136,12 +3702,21 @@
       document.getElementById('student-modal-title').textContent = 'Новый ученик';
       document.getElementById('st-id').value = '';
       document.getElementById('st-name').value = '';
-      document.getElementById('st-subject').value = '';
-      document.getElementById('st-price').value = '';
-      document.getElementById('st-duration').value = '60';
-      document.getElementById('st-balance').value = '0';
-      document.getElementById('st-contact').value = '';
+      document.getElementById('st-contacts-container').innerHTML = '';
+      addContactRow('tg', '');
       document.getElementById('st-note').value = '';
+
+      editorSubjects = [{
+        id: 'subj_' + Date.now(),
+        subject: '',
+        format: 'individual',
+        price: '',
+        duration: 60,
+        balance: 0
+      }];
+      activeSubjectIdx = 0;
+      loadActiveSubjectToForm();
+
       document.getElementById('btn-delete-student').style.display = 'none';
       openModal('modal-student');
     }
@@ -2153,12 +3728,21 @@
       document.getElementById('student-modal-title').textContent = 'Редактировать ученика';
       document.getElementById('st-id').value = st.id;
       document.getElementById('st-name').value = st.name;
-      document.getElementById('st-subject').value = st.subject || '';
-      document.getElementById('st-price').value = st.price;
-      document.getElementById('st-duration').value = String(st.duration || 60);
-      document.getElementById('st-balance').value = st.balance;
-      document.getElementById('st-contact').value = st.contact || '';
+
+      const contactsContainer = document.getElementById('st-contacts-container');
+      contactsContainer.innerHTML = '';
+      const existingContacts = normalizeStudentContacts(st);
+      if (existingContacts.length > 0) {
+        existingContacts.forEach(c => addContactRow(c.type, c.value));
+      } else {
+        addContactRow('tg', '');
+      }
       document.getElementById('st-note').value = st.note || '';
+
+      editorSubjects = normalizeStudentSubjects(st);
+      activeSubjectIdx = 0;
+      loadActiveSubjectToForm();
+
       document.getElementById('btn-delete-student').style.display = 'block';
       openModal('modal-student');
     }
@@ -2166,20 +3750,35 @@
     async function saveStudent() {
       const id = document.getElementById('st-id').value || 'st_' + Date.now();
       const name = document.getElementById('st-name').value.trim();
-      const price = Number(document.getElementById('st-price').value);
-      if (!name || !price) {
+      syncActiveSubjectToArray();
+
+      const invalidIdx = editorSubjects.findIndex(item => !Number(item.price));
+      if (!name || invalidIdx !== -1) {
+        if (invalidIdx !== -1 && invalidIdx !== activeSubjectIdx) {
+          activeSubjectIdx = invalidIdx;
+          loadActiveSubjectToForm();
+        }
         showToast('Укажите имя и цену урока');
         return;
       }
 
+      const contacts = collectContactRows();
+      const legacyContact = contacts.length > 0 ? contacts[0].value : '';
+      const primary = editorSubjects[0];
+      const allSubjectNames = editorSubjects.map(s => s.subject).filter(Boolean).join(', ');
+      const totalBalance = editorSubjects.reduce((sum, s) => sum + Number(s.balance || 0), 0);
+
       await dbPut('students', {
         id,
         name,
-        subject: document.getElementById('st-subject').value.trim(),
-        price,
-        duration: Number(document.getElementById('st-duration').value || 60),
-        balance: Number(document.getElementById('st-balance').value || 0),
-        contact: document.getElementById('st-contact').value.trim(),
+        subjects: editorSubjects,
+        subject: allSubjectNames || primary.subject || '',
+        format: primary.format || 'individual',
+        price: Number(primary.price),
+        duration: Number(primary.duration || 60),
+        balance: totalBalance,
+        contacts,
+        contact: legacyContact,
         note: document.getElementById('st-note').value.trim()
       });
 
@@ -2191,7 +3790,13 @@
     async function deleteCurrentStudent() {
       const id = document.getElementById('st-id').value;
       if (!id) return;
-      if (!confirm('Удалить ученика и все его регулярные уроки из расписания?')) return;
+      const ok = await showConfirmDialog({
+        title: 'Удалить ученика?',
+        message: 'Карточка ученика и все его регулярные уроки будут удалены из расписания.',
+        confirmText: 'Удалить',
+        icon: '👤'
+      });
+      if (!ok) return;
 
       await dbDelete('students', id);
       const slots = await dbGetAll('slots');
@@ -2204,31 +3809,277 @@
       renderAll();
     }
 
-    async function topUpBalance(id, count) {
+    async function topUpBalance(id, count, subjectId = null) {
       const students = await dbGetAll('students');
       const st = students.find(s => s.id === id);
       if (!st) return;
-      st.balance += count;
+      const addCount = Number(count || 1);
+
+      const subjList = normalizeStudentSubjects(st);
+      const targetSubj = subjectId
+        ? (subjList.find(s => s.id === subjectId) || subjList[0])
+        : subjList[0];
+
+      if (targetSubj) {
+        targetSubj.balance = Number(targetSubj.balance || 0) + addCount;
+      }
+
+      st.subjects = subjList;
+      st.balance = subjList.reduce((sum, s) => sum + Number(s.balance || 0), 0);
+
       await dbPut('students', st);
-      showToast(`Баланс пополнен на +${count} ур.`);
+      const subjLabel = targetSubj && targetSubj.subject ? ` (${targetSubj.subject})` : '';
+      showToast(`Баланс${subjLabel} пополнен на +${addCount} ур.`);
       renderAll();
     }
 
-    async function sendPaymentReminder(studentId) {
-      const students = await dbGetAll('students');
-      const st = students.find(s => s.id === studentId);
-      if (!st) return;
+    function toggleQuickTopUpMenu(event, key) {
+      event.stopPropagation();
+      const targetBox = document.getElementById(`quick-add-box-${key}`);
+      const wasOpen = targetBox && targetBox.classList.contains('open');
+      document.querySelectorAll('.st-quick-add.open, .custom-select.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (targetBox && !wasOpen) {
+        targetBox.classList.add('open');
+      }
+    }
 
-      const debtLessons = st.balance < 0 ? Math.abs(st.balance) : 4;
-      const sum = debtLessons * st.price;
-      const text = st.balance < 0
-        ? `Здравствуйте! Напоминаю об оплате прошедших занятий (${st.name}): к оплате ${debtLessons} ур. × ${st.price} ₽ = ${sum} ₽. Спасибо!`
-        : `Здравствуйте! У ${st.name} заканчиваются оплаченные занятия (остаток: ${st.balance} ур.). Для продления абонемента на 4 урока сумма составит ${4 * st.price} ₽. Спасибо!`;
+    function selectQuickTopUpOption(event, key, count) {
+      event.stopPropagation();
+      const box = document.getElementById(`quick-add-box-${key}`);
+      if (!box) return;
+      box.dataset.count = String(count);
+      const labelEl = document.getElementById(`quick-topup-val-${key}`);
+      if (labelEl) labelEl.textContent = `+${count} ур.`;
+      box.querySelectorAll('.st-quick-option').forEach(opt => {
+        const isSel = Number(opt.dataset.val) === Number(count);
+        opt.classList.toggle('selected', isSel);
+        const checkSpan = opt.querySelector('.opt-check');
+        if (checkSpan) checkSpan.textContent = isSel ? '✓' : '';
+      });
+      box.classList.remove('open');
+    }
+
+    function applyQuickTopUp(studentId, subjectId = null) {
+      const key = subjectId ? `${studentId}_${subjectId}` : studentId;
+      const box = document.getElementById(`quick-add-box-${key}`);
+      const count = box ? Number(box.dataset.count || 1) : 1;
+      topUpBalance(studentId, count, subjectId);
+    }
+
+    async function dispatchReminderToChannel(channel, text) {
+      const val = (channel.value || '').trim();
+      const encoded = encodeURIComponent(text);
 
       if (navigator.clipboard) {
         try { await navigator.clipboard.writeText(text); } catch (e) {}
       }
 
+      if (channel.type === 'tg') {
+        if (val.startsWith('@') && val.length > 1) {
+          const url = ['https:/', 't.me', val.slice(1) + '?text=' + encoded].join('/');
+          if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+          else window.open(url, '_blank');
+          showToast('Открываем диалог в Telegram...');
+          return;
+        }
+        if (val.includes('t.me/')) {
+          const clean = val.startsWith('http') ? val : 'https://' + val;
+          const sep = clean.includes('?') ? '&' : '?';
+          const url = clean + sep + 'text=' + encoded;
+          if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+          else window.open(url, '_blank');
+          showToast('Открываем диалог в Telegram...');
+          return;
+        }
+      }
+
+      if (channel.type === 'wa') {
+        const digits = val.replace(/\D/g, '');
+        if (digits.length >= 10) {
+          const waUrl = ['https:/', 'wa.me', digits + '?text=' + encoded].join('/');
+          window.open(waUrl, '_blank');
+          showToast('Открываем WhatsApp...');
+          return;
+        }
+      }
+
+      if (channel.type === 'email' && val.includes('@')) {
+        window.location.href = 'mailto:' + encodeURIComponent(val) + '?subject=' + encodeURIComponent('Напоминание о занятии') + '&body=' + encoded;
+        showToast('Открываем почту...');
+        return;
+      }
+
+      if (channel.type === 'vk') {
+        let vkUrl = 'https://vk.com';
+        if (val.includes('vk.com')) {
+          vkUrl = val.startsWith('http') ? val : 'https://' + val;
+        } else if (val.startsWith('@') && val.length > 1) {
+          vkUrl = 'https://vk.com' + val.slice(1);
+        }
+        showToast('Текст скопирован! Открываю ВКонтакте...');
+        window.open(vkUrl, '_blank');
+        return;
+      }
+
+      const info = CONTACT_PLATFORMS[channel.type];
+      showToast(`Текст скопирован для ${info ? info.label : 'отправки'}!`);
+    }
+
+    async function sendReminderWithText(studentId, text) {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      const contacts = normalizeStudentContacts(st);
+      if (contacts.length === 0) {
+        if (navigator.clipboard) {
+          try { await navigator.clipboard.writeText(text); } catch (e) {}
+        }
+        showToast('Контакт не указан — текст скопирован в буфер!');
+        return;
+      }
+
+      if (contacts.length === 1) {
+        await dispatchReminderToChannel(contacts[0], text);
+        return;
+      }
+
+      const listEl = document.getElementById('remind-picker-list');
+      listEl.innerHTML = '';
+      contacts.forEach(ch => {
+        const info = CONTACT_PLATFORMS[ch.type] || { label: 'Контакт', icon: '📩' };
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-outline';
+        btn.style.justifyContent = 'flex-start';
+        btn.textContent = `${info.icon} ${info.label}: ${ch.value}`;
+        btn.onclick = async () => {
+          closeModal('modal-remind-picker');
+          await dispatchReminderToChannel(ch, text);
+        };
+        listEl.appendChild(btn);
+      });
+      openModal('modal-remind-picker');
+    }
+
+    function triggerPaymentReminder(studentId, subjectId = '') {
+      sendPaymentReminder(studentId, subjectId);
+    }
+
+    async function triggerLessonReminder(studentId, dateISO, timeStr, subjectId = '') {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      const subjInfo = getStudentSubjectInfo(st, subjectId);
+      const [y, m, d] = dateISO.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      const todayISO = formatDateISO(new Date());
+      const tomorrowObj = new Date();
+      tomorrowObj.setDate(tomorrowObj.getDate() + 1);
+      const tomorrowISO = formatDateISO(tomorrowObj);
+
+      const dStr = dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+      let dayLabel = dStr;
+      if (dateISO === todayISO) dayLabel = `сегодня (${dStr})`;
+      else if (dateISO === tomorrowISO) dayLabel = `завтра (${dStr})`;
+
+      const subjPart = subjInfo && subjInfo.subject ? ` по предмету «${subjInfo.subject}»` : '';
+      const text = `Здравствуйте! Напоминаю о нашем занятии${subjPart} ${dayLabel} в ${timeStr}. До встречи!`;
+
+      await sendReminderWithText(studentId, text);
+    }
+
+    function getNextStudentLessonInfo(studentId, slots, lessons, now) {
+      let bestDate = null;
+      const nowTime = now.getTime();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      lessons.forEach(l => {
+        if (l.studentId !== studentId) return;
+        if (l.status !== 'scheduled' && l.status !== 'rescheduled') return;
+        if (!l.date || !l.time) return;
+        const [y, m, d] = l.date.split('-').map(Number);
+        const [hh, mm] = l.time.split(':').map(Number);
+        const dt = new Date(y, m - 1, d, hh || 0, mm || 0, 0);
+        if (dt.getTime() >= nowTime - 15 * 60000) {
+          if (!bestDate || dt < bestDate) bestDate = dt;
+        }
+      });
+
+      const studentSlots = slots.filter(s => s.studentId === studentId);
+      if (studentSlots.length > 0) {
+        for (let offset = 0; offset < 14; offset++) {
+          const checkDay = new Date(todayMidnight);
+          checkDay.setDate(todayMidnight.getDate() + offset);
+          const iso = formatDateISO(checkDay);
+          const dow = checkDay.getDay();
+
+          studentSlots.forEach(slot => {
+            if (Number(slot.dayOfWeek) !== dow) return;
+            const overridden = lessons.some(l => l.slotId === slot.id && l.date === iso);
+            if (overridden) return;
+            const [hh, mm] = (slot.time || '00:00').split(':').map(Number);
+            const dt = new Date(checkDay.getFullYear(), checkDay.getMonth(), checkDay.getDate(), hh || 0, mm || 0, 0);
+            if (dt.getTime() >= nowTime - 15 * 60000) {
+              if (!bestDate || dt < bestDate) bestDate = dt;
+            }
+          });
+        }
+      }
+
+      if (!bestDate) return null;
+
+      const diffMs = bestDate.getTime() - nowTime;
+      const diffMins = Math.round(diffMs / 60000);
+      const timeFormatted = `${String(bestDate.getHours()).padStart(2, '0')}:${String(bestDate.getMinutes()).padStart(2, '0')}`;
+      const bestISO = formatDateISO(bestDate);
+      const todayISO = formatDateISO(now);
+      const tomorrowObj = new Date(todayMidnight);
+      tomorrowObj.setDate(todayMidnight.getDate() + 1);
+      const tomorrowISO = formatDateISO(tomorrowObj);
+
+      let label = '';
+      if (diffMins <= 0) {
+        label = `Идёт сейчас (${timeFormatted})`;
+      } else if (diffMins < 60) {
+        label = `Через ${diffMins} мин (${timeFormatted})`;
+      } else if (bestISO === todayISO) {
+        label = `Сегодня в ${timeFormatted}`;
+      } else if (bestISO === tomorrowISO) {
+        label = `Завтра в ${timeFormatted}`;
+      } else {
+        const dStr = bestDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+        label = `${dStr} в ${timeFormatted}`;
+      }
+
+      return { timestamp: bestDate.getTime(), label };
+    }
+
+    async function sendPaymentReminder(studentId, subjectId = '') {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      const subjList = normalizeStudentSubjects(st);
+      const targetSubj = subjectId
+        ? (subjList.find(s => s.id === subjectId) || subjList[0])
+        : (subjList.find(s => Number(s.balance || 0) <= 0) || subjList[0]);
+
+      const bal = Number(targetSubj?.balance ?? st.balance ?? 0);
+      const price = Number(targetSubj?.price ?? st.price ?? 0);
+      const subjLabel = targetSubj && targetSubj.subject ? ` по предмету «${targetSubj.subject}»` : '';
+
+      const debtLessons = bal < 0 ? Math.abs(bal) : 4;
+      const sum = debtLessons * price;
+      const text = bal < 0
+        ? `Здравствуйте! Напоминаю об оплате прошедших занятий${subjLabel} (${st.name}): к оплате ${debtLessons} ур. × ${price.toLocaleString('ru-RU')} ₽ = ${sum.toLocaleString('ru-RU')} ₽. Спасибо!`
+        : `Здравствуйте! У ${st.name} заканчиваются оплаченные занятия${subjLabel} (остаток: ${bal} ур.). Для продления абонемента на 4 урока сумма составит ${(4 * price).toLocaleString('ru-RU')} ₽. Спасибо!`;
+
+      await sendReminderWithText(studentId, text);
+    }
+
+    function _legacyUnusedBlock(st, text) {
       const contact = (st.contact || '').trim();
       if (contact.startsWith('@') && contact.length > 1) {
         const username = contact.slice(1);
@@ -2245,23 +4096,174 @@
     }
 
     async function renderStudents() {
-      const students = await dbGetAll('students');
+      const [students, slots, lessons] = await Promise.all([
+        dbGetAll('students'),
+        dbGetAll('slots'),
+        dbGetAll('lessons')
+      ]);
       const listEl = document.getElementById('students-list');
 
-      const optionsHtml = students.map(s => `<option value="${s.id}">${s.name} (${s.price} ₽)</option>`).join('');
-      document.getElementById('slot-student').innerHTML = optionsHtml;
-      document.getElementById('extra-student').innerHTML =
-        `<option value="__guest__">✨ Новый ученик (добавить в базу)</option>` + optionsHtml;
+      const studentOptions = students.map(s => {
+        const subjs = normalizeStudentSubjects(s);
+        const priceInfo = subjs.length > 1
+          ? `${subjs.length} предм.`
+          : `${Number(subjs[0]?.price || s.price || 0).toLocaleString('ru-RU')} ₽`;
+        return {
+          value: s.id,
+          label: `${s.name} (${priceInfo})`
+        };
+      });
+      const curSlotStudent = document.getElementById('slot-student').value;
+      const validSlotStudent = studentOptions.some(o => o.value === curSlotStudent)
+        ? curSlotStudent
+        : (studentOptions[0] ? studentOptions[0].value : '');
+      renderCustomSelect('cs-slot-student', 'slot-student', studentOptions.length > 0 ? studentOptions : [{ value: '', label: 'Нет учеников' }], validSlotStudent, (pickedStId) => {
+        updateSubjectSelectorForStudent('slot', pickedStId, students);
+      });
+      updateSubjectSelectorForStudent('slot', validSlotStudent, students);
+
+      const extraOptions = [
+        { value: '__guest__', label: '✨ Новый ученик (добавить в базу)' },
+        ...studentOptions
+      ];
+      const curExtraStudent = document.getElementById('extra-student').value;
+      const validExtraStudent = extraOptions.some(o => o.value === curExtraStudent) ? curExtraStudent : '__guest__';
+      renderCustomSelect('cs-extra-student', 'extra-student', extraOptions, validExtraStudent, (pickedStId) => {
+        toggleGuestFields();
+        updateSubjectSelectorForStudent('extra', pickedStId, students);
+      });
+      updateSubjectSelectorForStudent('extra', validExtraStudent, students);
 
       if (students.length === 0) {
         listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--hint-color);">Список учеников пуст</div>`;
         return;
       }
 
-      listEl.innerHTML = students.map(st => {
-        const duration = st.duration || 60;
-        const contactLink = st.contact
-          ? (st.contact.startsWith('@')
+      const now = new Date();
+      let enriched = students.map(st => ({
+        st,
+        nextLesson: getNextStudentLessonInfo(st.id, slots, lessons, now)
+      }));
+
+      const debtorsCount = students.filter(s => Number(s.balance || 0) <= 0).length;
+      const paidCount = students.filter(s => Number(s.balance || 0) > 0).length;
+      const chipsEl = document.getElementById('students-filter-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = `
+          <button type="button" class="filter-chip ${studentsFilterMode === 'all' ? 'active' : ''}" data-filter="all" onclick="setStudentsFilter('all')">Все (${students.length})</button>
+          <button type="button" class="filter-chip ${studentsFilterMode === 'debtors' ? 'active' : ''}" data-filter="debtors" onclick="setStudentsFilter('debtors')">Должники (${debtorsCount})</button>
+          <button type="button" class="filter-chip ${studentsFilterMode === 'paid' ? 'active' : ''}" data-filter="paid" onclick="setStudentsFilter('paid')">Оплаченные (${paidCount})</button>
+        `;
+      }
+
+      if (studentsFilterMode === 'debtors') {
+        enriched = enriched.filter(item => Number(item.st.balance || 0) <= 0);
+      } else if (studentsFilterMode === 'paid') {
+        enriched = enriched.filter(item => Number(item.st.balance || 0) > 0);
+      }
+
+      if (studentsSearchQuery) {
+        enriched = enriched.filter(({ st }) => {
+          const haystack = `${st.name} ${st.subject || ''} ${st.note || ''}`.toLowerCase();
+          return haystack.includes(studentsSearchQuery);
+        });
+      }
+
+      enriched.sort((a, b) => {
+        if (a.nextLesson && b.nextLesson) return a.nextLesson.timestamp - b.nextLesson.timestamp;
+        if (a.nextLesson && !b.nextLesson) return -1;
+        if (!a.nextLesson && b.nextLesson) return 1;
+        return a.st.name.localeCompare(b.st.name, 'ru');
+      });
+
+      if (enriched.length === 0) {
+        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--hint-color);">По выбранному фильтру или запросу ученики не найдены</div>`;
+        return;
+      }
+
+      listEl.innerHTML = enriched.map(({ st, nextLesson }) => {
+        const nextBadgeHtml = nextLesson
+          ? `<div class="st-next-time">⏰ ${nextLesson.label}</div>`
+          : '';
+        const noteHtml = st.note ? `<div style="font-size:13px; color:var(--hint-color); margin-top:6px;">📝 ${st.note}</div>` : '';
+
+        const contacts = normalizeStudentContacts(st);
+        const contactsTagsHtml = contacts.length > 0
+          ? `<div class="st-contacts-tags">${contacts.map(c => {
+              const info = CONTACT_PLATFORMS[c.type] || { icon: '📩' };
+              return `<span class="st-contact-tag">${info.icon} ${c.value}</span>`;
+            }).join('')}</div>`
+          : '';
+
+        const subjList = normalizeStudentSubjects(st);
+        const subjectsHtml = subjList.map((subjItem, idx) => {
+          const itemKey = `${st.id}_${subjItem.id}`;
+          const subjTitle = (subjItem.subject || '').trim() || (subjList.length > 1 ? `Предмет ${idx + 1}` : 'Занятия');
+          const formatTag = subjItem.format === 'group'
+            ? `<span class="format-pill">👥 Группа</span>`
+            : `<span class="format-pill">👤 Индив.</span>`;
+          const duration = Number(subjItem.duration || 60);
+          const priceFormatted = Number(subjItem.price || 0).toLocaleString('ru-RU');
+          const itemBalance = Number(subjItem.balance ?? 0);
+
+          const countOptions = [1, 2, 3, 4, 5, 6, 7]
+            .map(n => `
+              <button type="button" class="st-quick-option ${n === 1 ? 'selected' : ''}" data-val="${n}" onclick="selectQuickTopUpOption(event, '${itemKey}', ${n})">
+                <span>+${n} ур.</span>
+                <span class="opt-check">${n === 1 ? '✓' : ''}</span>
+              </button>
+            `)
+            .join('');
+
+          return `
+            <div class="st-subject-card">
+              <div class="st-subject-info">
+                <div class="st-subject-name">📘 ${subjTitle} ${formatTag}</div>
+                <div class="st-subject-meta">${duration} мин • ${priceFormatted} ₽/ур.</div>
+              </div>
+              <div class="st-subject-actions">
+                ${getBalanceBadge(itemBalance)}
+                <div class="st-quick-wrap" title="Пополнить баланс по предмету">
+                  <span class="st-quick-label">Пополнить:</span>
+                  <div id="quick-add-box-${itemKey}" class="st-quick-add" data-count="1">
+                    <button type="button" class="st-quick-trigger" onclick="toggleQuickTopUpMenu(event, '${itemKey}')">
+                      <span id="quick-topup-val-${itemKey}">+1 ур.</span>
+                      <span class="st-quick-arrow">▾</span>
+                    </button>
+                    <button type="button" class="st-quick-confirm" onclick="applyQuickTopUp('${st.id}', '${subjItem.id}')" title="Начислить уроки">✓</button>
+                    <div class="st-quick-menu">
+                      ${countOptions}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card" style="padding:12px;">
+            <div class="st-card-top">
+              <div class="st-card-left">
+                <div class="card-title" onclick="editStudent('${st.id}')" style="cursor:pointer;">${st.name}<span class="st-edit-link"><u>изменить</u></span></div>
+                ${nextBadgeHtml}
+                ${contactsTagsHtml}
+                ${noteHtml}
+              </div>
+            </div>
+            <div class="st-subjects-list">
+              ${subjectsHtml}
+            </div>
+            <div class="st-card-footer">
+              <button type="button" class="btn btn-sm btn-outline" onclick="triggerPaymentReminder('${st.id}')">💳 Напомнить об оплате</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* Удаляем остаток старой функции до начала ВКЛАДКА 3 */
+    /* _clean_marker_1
               ? `<a href="https://t.me/${st.contact.slice(1)}" target="_blank" style="color:var(--button-color); text-decoration:none;">${st.contact}</a>`
               : `<span>${st.contact}</span>`)
           : '';
@@ -2269,32 +4271,42 @@
         const remindLabel = (st.contact || '').trim().startsWith('@')
           ? '✈️ Напомнить в Telegram'
           : '📋 Скопировать напоминание';
-
-        return `
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title" onclick="editStudent('${st.id}')" style="cursor:pointer;">${st.name} ✎</div>
-                <div class="card-subtitle">${st.subject || 'Без предмета'} • ${duration} мин • ${st.price} ₽/ур. ${contactLink ? '• ' + contactLink : ''}</div>
-              </div>
-              ${getBalanceBadge(st.balance)}
-            </div>
-            ${st.note ? `<div style="font-size:13px; color:var(--hint-color); margin-bottom:10px;">📝 ${st.note}</div>` : ''}
-            <div style="font-size:12px; color:var(--hint-color); margin-bottom:6px;">Пополнить баланс:</div>
-            <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
-              <button class="btn btn-sm btn-outline" onclick="topUpBalance('${st.id}', 1)">+1 урок</button>
-              <button class="btn btn-sm btn-outline" onclick="topUpBalance('${st.id}', 4)">+4 урока</button>
-              <button class="btn btn-sm btn-outline" onclick="topUpBalance('${st.id}', 8)">+8 уроков</button>
-            </div>
-            <button class="btn btn-sm btn-outline" onclick="sendPaymentReminder('${st.id}')">${remindLabel}</button>
-          </div>
-        `;
-      }).join('');
-    }
+    _clean_marker_2 */
 
     // --- ВКЛАДКА 3: РАСПИСАНИЕ ---
+    function updateSubjectSelectorForStudent(prefix, studentId, studentsList) {
+      const group = document.getElementById(`${prefix}-subject-group`);
+      const hiddenEl = document.getElementById(`${prefix}-subject`);
+      if (!group || !hiddenEl) return;
+
+      const st = (studentsList || []).find(s => s.id === studentId);
+      if (!st) {
+        group.style.display = 'none';
+        hiddenEl.value = '';
+        return;
+      }
+
+      const subjs = normalizeStudentSubjects(st);
+      if (subjs.length <= 1) {
+        group.style.display = 'none';
+        hiddenEl.value = subjs[0]?.id || '';
+        return;
+      }
+
+      group.style.display = 'block';
+      const opts = subjs.map((item, idx) => ({
+        value: item.id,
+        label: `📘 ${item.subject || `Предмет ${idx + 1}`} (${Number(item.price || 0).toLocaleString('ru-RU')} ₽ • ост. ${Number(item.balance ?? 0)} ур.)`
+      }));
+      const validVal = opts.some(o => o.value === hiddenEl.value) ? hiddenEl.value : opts[0].value;
+      renderCustomSelect(`cs-${prefix}-subject`, `${prefix}-subject`, opts, validVal, () => {
+        if (prefix === 'extra') updateActiveDurationByStudent();
+      });
+    }
+
     async function saveSlot() {
       const studentId = document.getElementById('slot-student').value;
+      const subjectId = document.getElementById('slot-subject')?.value || '';
       const dayOfWeek = Number(document.getElementById('slot-day').value);
       const time = document.getElementById('slot-time').value;
       if (!studentId || !time) return;
@@ -2302,6 +4314,7 @@
       await dbPut('slots', {
         id: 'sl_' + Date.now(),
         studentId,
+        subjectId,
         dayOfWeek,
         time
       });
@@ -2312,7 +4325,13 @@
     }
 
     async function deleteSlot(id) {
-      if (!confirm('Удалить этот регулярный урок из расписания?')) return;
+      const ok = await showConfirmDialog({
+        title: 'Удалить регулярный урок?',
+        message: 'Постоянный слот будет удалён из расписания.',
+        confirmText: 'Удалить',
+        icon: '🗓️'
+      });
+      if (!ok) return;
       await dbDelete('slots', id);
       showToast('Слот удален');
       renderAll();
@@ -2325,7 +4344,13 @@
     }
 
     async function deleteExtraLesson(id) {
-      if (!confirm('Удалить этот разовый урок из расписания?')) return;
+      const ok = await showConfirmDialog({
+        title: 'Удалить разовый урок?',
+        message: 'Запланированный разовый урок будет удалён из расписания.',
+        confirmText: 'Удалить',
+        icon: '🗓️'
+      });
+      if (!ok) return;
       await dbDelete('lessons', id);
       showToast('Разовый урок удален');
       renderAll();
@@ -2352,14 +4377,19 @@
       container.innerHTML = ORDERED_DAYS.map(dow => {
         const regularItems = slots
           .filter(s => Number(s.dayOfWeek) === dow && studentMap[s.studentId])
-          .map(s => ({
-            id: s.id,
-            type: 'regular',
-            time: s.time,
-            name: studentMap[s.studentId].name,
-            subject: studentMap[s.studentId].subject || '',
-            duration: Number(studentMap[s.studentId].duration || 60)
-          }));
+          .map(s => {
+            const st = studentMap[s.studentId];
+            const subjInfo = getStudentSubjectInfo(st, s.subjectId || '');
+            return {
+              id: s.id,
+              type: 'regular',
+              time: s.time,
+              name: st.name,
+              format: subjInfo.format || 'individual',
+              subject: subjInfo.subject ? `${subjInfo.subject} • ${Number(subjInfo.price || 0).toLocaleString('ru-RU')} ₽` : `${Number(subjInfo.price || 0).toLocaleString('ru-RU')} ₽`,
+              duration: Number(subjInfo.duration || 60)
+            };
+          });
 
         const extraItems = lessons
           .filter(l => l.status === 'scheduled' && !l.slotId && next7DaysISO.has(l.date))
@@ -2371,6 +4401,7 @@
             const isGuest = l.studentId === '__guest__';
             const st = isGuest ? null : studentMap[l.studentId];
             if (!isGuest && !st) return null;
+            const subjInfo = isGuest ? null : getStudentSubjectInfo(st, l.subjectId || '');
             const shortDate = l.date.split('-').reverse().slice(0, 2).join('.');
             return {
               id: l.id,
@@ -2378,8 +4409,11 @@
               dateLabel: shortDate,
               time: l.time,
               name: isGuest ? (l.guestName || 'Разовый ученик') : st.name,
-              subject: isGuest ? 'Разовый / пробный урок' : (st.subject || ''),
-              duration: isGuest ? 60 : Number(st.duration || 60)
+              format: isGuest ? 'individual' : (subjInfo.format || 'individual'),
+              subject: isGuest
+                ? `Разовый / пробный урок • ${Number(l.guestPrice || l.price || 0).toLocaleString('ru-RU')} ₽`
+                : (subjInfo.subject ? `${subjInfo.subject} • ${Number(subjInfo.price || 0).toLocaleString('ru-RU')} ₽` : `${Number(subjInfo.price || 0).toLocaleString('ru-RU')} ₽`),
+              duration: isGuest ? 60 : Number(subjInfo.duration || 60)
             };
           })
           .filter(Boolean);
@@ -2403,6 +4437,9 @@
 
         const slotsHtml = daySlots.length > 0
           ? daySlots.map(s => {
+              const groupBadge = s.format === 'group'
+                ? `<span class="format-pill" style="margin-left:6px;">👥 Группа</span>`
+                : '';
               const badge = s.type === 'extra'
                 ? `<span class="status-pill status-yellow" style="margin-left:6px; font-size:11px;">Разовый (${s.dateLabel})</span>`
                 : '';
@@ -2412,7 +4449,7 @@
               return `
                 <div class="card" style="padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
                   <div>
-                    <b>${s.time}</b> (${s.duration} мин) — ${s.name} ${badge}
+                    <b>${s.time}</b> (${s.duration} мин) — ${s.name} ${groupBadge}${badge}
                     <div class="card-subtitle">${s.subject}</div>
                   </div>
                   <button class="btn btn-sm btn-red" style="width:auto;" onclick="${delAction}">Удалить</button>
@@ -2470,7 +4507,8 @@
       const studentStats = {};
       completedInPeriod.forEach(l => {
         const st = studentMap[l.studentId];
-        totalMinutes += st ? Number(st.duration || 60) : 60;
+        const subjInfo = st ? getStudentSubjectInfo(st, l.subjectId || '') : null;
+        totalMinutes += subjInfo ? Number(subjInfo.duration || 60) : 60;
         const key = l.studentId === '__guest__' ? `guest_${l.guestName || 'Разовый'}` : l.studentId;
         const title = l.studentId === '__guest__' ? (l.guestName || 'Разовый ученик') : (st ? st.name : 'Удалённый ученик');
         if (!studentStats[key]) studentStats[key] = { name: title, count: 0, total: 0 };
@@ -2494,14 +4532,18 @@
           const dayLessons = lessons.filter(l => l.date === iso);
           for (const l of dayLessons) {
             if (l.status === 'scheduled') {
-              forecastAdditional += l.studentId === '__guest__'
-                ? Number(l.guestPrice || l.price || 0)
-                : (studentMap[l.studentId] ? Number(studentMap[l.studentId].price || 0) : 0);
+              if (l.studentId === '__guest__') {
+                forecastAdditional += Number(l.guestPrice || l.price || 0);
+              } else if (studentMap[l.studentId]) {
+                const subjInfo = getStudentSubjectInfo(studentMap[l.studentId], l.subjectId || '');
+                forecastAdditional += Number(subjInfo?.price || 0);
+              }
             }
           }
           slots.filter(s => Number(s.dayOfWeek) === dow).forEach(sl => {
             if (!dayLessons.some(l => l.slotId === sl.id) && studentMap[sl.studentId]) {
-              forecastAdditional += Number(studentMap[sl.studentId].price || 0);
+              const subjInfo = getStudentSubjectInfo(studentMap[sl.studentId], sl.subjectId || '');
+              forecastAdditional += Number(subjInfo?.price || 0);
             }
           });
         }
@@ -2528,22 +4570,40 @@
 
       renderFinanceChartsAndTop(lessons, year, month, currentMonthPrefix, prevMonthPrefix, completedInPeriod.length, canceledCount, scheduledCount, studentStats);
 
-      const debtors = students.filter(s => Number(s.balance) <= 0);
+      const debtorEntries = [];
+      students.forEach(s => {
+        const subjs = normalizeStudentSubjects(s);
+        subjs.forEach((subjItem, idx) => {
+          const bal = Number(subjItem.balance ?? 0);
+          if (bal <= 0) {
+            debtorEntries.push({
+              studentId: s.id,
+              studentName: s.name,
+              subjectId: subjItem.id,
+              subjectName: (subjItem.subject || '').trim() || (subjs.length > 1 ? `Предмет ${idx + 1}` : ''),
+              balance: bal,
+              price: Number(subjItem.price || 0)
+            });
+          }
+        });
+      });
+
       const debtorsEl = document.getElementById('debtors-list');
-      if (debtors.length === 0) {
+      if (debtorEntries.length === 0) {
         debtorsEl.innerHTML = `<div class="card-subtitle">Должников нет — у всех учеников положительный баланс 🎉</div>`;
       } else {
-        debtorsEl.innerHTML = debtors.map(d => {
+        debtorsEl.innerHTML = debtorEntries.map(d => {
+          const subjTag = d.subjectName ? ` <span style="color:var(--button-color); font-weight:500;">• ${d.subjectName}</span>` : '';
           const label = d.balance < 0
-            ? `Долг: ${Math.abs(d.balance)} ур. (${Math.abs(d.balance) * d.price} ₽)`
+            ? `Долг: ${Math.abs(d.balance)} ур. (${(Math.abs(d.balance) * d.price).toLocaleString('ru-RU')} ₽)`
             : `Осталось: 0 ур.`;
           return `
             <div class="debtor-row">
               <div>
-                <div style="font-weight:600; font-size:14px;">${d.name}</div>
+                <div style="font-weight:600; font-size:14px;">${d.studentName}${subjTag}</div>
                 <div style="font-size:12px; color:var(--red);">${label}</div>
               </div>
-              <button class="btn btn-sm btn-outline" style="width:auto;" onclick="sendPaymentReminder('${d.id}')">Напомнить</button>
+              <button class="btn btn-sm btn-outline" style="width:auto;" onclick="sendPaymentReminder('${d.studentId}', '${d.subjectId}')">Напомнить</button>
             </div>
           `;
         }).join('');
@@ -2719,23 +4779,23 @@
       if (mode === 'dark') {
         document.body.classList.add('theme-dark');
         if (btn) btn.textContent = '🌙 Тёмная';
-      } else if (mode === 'light') {
+      } else {
         document.body.classList.add('theme-light');
         if (btn) btn.textContent = '☀️ Светлая';
-      } else {
-        if (btn) btn.textContent = '🌓 Авто';
       }
     }
 
     function cycleTheme() {
-      const current = localStorage.getItem('tutor_theme') || 'auto';
-      const next = current === 'auto' ? 'dark' : (current === 'dark' ? 'light' : 'auto');
+      const current = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'light' ? 'dark' : 'light';
       localStorage.setItem('tutor_theme', next);
       applyTheme(next);
     }
 
     (async () => {
-      applyTheme(localStorage.getItem('tutor_theme') || 'auto');
+      const savedTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(savedTheme);
+      initStaticModalSelects();
       await initDB();
       await seedDemoData();
       await renderAll();
