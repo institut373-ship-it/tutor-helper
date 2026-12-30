@@ -90,7 +90,7 @@
       -moz-osx-font-smoothing: grayscale;
       background-color: var(--bg-color);
       color: var(--text-color);
-      padding-bottom: 84px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
       line-height: 1.42;
       overflow-x: hidden;
     }
@@ -314,38 +314,53 @@
 
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      height: 68px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      height: 64px;
+      padding: 5px 6px;
+      border-radius: 22px;
       background-color: var(--header-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-color);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
       z-index: 20;
-      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    body.theme-dark .bottom-nav {
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .nav-item {
       width: 100%;
       min-width: 0;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: none;
+      background: transparent;
       border: none;
+      border-radius: 16px;
       color: var(--hint-color);
       font-size: 11px;
       font-weight: 600;
-      gap: 4px;
-      padding: 0 2px;
+      gap: 3px;
+      padding: 4px 2px;
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .nav-item:active {
+      transform: scale(0.95);
     }
 
     .nav-item span:last-child {
@@ -357,7 +372,9 @@
     }
 
     .nav-item.active {
+      background: var(--button-soft);
       color: var(--button-color);
+      font-weight: 700;
     }
 
     .nav-icon {
@@ -2695,7 +2712,7 @@
         <label>Тема урока / Домашнее задание (необязательно)</label>
         <textarea id="comp-homework" rows="3" oninput="autoResizeTextarea(this); onCompleteHomeworkInput();"></textarea>
       </div>
-      <button type="button" id="btn-send-comp-hw" class="btn btn-outline" style="display:none; margin-bottom:8px;" onclick="sendHomeworkFromCompleteModal()">📤 Отправить задание ученику</button>
+      <button type="button" id="btn-send-comp-hw" class="btn btn-outline" style="display:none; margin-bottom:8px;" onclick="sendHomeworkFromCompleteModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Отправить задание ученику</button>
       <button type="button" class="btn btn-green" onclick="confirmCompleteLesson()">✓ Подтвердить и списать 1 урок</button>
     </div>
   </div>
@@ -2946,6 +2963,8 @@
         undo: '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
         edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
         check: '<polyline points="20 6 9 17 4 12"/>',
+        send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+        sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
         x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
         note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
       };
@@ -3343,7 +3362,7 @@
         const dayLessons = lessons.filter(l => l.date === iterISO);
         const daySlots = slots.filter(s => isSlotActiveOnDate(s, iterDate));
 
-        const combined = [...dayLessons];
+        const combined = dayLessons.filter(l => l.status !== 'rescheduled');
         for (const slot of daySlots) {
           const exists = dayLessons.some(l => l.slotId === slot.id);
           if (!exists && studentMap[slot.studentId]) {
@@ -3436,11 +3455,17 @@
                 }))
               }) : '';
 
+              const isOneTimeReschedule = Boolean(item.isOneTimeReschedule);
+              const isSingleExtra = !item.slotId && !item.isVirtual && !isOneTimeReschedule;
+              const extraTypePillHtml = isOneTimeReschedule
+                ? `<span class="status-pill status-yellow" style="font-size:11px; padding:2px 7px;">Разовый перенос</span>`
+                : (isSingleExtra
+                  ? `<span class="status-pill status-neutral" style="font-size:11px; padding:2px 7px;">Разовый урок</span>`
+                  : '');
+
               const badgeHtml = isGroupUnit
-                ? `<span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${svgIcon('users', 13)} ${activeEntries.length} уч.</span>`
-                : (isGuest
-                  ? `<span class="status-pill" style="background:var(--border-color); color:var(--text-color);">Разовый</span>`
-                  : getBalanceBadge(Number(subjInfo.balance ?? 0)));
+                ? `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;"><span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${svgIcon('users', 13)} ${activeEntries.length} уч.</span>${extraTypePillHtml}</div>`
+                : `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">${getBalanceBadge(Number(subjInfo.balance ?? 0))}${extraTypePillHtml}</div>`;
 
               const hwText = effectiveEntries.find(e => (e.item.homework || '').trim())?.item.homework || '';
               const hwHtml = hwText
@@ -4069,7 +4094,26 @@
       const onScroll = () => syncTimeFromWheel();
       hoursEl.addEventListener('scroll', onScroll, { passive: true });
       minsEl.addEventListener('scroll', onScroll, { passive: true });
+      bindSingleStepWheel(hoursEl, 23);
+      bindSingleStepWheel(minsEl, 11);
       wheelInitialized = true;
+    }
+
+    function bindSingleStepWheel(colEl, maxIdx) {
+      if (!colEl || colEl.dataset.wheelBound) return;
+      colEl.dataset.wheelBound = '1';
+      let lastWheelTs = 0;
+      colEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const now = Date.now();
+        if (now - lastWheelTs < 85) return;
+        lastWheelTs = now;
+        const dir = e.deltaY > 0 ? 1 : (e.deltaY < 0 ? -1 : 0);
+        if (!dir) return;
+        const curIdx = Math.round(colEl.scrollTop / 40);
+        const nextIdx = Math.max(0, Math.min(maxIdx, curIdx + dir));
+        colEl.scrollTo({ top: nextIdx * 40, behavior: 'smooth' });
+      }, { passive: false });
     }
 
     function scrollWheelTo(elId, index, smooth = true) {
@@ -4781,6 +4825,7 @@
             date: newDate,
             time: newTime,
             status: 'scheduled',
+            isOneTimeReschedule: true,
             price: 0
           });
         }
@@ -4879,6 +4924,7 @@
         date: newDate,
         time: newTime,
         status: 'scheduled',
+        isOneTimeReschedule: Boolean(oldLessonId),
         price: 0
       });
 
@@ -5599,6 +5645,10 @@
       const sync = () => syncDurationFromWheel();
       hCol.addEventListener('scroll', sync, { passive: true });
       mCol.addEventListener('scroll', sync, { passive: true });
+      bindSingleStepWheel(hCol, 23);
+      bindSingleStepWheel(mCol, 11);
+      bindSingleStepWheel(hCol, 6);
+      bindSingleStepWheel(mCol, 11);
       durationWheelInitialized = true;
     }
 
@@ -6002,7 +6052,7 @@
       const freqOptions = [
         { value: '1', label: 'Раз в неделю' },
         { value: '2', label: 'Раз в 2 недели' },
-        { value: 'custom', label: '⚙️ Свой вариант...' }
+        { value: 'custom', label: `${svgIcon('sliders', 14)} Свой вариант...` }
       ];
       renderCustomSelect(freqCsId, freqHiddenId, freqOptions, defaultFreq, (pickedFreq) => {
         const wrap = document.getElementById(customWrapId);
@@ -6498,7 +6548,7 @@
       const isDirty = isHomeworkEditorDirty();
       const canSend = Boolean(currentVal) && activeHomeworkModalCtx.studentId !== '__guest__';
       sendBtn.style.display = canSend ? 'inline-flex' : 'none';
-      sendBtn.textContent = isDirty ? '📤 Отправить обновленный вариант Д/З' : '📤 Отправить Д/З ученику';
+      sendBtn.innerHTML = `${svgIcon('send', 15)} ${isDirty ? 'Отправить обновленный вариант Д/З' : 'Отправить Д/З ученику'}`;
     }
 
     function enableHomeworkEditMode() {
@@ -6569,7 +6619,7 @@
       const [y, m, d] = targetLesson.date.split('-').map(Number);
       const dateHuman = new Date(y, m - 1, d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
       const subjLabel = subjInfo?.subject ? ` • ${subjInfo.subject}` : '';
-      document.getElementById('hw-modal-title').textContent = '✏️ Поменять Д/З';
+      document.getElementById('hw-modal-title').innerHTML = `${svgIcon('edit', 17)} Поменять Д/З`;
       document.getElementById('hw-view-subtitle').textContent = `${st ? st.name : 'Ученик'}${subjLabel} (${dateHuman}, ${targetLesson.time})`;
       document.getElementById('hw-edit-label').textContent = 'Домашнее задание по уроку';
 
@@ -7052,7 +7102,7 @@
       document.getElementById('edit-slot-ids').value = JSON.stringify(ids);
       document.getElementById('slot-modal-title').textContent = 'Редактировать регулярный урок';
       document.getElementById('btn-save-slot').textContent = 'Сохранить изменения';
-      document.getElementById('btn-add-slot-day').style.display = 'none';
+      document.getElementById('btn-add-slot-day').style.display = 'inline-flex';
       document.querySelector('#modal-slot .lesson-format-picker').style.display = 'none';
       document.getElementById('slot-group-section').style.display = 'none';
       document.getElementById('slot-student-group').style.display = 'none';
@@ -7164,14 +7214,34 @@
         const updatedItem = parsedEntries[0];
         if (editIds.length > 0 && updatedItem) {
           const allSlots = await dbGetAll('slots');
+          const templateSlots = [];
           for (const slotId of editIds) {
             const target = allSlots.find(s => s.id === slotId);
             if (target) {
+              templateSlots.push({ studentId: target.studentId, subjectId: target.subjectId || '' });
               target.dayOfWeek = updatedItem.dayOfWeek;
               target.time = updatedItem.time;
               target.repeatWeeks = updatedItem.repeatWeeks;
               target.startDate = updatedItem.startDate;
               await dbPut('slots', target);
+            }
+          }
+          if (parsedEntries.length > 1) {
+            let extraCounter = 0;
+            for (let eIdx = 1; eIdx < parsedEntries.length; eIdx++) {
+              const extraDay = parsedEntries[eIdx];
+              for (const tpl of templateSlots) {
+                extraCounter += 1;
+                await dbPut('slots', {
+                  id: `sl_${Date.now()}_${extraCounter}`,
+                  studentId: tpl.studentId,
+                  subjectId: tpl.subjectId,
+                  dayOfWeek: extraDay.dayOfWeek,
+                  time: extraDay.time,
+                  repeatWeeks: extraDay.repeatWeeks,
+                  startDate: extraDay.startDate
+                });
+              }
             }
           }
         }
@@ -7450,8 +7520,8 @@
                       <span class="agenda-price">${displayPriceText}</span>
                     </div>
                   </div>
-                  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
-                    <span class="st-edit-link" style="cursor:pointer;" onclick="${editAction}">изменить</span>
+                  <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0;">
+                    <span class="st-edit-link" style="cursor:pointer; margin-left:0; text-align:center;" onclick="${editAction}">изменить</span>
                     <button class="btn btn-sm btn-red" style="width:auto;" onclick="${delAction}">Удалить</button>
                   </div>
                 </div>
