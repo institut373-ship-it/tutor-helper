@@ -210,6 +210,109 @@
       color: #fde68a;
     }
 
+    .header-settings-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .header-settings-btn:active {
+      transform: scale(0.94);
+      background: var(--button-soft);
+      color: var(--button-color);
+    }
+
+    .header-settings-btn.is-pro {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: rgba(217, 119, 6, 0.28);
+      color: #b45309;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.08);
+    }
+
+    .header-settings-btn.is-pro:active {
+      background: #fde68a;
+      color: #92400e;
+    }
+
+    body.theme-dark .header-settings-btn.is-pro {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border-color: rgba(253, 230, 138, 0.35);
+      color: #fde68a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    body.theme-dark .header-settings-btn.is-pro:active {
+      background: #1e293b;
+      color: #fde68a;
+    }
+
+    .fin-hero-net.is-off {
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      color: var(--hint-color);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .fin-hero-net.is-off:active {
+      background: var(--button-soft);
+      color: var(--button-color);
+    }
+
+    .settings-cred-box {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .settings-cred-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .settings-mini-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .settings-icon-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .settings-icon-btn:active {
+      background: var(--button-soft);
+      color: var(--button-color);
+    }
+
     .container {
       padding: 14px 16px;
       max-width: 600px;
@@ -264,6 +367,66 @@
     .status-yellow { background: var(--yellow-bg); color: var(--yellow); }
     .status-red { background: var(--red-bg); color: var(--red); }
     .status-neutral { background: var(--bg-color); color: var(--hint-color); border: 1px solid var(--border-color); }
+
+    .agenda-bal-topup-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .agenda-bal-topup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .agenda-bal-topup-btn:active {
+      transform: scale(0.95);
+      opacity: 0.85;
+    }
+
+    .agenda-bal-plus-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: currentColor;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .agenda-bal-plus-pill span {
+      color: var(--secondary-bg);
+    }
+
+    .agenda-bal-topup-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 146px;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      z-index: 45;
+      animation: fadeDrop 0.14s ease-out;
+    }
+
+    .agenda-bal-topup-wrap.open .agenda-bal-topup-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
 
     .btn {
       display: inline-flex;
@@ -1021,12 +1184,69 @@
     }
 
     .st-contact-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11px;
-      color: var(--hint-color);
-      background: var(--bg-color);
-      border: 1px solid var(--border-color);
+      font-weight: 600;
+      color: var(--button-color);
+      background: var(--button-soft);
+      border: 1px solid var(--button-soft-border);
       border-radius: 6px;
-      padding: 2px 6px;
+      padding: 2px 7px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .st-contact-tag:active {
+      opacity: 0.75;
+    }
+
+    .existing-subj-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .existing-subj-chip {
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .existing-subj-chip.active {
+      background: var(--button-color);
+      color: var(--button-text);
+      border-color: var(--button-color);
+    }
+
+    .btn-copy-day-agenda {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--hint-color);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copy-day-agenda:active {
+      background: var(--button-soft);
+      color: var(--button-color);
     }
 
     /* Две кнопки напоминания в расписании на день */
@@ -1834,6 +2054,13 @@
       margin-bottom: 9px;
       box-shadow: var(--card-shadow);
       border: 1px solid var(--border-color);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .agenda-card.is-danger-highlight {
+      border-color: var(--red) !important;
+      background-color: var(--red-bg) !important;
+      box-shadow: 0 0 0 3px rgba(181, 56, 56, 0.18) !important;
     }
 
     .agenda-card-main {
@@ -2954,10 +3181,12 @@
 
   <header>
     <h1 id="header-title">Расписание</h1>
-    <div class="date-bar-center">
-      <button id="theme-toggle-btn" onclick="cycleTheme()" title="Сменить тему" style="display:inline-flex; align-items:center; gap:5px; background:var(--bg-color); border:1px solid var(--border-color); color:var(--text-color); border-radius:20px; padding:4px 10px; font-size:13px; cursor:pointer;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg> Светлая</button>
-      <div id="plan-badge" class="badge-plan" onclick="openPaywall()">Тариф: Free (до 3)</div>
-    </div>
+    <button type="button" id="header-settings-btn" class="header-settings-btn" onclick="openSettingsModal()" title="Настройки" aria-label="Настройки">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
   </header>
 
   <div class="container">
@@ -3033,6 +3262,7 @@
         </div>
         <div class="fin-hero-amount" id="stat-earned">0 ₽</div>
         <div class="fin-hero-net" id="stat-net-income-row" style="display:none;"></div>
+        <div class="fin-forecast-note" id="fin-tax-help-note"></div>
 
         <div class="fin-forecast-wrap" id="fin-forecast-wrap">
           <div class="fin-forecast-head">
@@ -3071,34 +3301,8 @@
 
       <div id="fin-balance-overview-wrap"></div>
       <div id="fin-balance-detail-wrap"></div>
-      <div id="fin-tax-card-wrap"></div>
       <div id="fin-subjects-breakdown"></div>
       <div id="fin-top-students"></div>
-
-      <div class="fin-service-card fin-acc-card" id="fin-acc-service">
-        <div class="fin-acc-header" onclick="toggleFinanceAccordion('service')">
-          <div>
-            <div style="font-size:14px; font-weight:700;">Отчёты, резервная копия и тариф</div>
-            <div style="font-size:11px; color:var(--hint-color);">CSV для Excel, JSON-бэкап и настройки Pro</div>
-          </div>
-          <span class="fin-acc-chevron">▾</span>
-        </div>
-        <div class="fin-acc-body">
-          <button type="button" class="btn btn-sm btn-outline" style="margin-bottom:8px;" onclick="exportFinanceCSV()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Скачать отчёт за период (CSV) <span id="csv-pro-badge" class="pro-tag" style="display:none;">PRO</span></button>
-          <div class="btn-row-2" style="margin-top:0;">
-            <button class="btn btn-sm btn-outline" onclick="exportBackup()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Экспорт JSON</button>
-            <button class="btn btn-sm btn-outline" onclick="document.getElementById('import-file').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Импорт JSON</button>
-            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
-          </div>
-          <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-color);" class="fin-service-row">
-            <div>
-              <div style="font-size:13px; font-weight:700;">Подписка (тест тарифа)</div>
-              <div style="font-size:11px; color:var(--hint-color);">Лимит Free — до 3 учеников</div>
-            </div>
-            <button class="btn btn-sm btn-outline" style="width:auto;" id="toggle-pro-btn" onclick="toggleProMode()">Активировать Pro</button>
-          </div>
-        </div>
-      </div>
     </section>
   </div>
   <nav class="bottom-nav">
@@ -3160,6 +3364,10 @@
           <div class="editor-section-title">
             <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Предметы ученика</span>
             <button type="button" id="btn-remove-subject-tab" class="btn btn-sm btn-red" style="width:auto; padding:3px 8px; font-size:11px; display:none;" onclick="removeActiveSubjectTab()">Удалить предмет</button>
+          </div>
+          <div id="inline-existing-subjects-wrap" style="display:none; margin-bottom:10px;">
+            <div style="font-size:12px; color:var(--hint-color); margin-bottom:6px;">Выберите готовый предмет ученика или создайте новый:</div>
+            <div class="existing-subj-chips" id="inline-existing-subjects-chips"></div>
           </div>
           <div class="subject-tabs-bar" id="subject-tabs-bar"></div>
 
@@ -3250,6 +3458,7 @@
       </div>
 
       <button class="btn" onclick="saveStudent()">Сохранить ученика</button>
+      <button type="button" class="btn btn-outline" id="btn-save-student-and-schedule" style="margin-top:8px; display:none;" onclick="saveStudent(true)">Сохранить и поставить в расписание</button>
       <button class="btn btn-red" id="btn-delete-student" style="margin-top:8px; display:none;" onclick="deleteCurrentStudent()">Удалить ученика</button>
     </div>
   </div>
@@ -3475,6 +3684,128 @@
     </div>
   </div>
 
+  <!-- Модальное окно: Настройки и Аккаунт -->
+  <div id="modal-settings" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-settings')">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--button-color);">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <h3>Настройки</h3>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+
+      <!-- 1. Мой аккаунт -->
+      <div class="editor-section">
+        <div class="editor-section-title" style="justify-content:space-between;">
+          <span>Мой аккаунт</span>
+          <span style="font-size:11px; font-weight:600; color:var(--green); text-transform:none;">Автосоздан</span>
+        </div>
+        <div style="font-size:12px; color:var(--hint-color); margin-bottom:8px;">Используйте этот логин и пароль для входа через браузер или на другом устройстве.</div>
+
+        <div class="settings-cred-box">
+          <div style="min-width:0;">
+            <div style="font-size:10.5px; color:var(--hint-color);">Логин</div>
+            <div class="settings-cred-val" id="settings-login-display">tutor_00000</div>
+          </div>
+          <div class="settings-mini-btns">
+            <button type="button" class="settings-icon-btn" onclick="copyAccountCredential('login')">Копировать</button>
+          </div>
+        </div>
+
+        <div class="settings-cred-box">
+          <div style="min-width:0;">
+            <div style="font-size:10.5px; color:var(--hint-color);">Пароль</div>
+            <div class="settings-cred-val" id="settings-password-display">••••••••</div>
+          </div>
+          <div class="settings-mini-btns">
+            <button type="button" class="settings-icon-btn" id="btn-toggle-pass-vis" onclick="toggleSettingsPasswordVisibility()">Показать</button>
+            <button type="button" class="settings-icon-btn" onclick="copyAccountCredential('password')">Копировать</button>
+          </div>
+        </div>
+
+        <div class="btn-row-2" style="margin-top:8px;">
+          <button type="button" class="btn btn-sm btn-outline" style="background:var(--secondary-bg);" onclick="toggleSettingsSubform('edit')">Изменить данные</button>
+          <button type="button" class="btn btn-sm btn-outline" style="background:var(--secondary-bg);" onclick="toggleSettingsSubform('login')">Войти в другой</button>
+        </div>
+
+        <div id="settings-edit-creds-form" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-color);">
+          <div class="form-group">
+            <label>Новый логин</label>
+            <input type="text" id="settings-new-login" placeholder="Например: anna_math" />
+          </div>
+          <div class="form-group">
+            <label>Новый пароль</label>
+            <input type="text" id="settings-new-password" placeholder="Минимум 4 символа" />
+          </div>
+          <button type="button" class="btn btn-sm" onclick="saveUpdatedAccountCredentials()">Сохранить логин и пароль</button>
+        </div>
+
+        <div id="settings-switch-acc-form" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-color);">
+          <div class="form-group">
+            <label>Логин аккаунта</label>
+            <input type="text" id="settings-signin-login" placeholder="Введите ваш логин" />
+          </div>
+          <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" id="settings-signin-password" placeholder="Введите пароль" />
+          </div>
+          <button type="button" class="btn btn-sm" onclick="signInWithAccountCredentials()">Войти</button>
+        </div>
+      </div>
+
+      <!-- 2. Оформление -->
+      <div class="editor-section">
+        <div class="editor-section-title">Оформление</div>
+        <div class="fin-tax-chips" style="margin-top:0; grid-template-columns:1fr 1fr;">
+          <button type="button" class="fin-tax-btn" id="btn-theme-light" onclick="setAppTheme('light')">Светлая тема</button>
+          <button type="button" class="fin-tax-btn" id="btn-theme-dark" onclick="setAppTheme('dark')">Тёмная тема</button>
+        </div>
+      </div>
+
+      <!-- 3. Подписка и тариф -->
+      <div class="editor-section">
+        <div class="editor-section-title" style="justify-content:space-between;">
+          <span>Подписка</span>
+          <span id="settings-plan-status" class="badge-plan" style="cursor:default;">Тариф: Free (до 3)</span>
+        </div>
+        <div style="font-size:12px; color:var(--hint-color); margin-bottom:8px;">Free — до 3 учеников. PRO открывает безлимит учеников, архив месяцев, налоги и отчёты CSV.</div>
+        <button type="button" class="btn btn-sm btn-outline" style="background:var(--secondary-bg);" id="toggle-pro-btn" onclick="toggleProMode()">Активировать PRO (тест)</button>
+      </div>
+
+      <!-- 4. Налоги и отчёты -->
+      <div class="editor-section">
+        <div class="editor-section-title" style="justify-content:space-between;">
+          <span>Налог и отчёты <span id="settings-tax-pro-badge" class="pro-tag" style="display:none;">PRO</span></span>
+          <span id="settings-tax-label" style="font-size:11px; color:var(--hint-color); text-transform:none;">Без налога</span>
+        </div>
+        <div class="fin-tax-chips" style="margin-top:0; margin-bottom:10px;">
+          <button type="button" class="fin-tax-btn" id="btn-tax-0" onclick="setFinanceTaxRate(0)">Без налога</button>
+          <button type="button" class="fin-tax-btn" id="btn-tax-4" onclick="setFinanceTaxRate(4)">4% (физлица)</button>
+          <button type="button" class="fin-tax-btn" id="btn-tax-6" onclick="setFinanceTaxRate(6)">6% (юрлица)</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" style="background:var(--secondary-bg);" onclick="exportFinanceCSV()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Скачать отчёт за период (CSV) <span id="csv-pro-badge" class="pro-tag" style="display:none;">PRO</span>
+        </button>
+      </div>
+
+      <!-- 5. Резервная копия базы -->
+      <div class="editor-section" style="margin-bottom:0;">
+        <div class="editor-section-title">Резервная копия базы</div>
+        <div style="font-size:12px; color:var(--hint-color); margin-bottom:8px;">Сохраняйте файл раз в неделю, чтобы не потерять данные.</div>
+        <div class="btn-row-2" style="margin-top:0;">
+          <button type="button" class="btn btn-sm btn-outline" style="background:var(--secondary-bg);" onclick="exportBackup()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Экспорт JSON</button>
+          <button type="button" class="btn btn-sm btn-outline" style="background:var(--secondary-bg);" onclick="document.getElementById('import-file').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Импорт JSON</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальное окно: Ученики группы -->
   <div id="modal-group-students" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-group-students')">
     <div class="modal">
@@ -3500,6 +3831,25 @@
         <button type="button" class="btn btn-red" onclick="discardAndCloseActiveModal()">Закрыть без сохранения</button>
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-unsaved')">Отмена</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Своё количество оплаченных уроков -->
+  <div id="modal-custom-topup" class="modal-backdrop confirm-backdrop" onclick="if(event.target===this) closeModal('modal-custom-topup')">
+    <div class="confirm-dialog" style="text-align:left;">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <h3 style="font-size:16px;">Зачислить оплату</h3>
+        <button class="modal-close" onclick="closeModal('modal-custom-topup')">✕</button>
+      </div>
+      <div id="custom-topup-subtitle" style="font-size:12.5px; color:var(--hint-color); margin-bottom:10px;"></div>
+      <input type="hidden" id="custom-topup-student-id" />
+      <input type="hidden" id="custom-topup-subject-id" />
+      <div class="form-group">
+        <label>Количество оплаченных уроков</label>
+        <input type="number" id="custom-topup-count" min="1" max="100" value="5" oninput="updateCustomTopUpSumPreview()" />
+      </div>
+      <div id="custom-topup-sum-preview" style="font-size:13px; font-weight:700; color:var(--green); margin-bottom:12px;"></div>
+      <button type="button" class="btn btn-green" onclick="confirmCustomTopUpModal()">✓ Зачислить на баланс</button>
     </div>
   </div>
 
@@ -3864,7 +4214,33 @@
       });
     }
 
+    function collapseAllOpenPanelsOnTabSwitch() {
+      document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+      closeAgendaMoreMenus();
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open, .fin-month-select-wrap.open, .agenda-bal-topup-wrap.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.fin-forecast-note.open, .stat-detail-box.open, .fin-acc-card.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.stat-bar-col.active').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.st-note-collapsible.expanded').forEach(el => el.classList.remove('expanded'));
+      document.querySelectorAll('.agenda-card.is-danger-highlight').forEach(el => el.classList.remove('is-danger-highlight'));
+
+      localStorage.removeItem('tutor_fin_accordions');
+      activeFinanceBalanceTab = null;
+      selectedStatBarIdx = null;
+      forceConfirmCloseSlotModal = false;
+
+      const now = new Date();
+      financePeriod = 'weeks';
+      selectedFinanceMonthPref = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      selectedFinanceYear = now.getFullYear();
+      document.querySelectorAll('.fin-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === 'weeks');
+      });
+      const navEl = document.getElementById('fin-month-nav');
+      if (navEl) navEl.style.display = 'flex';
+    }
+
     function switchTab(tabId, title, btnEl) {
+      collapseAllOpenPanelsOnTabSwitch();
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
       document.getElementById('header-title').textContent = title;
@@ -4316,7 +4692,7 @@
 
               const badgeHtml = isGroupUnit
                 ? `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;"><span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${svgIcon('users', 13)} ${activeEntries.length} уч.</span>${extraTypePillHtml}</div>`
-                : `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">${getBalanceBadge(Number(subjInfo.balance ?? 0))}${extraTypePillHtml}</div>`;
+                : `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">${isGuest ? getBalanceBadge(0) : renderAgendaBalanceTopUpControl(st.id, subjInfo.id, Number(subjInfo.balance ?? 0), Number(subjInfo.price || 0))}${extraTypePillHtml}</div>`;
 
               const hwText = effectiveEntries.find(e => (e.item.homework || '').trim())?.item.homework || '';
               const hwHtml = hwText
@@ -4384,9 +4760,12 @@
                   ? `openGroupReschedule('${groupItemsJson}', '${iterISO}')`
                   : `openReschedule('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}', '${subjInfo.id}')`;
                 const cancelAction = isGroupUnit
-                  ? `cancelGroupLessons('${groupItemsJson}', '${iterISO}')`
-                  : `cancelLesson('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}', '${subjInfo.id}')`;
+                  ? `cancelGroupLessons('${groupItemsJson}', '${iterISO}', this)`
+                  : `cancelLesson('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}', '${subjInfo.id}', this)`;
 
+                const contactItemHtml = (!isGuest && !isGroupUnit) ? `
+                  <button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); openStudentDirectContact('${st.id}')">${svgIcon('send', 14)} Связаться с учеником</button>
+                ` : '';
                 const remindItemHtml = (!isGuest && !isGroupUnit) ? `
                   <button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); triggerLessonReminder('${st.id}', '${iterISO}', '${item.time}', '${subjInfo.id}')">${svgIcon('bell', 14)} Напомнить об уроке</button>
                 ` : '';
@@ -4410,6 +4789,7 @@
                       <button type="button" class="agenda-more-btn" onclick="toggleAgendaMoreMenu(event, this)">Ещё:</button>
                       <div class="agenda-more-menu">
                         <button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); ${hwViewAction}">${svgIcon('note', 14)} Посмотреть Д/З</button>
+                        ${contactItemHtml}
                         ${remindItemHtml}
                         <button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); ${rescheduleAction}">${svgIcon('refresh', 14)} Перенос урока</button>
                         <button type="button" class="agenda-more-item danger" onclick="closeAgendaMoreMenus(); ${cancelAction}">${svgIcon('x', 14)} Отменить урок</button>
@@ -4492,6 +4872,133 @@
     const groupModalRegistry = {};
     let groupModalRegCounter = 0;
 
+    function renderAgendaBalanceTopUpControl(studentId, subjectId, balance, pricePerLesson = 0) {
+      const bal = Number(balance ?? 0);
+      let pillClass = 'status-neutral';
+      let labelText = 'Оплачено: 0 ур.';
+      if (bal < 0) {
+        pillClass = 'status-red';
+        labelText = `Долг: ${Math.abs(bal)} ур.`;
+      } else if (bal === 1) {
+        pillClass = 'status-yellow';
+        labelText = 'Последний урок (1)';
+      } else if (bal > 1) {
+        pillClass = 'status-green';
+        labelText = `Оплачено: ${bal} ур.`;
+      }
+
+      const menuOptions = [1, 2, 3, 4].map(n => {
+        const rubHint = pricePerLesson > 0 ? `<span style="font-size:11px; color:var(--hint-color);">${(n * pricePerLesson).toLocaleString('ru-RU')} ₽</span>` : '';
+        return `
+          <button type="button" class="st-quick-option" onclick="pickAgendaQuickTopUp(event, '${studentId}', '${subjectId}', ${n})">
+            <span>+${n} ур.</span>
+            ${rubHint}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="agenda-bal-topup-wrap" onclick="event.stopPropagation()">
+          <button type="button" class="status-pill ${pillClass} agenda-bal-topup-btn" onclick="toggleAgendaBalanceMenu(event, this)" title="Пополнить баланс уроков">
+            <span>${labelText}</span>
+            <span class="agenda-bal-plus-pill"><span>+</span></span>
+          </button>
+          <div class="agenda-bal-topup-menu">
+            ${menuOptions}
+            <div style="height:1px; background:var(--border-color); margin:2px 4px;"></div>
+            <button type="button" class="st-quick-option" style="color:var(--button-color); font-weight:700;" onclick="openCustomTopUpFromAgenda(event, '${studentId}', '${subjectId}')">
+              <span>Своё</span>
+              <span>✎</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAgendaBalanceMenu(event, btnEl) {
+      event.stopPropagation();
+      const wrap = btnEl.closest('.agenda-bal-topup-wrap');
+      if (!wrap) return;
+      const wasOpen = wrap.classList.contains('open');
+      document.querySelectorAll('.agenda-bal-topup-wrap.open, .custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      closeAgendaMoreMenus();
+      if (!wasOpen) wrap.classList.add('open');
+    }
+
+    async function pickAgendaQuickTopUp(event, studentId, subjectId, count) {
+      event.stopPropagation();
+      document.querySelectorAll('.agenda-bal-topup-wrap.open').forEach(el => el.classList.remove('open'));
+      await topUpBalance(studentId, count, subjectId || null);
+      if (document.getElementById('modal-group-students')?.classList.contains('open') && activeGroupModalKey && groupModalRegistry[activeGroupModalKey]) {
+        const students = await dbGetAll('students');
+        const st = students.find(s => s.id === studentId);
+        if (st) {
+          const subj = getStudentSubjectInfo(st, subjectId);
+          const m = groupModalRegistry[activeGroupModalKey].members.find(x => x.studentId === studentId && (x.subjectId || '') === (subjectId || ''));
+          if (m && subj) m.balance = Number(subj.balance ?? 0);
+          openGroupStudentsModal(activeGroupModalKey);
+        }
+      }
+    }
+
+    let customTopUpLessonPrice = 0;
+
+    async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
+      event.stopPropagation();
+      document.querySelectorAll('.agenda-bal-topup-wrap.open').forEach(el => el.classList.remove('open'));
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+      const subj = getStudentSubjectInfo(st, subjectId);
+      customTopUpLessonPrice = Number(subj?.price || 0);
+
+      document.getElementById('custom-topup-student-id').value = studentId;
+      document.getElementById('custom-topup-subject-id').value = subj?.id || '';
+      const subjTitle = (subj?.subject || '').trim() ? ` • ${subj.subject}` : '';
+      document.getElementById('custom-topup-subtitle').textContent = `${st.name}${subjTitle}`;
+      const countInput = document.getElementById('custom-topup-count');
+      countInput.value = '5';
+      updateCustomTopUpSumPreview();
+      openModal('modal-custom-topup');
+      requestAnimationFrame(() => {
+        countInput.focus();
+        countInput.select();
+      });
+    }
+
+    function updateCustomTopUpSumPreview() {
+      const cnt = Math.max(1, Number(document.getElementById('custom-topup-count')?.value || 1));
+      const previewEl = document.getElementById('custom-topup-sum-preview');
+      if (!previewEl) return;
+      if (customTopUpLessonPrice > 0) {
+        previewEl.textContent = `Сумма к зачислению: ${(cnt * customTopUpLessonPrice).toLocaleString('ru-RU')} ₽`;
+      } else {
+        previewEl.textContent = '';
+      }
+    }
+
+    async function confirmCustomTopUpModal() {
+      const studentId = document.getElementById('custom-topup-student-id')?.value || '';
+      const subjectId = document.getElementById('custom-topup-subject-id')?.value || '';
+      const cnt = Math.max(1, Math.round(Number(document.getElementById('custom-topup-count')?.value || 0)));
+      if (!studentId || cnt < 1) {
+        showToast('Укажите количество уроков');
+        return;
+      }
+      closeModal('modal-custom-topup');
+      await topUpBalance(studentId, cnt, subjectId || null);
+      if (document.getElementById('modal-group-students')?.classList.contains('open') && activeGroupModalKey && groupModalRegistry[activeGroupModalKey]) {
+        const students = await dbGetAll('students');
+        const st = students.find(s => s.id === studentId);
+        if (st) {
+          const subj = getStudentSubjectInfo(st, subjectId);
+          const m = groupModalRegistry[activeGroupModalKey].members.find(x => x.studentId === studentId && (x.subjectId || '') === (subjectId || ''));
+          if (m && subj) m.balance = Number(subj.balance ?? 0);
+          openGroupStudentsModal(activeGroupModalKey);
+        }
+      }
+    }
+
     function registerGroupModalPayload(payload) {
       groupModalRegCounter += 1;
       const key = `grp_modal_${groupModalRegCounter}`;
@@ -4564,7 +5071,7 @@
         const isAbsent = Boolean(m.isAbsent);
         const badgeHtml = isAbsent
           ? `<span class="status-pill status-red">Не придёт</span>`
-          : (hasBalanceInfo ? getBalanceBadge(m.balance) : '');
+          : (hasBalanceInfo && m.studentId ? renderAgendaBalanceTopUpControl(m.studentId, m.subjectId || '', m.balance, Number(m.price || 0)) : (hasBalanceInfo ? getBalanceBadge(m.balance) : ''));
 
         const needPayBtn = Boolean(data.dateISO) && hasBalanceInfo && m.balance <= 0;
         const payBtnHtml = needPayBtn
@@ -4673,10 +5180,30 @@
       renderAll();
     }
 
-    async function cancelGroupLessons(itemsJson, dateISO) {
+    function highlightAgendaCardTemporarily(triggerEl) {
+      const card = triggerEl?.closest?.('.agenda-card');
+      if (!card) return () => {};
+      card.classList.add('is-danger-highlight');
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      return () => card.classList.remove('is-danger-highlight');
+    }
+
+    async function cancelGroupLessons(itemsJson, dateISO, triggerEl = null) {
       let items = [];
       try { items = JSON.parse(itemsJson); } catch (e) {}
       if (!items.length) return;
+
+      const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
+      const ok = await showConfirmDialog({
+        title: 'Отменить групповой урок?',
+        message: 'Подсвеченное занятие будет отмечено как отменённое (баланс учеников не спишется).',
+        confirmText: 'Да, отменить',
+        cancelText: 'Оставить',
+        icon: 'x',
+        danger: true
+      });
+      clearHighlight();
+      if (!ok) return;
 
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
@@ -4892,7 +5419,19 @@
       renderAll();
     }
 
-    async function cancelLesson(lessonId, slotId, studentId, time, dateISO, subjectId = '') {
+    async function cancelLesson(lessonId, slotId, studentId, time, dateISO, subjectId = '', triggerEl = null) {
+      const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
+      const ok = await showConfirmDialog({
+        title: 'Отменить урок?',
+        message: 'Подсвеченное занятие будет отмечено как отменённое (баланс ученика не спишется).',
+        confirmText: 'Да, отменить',
+        cancelText: 'Оставить',
+        icon: 'x',
+        danger: true
+      });
+      clearHighlight();
+      if (!ok) return;
+
       const finalId = lessonId.startsWith('virtual_') ? 'les_' + Date.now() : lessonId;
       await dbPut('lessons', {
         id: finalId,
@@ -5102,6 +5641,9 @@
       document.getElementById('slot-student-group')?.classList.remove('lesson-student-unified-top');
       document.getElementById('extra-student-group')?.classList.remove('lesson-student-unified-top');
 
+      const existingSubjWrap = document.getElementById('inline-existing-subjects-wrap');
+      if (existingSubjWrap) existingSubjWrap.style.display = 'none';
+
       if (targetMode === 'student') {
         activeInlineEditorPrefix = null;
         infoSec.style.display = 'block';
@@ -5205,41 +5747,89 @@
       }
       if (subjSec) subjSec.style.display = 'block';
       document.getElementById('st-id').value = st.id;
-      syncActiveSubjectToArray();
-      const existingDraft = editorSubjects[activeSubjectIdx];
-      const hasFilledDraft = Boolean(
-        existingDraft && (
-          (existingDraft.subject || '').trim() ||
-          (existingDraft.price !== '' && existingDraft.price !== undefined && Number(existingDraft.price) > 0) ||
-          Number(existingDraft.duration || 60) !== 60 ||
-          (existingDraft.note || '').trim()
-        )
-      );
 
-      if (!hasFilledDraft) {
+      const existingSubjs = normalizeStudentSubjects(st);
+      const wrapEl = document.getElementById('inline-existing-subjects-wrap');
+      const chipsBox = document.getElementById('inline-existing-subjects-chips');
+      if (wrapEl && chipsBox) {
+        wrapEl.style.display = 'block';
+        const chipsHtml = existingSubjs.map((sItem, sIdx) => {
+          const title = (sItem.subject || '').trim() || `Предмет ${sIdx + 1}`;
+          return `<button type="button" class="existing-subj-chip" data-subjid="${sItem.id}" onclick="selectInlineExistingSubject('${prefix}', '${st.id}', '${sItem.id}')">${svgIcon('book', 13)} ${escapeHtml(title)}</button>`;
+        }).join('');
+        chipsBox.innerHTML = `<button type="button" class="existing-subj-chip active" data-subjid="__new__" onclick="selectInlineExistingSubject('${prefix}', '${st.id}', '__new__')">+ Новый предмет</button>${chipsHtml}`;
+      }
+
+      const newSubjId = 'subj_' + Date.now();
+      editorSubjects = [{
+        id: newSubjId,
+        isExistingSubject: false,
+        subject: '',
+        format: document.getElementById(`${prefix}-lesson-format`)?.value || 'individual',
+        price: '',
+        duration: 60,
+        balance: 0,
+        note: ''
+      }];
+      activeSubjectIdx = 0;
+      loadActiveSubjectToForm();
+
+      const subjHidden = document.getElementById(`${prefix}-subject`);
+      if (subjHidden) subjHidden.value = newSubjId;
+      if (prefix === 'extra') {
+        activeRescheduleDuration = 60;
+        updateTimeRangeBanner();
+      } else if (prefix === 'slot') {
+        updateAllSlotEntryRanges();
+      }
+    }
+
+    async function selectInlineExistingSubject(prefix, studentId, targetSubjId) {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      document.querySelectorAll('#inline-existing-subjects-chips .existing-subj-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.subjid === targetSubjId);
+      });
+
+      if (targetSubjId === '__new__') {
         const newSubjId = 'subj_' + Date.now();
-        editorSubjects = [
-          {
-            id: newSubjId,
-            subject: '',
-            format: document.getElementById(`${prefix}-lesson-format`)?.value || 'individual',
-            price: '',
-            duration: 60,
-            balance: 0,
-            note: ''
-          }
-        ];
+        editorSubjects = [{
+          id: newSubjId,
+          isExistingSubject: false,
+          subject: '',
+          format: document.getElementById(`${prefix}-lesson-format`)?.value || 'individual',
+          price: '',
+          duration: 60,
+          balance: 0,
+          note: ''
+        }];
         activeSubjectIdx = 0;
         loadActiveSubjectToForm();
+        const subjHidden = document.getElementById(`${prefix}-subject`);
+        if (subjHidden) subjHidden.value = newSubjId;
+      } else {
+        const found = normalizeStudentSubjects(st).find(s => s.id === targetSubjId);
+        if (!found) return;
+        editorSubjects = [{
+          id: found.id,
+          isExistingSubject: true,
+          subject: found.subject || '',
+          format: found.format || 'individual',
+          price: found.price !== undefined ? found.price : '',
+          duration: Number(found.duration || 60),
+          balance: Number(found.balance ?? 0),
+          note: found.note || ''
+        }];
+        activeSubjectIdx = 0;
+        loadActiveSubjectToForm();
+        const subjHidden = document.getElementById(`${prefix}-subject`);
+        if (subjHidden) subjHidden.value = found.id;
       }
 
-      const activeDraft = editorSubjects[activeSubjectIdx] || editorSubjects[0];
-      const subjHidden = document.getElementById(`${prefix}-subject`);
-      if (subjHidden && activeDraft) {
-        subjHidden.value = activeDraft.id;
-      }
       if (prefix === 'extra') {
-        activeRescheduleDuration = Number(activeDraft?.duration || 60);
+        activeRescheduleDuration = Number(editorSubjects[0]?.duration || 60);
         updateTimeRangeBanner();
       } else if (prefix === 'slot') {
         updateAllSlotEntryRanges();
@@ -5280,16 +5870,18 @@
         if (membersBox && membersBox.children.length === 0) {
           await addGroupMemberRow(prefix);
         }
+        if (wasPristine) {
+          captureLessonModalSnapshot(prefix);
+        }
       } else {
         if (groupSection) groupSection.style.display = 'none';
         if (singleStudentGroup) singleStudentGroup.style.display = 'block';
         const students = await dbGetAll('students');
         const curSt = document.getElementById(`${prefix}-student`).value || (students[0]?.id || '__new_student__');
         await setupInlineLessonStudentEditor(prefix, curSt, students);
-      }
-
-      if (wasPristine) {
-        captureLessonModalSnapshot(prefix);
+        if (wasPristine) {
+          captureLessonModalSnapshot(prefix);
+        }
       }
     }
 
@@ -5459,7 +6051,19 @@
       if (!existing) return null;
 
       const prevSubjects = normalizeStudentSubjects(existing);
-      const mergedSubjects = [...prevSubjects, ...editorSubjects];
+      let mergedSubjects = [];
+      if (activeSubj.isExistingSubject) {
+        const cleanUpdated = { ...activeSubj };
+        delete cleanUpdated.isExistingSubject;
+        mergedSubjects = prevSubjects.map(item => (item.id === cleanUpdated.id ? cleanUpdated : item));
+      } else {
+        const cleanAdded = editorSubjects.map(item => {
+          const copy = { ...item };
+          delete copy.isExistingSubject;
+          return copy;
+        });
+        mergedSubjects = [...prevSubjects, ...cleanAdded];
+      }
       const mergedNames = mergedSubjects.map(s => s.subject).filter(Boolean).join(', ');
       const updatedTotalBalance = mergedSubjects.reduce((sum, s) => sum + Number(s.balance || 0), 0);
 
@@ -5598,7 +6202,10 @@
       updateTimeRangeBanner();
     }
 
+    let forceConfirmCloseSlotModal = false;
+
     async function openSlotModal() {
+      forceConfirmCloseSlotModal = false;
       invalidateScheduleConflictCache();
       editingSlotDurationOverride = null;
       document.getElementById('edit-slot-ids').value = '';
@@ -5685,9 +6292,7 @@
       document.getElementById('reschedule-scope-group').style.display = slotId ? 'block' : 'none';
 
       await updateActiveDurationByStudent();
-      const [y, m, d] = activeLessonDateISO.split('-').map(Number);
-      const nextDay = new Date(y, m - 1, d + 1);
-      updateExtraDateDisplay(formatDateISO(nextDay));
+      updateExtraDateDisplay(activeLessonDateISO);
       openModal('modal-extra-lesson');
       setTimeWheelValue(time);
       requestAnimationFrame(() => {
@@ -5909,31 +6514,41 @@
         return;
       }
 
-      if (oldLessonId) {
-        const finalOldId = oldLessonId.startsWith('virtual_') ? 'les_old_' + Date.now() : oldLessonId;
+      if (oldLessonId && !slotId) {
+        const allLessons = await dbGetAll('lessons');
+        const existingSingle = allLessons.find(l => l.id === oldLessonId);
+        if (existingSingle) {
+          existingSingle.date = newDate;
+          existingSingle.time = newTime;
+          await dbPut('lessons', existingSingle);
+        }
+      } else {
+        if (oldLessonId) {
+          const finalOldId = oldLessonId.startsWith('virtual_') ? 'les_old_' + Date.now() : oldLessonId;
+          await dbPut('lessons', {
+            id: finalOldId,
+            slotId: slotId || null,
+            studentId,
+            subjectId,
+            date: activeLessonDateISO,
+            time: newTime,
+            status: 'rescheduled',
+            price: 0
+          });
+        }
+
         await dbPut('lessons', {
-          id: finalOldId,
-          slotId: slotId || null,
+          id: 'les_' + Date.now(),
+          slotId: null,
           studentId,
           subjectId,
-          date: activeLessonDateISO,
+          date: newDate,
           time: newTime,
-          status: 'rescheduled',
+          status: 'scheduled',
+          isOneTimeReschedule: Boolean(oldLessonId),
           price: 0
         });
       }
-
-      await dbPut('lessons', {
-        id: 'les_' + Date.now(),
-        slotId: null,
-        studentId,
-        subjectId,
-        date: newDate,
-        time: newTime,
-        status: 'scheduled',
-        isOneTimeReschedule: Boolean(oldLessonId),
-        price: 0
-      });
 
       document.getElementById('reschedule-lesson-id').value = '';
       document.getElementById('reschedule-slot-id').value = '';
@@ -6023,7 +6638,7 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.custom-select') && !e.target.closest('.st-quick-add') && !e.target.closest('.subject-tpl-dropdown') && !e.target.closest('.fin-month-select-wrap')) {
+      if (!e.target.closest('.custom-select') && !e.target.closest('.st-quick-add') && !e.target.closest('.subject-tpl-dropdown') && !e.target.closest('.fin-month-select-wrap') && !e.target.closest('.agenda-bal-topup-wrap')) {
         document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open, .fin-month-select-wrap.open').forEach(el => el.classList.remove('open'));
       }
     });
@@ -6589,8 +7204,23 @@
       closeModal('modal-student');
     }
 
-    function requestCloseLessonModal(mode) {
+    async function requestCloseLessonModal(mode) {
       try {
+        if (mode === 'slot' && forceConfirmCloseSlotModal) {
+          const leaveWithoutSchedule = await showConfirmDialog({
+            title: 'Расписание не назначено',
+            message: 'Ученик уже сохранён в списке, но занятия для него ещё не добавлены. Выйти без назначения расписания?',
+            confirmText: 'Выйти без расписания',
+            cancelText: 'Вернуться и назначить',
+            icon: 'alert',
+            danger: true
+          });
+          if (leaveWithoutSchedule) {
+            forceConfirmCloseSlotModal = false;
+            closeModal('modal-slot');
+          }
+          return;
+        }
         if (getLessonModalSnapshot(mode) !== initialLessonModalSnapshot) {
           activeUnsavedContext = mode;
           const msgEl = document.getElementById('unsaved-dialog-message');
@@ -6599,12 +7229,14 @@
           return;
         }
       } catch (e) {}
+      if (mode === 'slot') forceConfirmCloseSlotModal = false;
       closeModal(mode === 'slot' ? 'modal-slot' : 'modal-extra-lesson');
     }
 
     function discardAndCloseActiveModal() {
       closeModal('modal-unsaved');
       if (activeUnsavedContext === 'slot') {
+        forceConfirmCloseSlotModal = false;
         closeModal('modal-slot');
       } else if (activeUnsavedContext === 'extra') {
         closeModal('modal-extra-lesson');
@@ -7362,6 +7994,8 @@
       loadActiveSubjectToForm();
 
       document.getElementById('btn-delete-student').style.display = 'none';
+      const saveAndSchedBtn = document.getElementById('btn-save-student-and-schedule');
+      if (saveAndSchedBtn) saveAndSchedBtn.style.display = 'inline-flex';
       initialStudentEditorSnapshot = getStudentEditorSnapshot();
       openModal('modal-student');
     }
@@ -7390,11 +8024,13 @@
       loadActiveSubjectToForm();
 
       document.getElementById('btn-delete-student').style.display = 'block';
+      const saveAndSchedBtn = document.getElementById('btn-save-student-and-schedule');
+      if (saveAndSchedBtn) saveAndSchedBtn.style.display = 'none';
       initialStudentEditorSnapshot = getStudentEditorSnapshot();
       openModal('modal-student');
     }
 
-    async function saveStudent() {
+    async function saveStudent(openScheduleAfter = false) {
       const id = document.getElementById('st-id').value || 'st_' + Date.now();
       const name = document.getElementById('st-name').value.trim();
       syncActiveSubjectToArray();
@@ -7458,6 +8094,15 @@
       await renderAll();
       if (targetPrefix === 'extra') {
         await updateActiveDurationByStudent();
+      }
+      if (openScheduleAfter) {
+        document.getElementById('slot-student').value = id;
+        await openSlotModal();
+        if (primary && primary.id) {
+          await selectInlineExistingSubject('slot', id, primary.id);
+          captureLessonModalSnapshot('slot');
+        }
+        forceConfirmCloseSlotModal = true;
       }
     }
 
@@ -7564,15 +8209,26 @@
 
     async function dispatchReminderToChannel(channel, text) {
       const val = (channel.value || '').trim();
-      const encoded = encodeURIComponent(text);
+      const hasText = Boolean(text && text.trim());
+      const encoded = hasText ? encodeURIComponent(text) : '';
 
-      if (navigator.clipboard) {
+      if (hasText && navigator.clipboard) {
         try { await navigator.clipboard.writeText(text); } catch (e) {}
+      }
+
+      if (channel.type === 'phone') {
+        const cleanPhone = val.replace(/[^\d+]/g, '');
+        if (cleanPhone) {
+          window.location.href = `tel:${cleanPhone}`;
+          showToast('Набираем номер...');
+          return;
+        }
       }
 
       if (channel.type === 'tg') {
         if (val.startsWith('@') && val.length > 1) {
-          const url = ['https:/', 't.me', val.slice(1) + '?text=' + encoded].join('/');
+          const suffix = hasText ? `${val.slice(1)}?text=${encoded}` : val.slice(1);
+          const url = ['https:/', 't.me', suffix].join('/');
           if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
           else window.open(url, '_blank');
           showToast('Открываем диалог в Telegram...');
@@ -7661,6 +8317,46 @@
     function triggerPaymentReminder(studentId, subjectId = '') {
       sendPaymentReminder(studentId, subjectId);
     }
+
+    async function openStudentDirectContact(studentId, channelIndex = null) {
+      const students = await dbGetAll('students');
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      const contacts = normalizeStudentContacts(st);
+      if (contacts.length === 0) {
+        showToast('У ученика не указаны контакты');
+        return;
+      }
+
+      if (channelIndex !== null && contacts[channelIndex]) {
+        await dispatchReminderToChannel(contacts[channelIndex], '');
+        return;
+      }
+
+      if (contacts.length === 1) {
+        await dispatchReminderToChannel(contacts[0], '');
+        return;
+      }
+
+      const listEl = document.getElementById('remind-picker-list');
+      listEl.innerHTML = '';
+      contacts.forEach(ch => {
+        const info = CONTACT_PLATFORMS[ch.type] || { label: 'Контакт', icon: '📩' };
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-outline';
+        btn.style.justifyContent = 'flex-start';
+        btn.textContent = `${info.icon} ${info.label}: ${ch.value}`;
+        btn.onclick = async () => {
+          closeModal('modal-remind-picker');
+          await dispatchReminderToChannel(ch, '');
+        };
+        listEl.appendChild(btn);
+      });
+      openModal('modal-remind-picker');
+    }
+
 
     function toggleAgendaMoreMenu(event, btnEl) {
       event.stopPropagation();
@@ -8097,6 +8793,22 @@
         });
       });
 
+      slots.forEach(sl => {
+        const st = studentMap[sl.studentId];
+        if (!st) return;
+        const subjInfo = getStudentSubjectInfo(st, sl.subjectId || '');
+        if (subjInfo.format !== 'group') return;
+        const key = `${sl.dayOfWeek}__${sl.time}__${(subjInfo.subject || '').trim().toLowerCase()}`;
+        const bucket = groupBucketsBySchedule[key];
+        if (!bucket) return;
+        const memberSignature = bucket.members.map(m => `${m.student.id}:${m.subjectInfo.id}`).sort().join('|');
+        const gKey = `${bucket.subjectName.toLowerCase()}__${memberSignature}`;
+        if (mergedGroupsMap[gKey]) {
+          if (!mergedGroupsMap[gKey].slotIds) mergedGroupsMap[gKey].slotIds = [];
+          if (!mergedGroupsMap[gKey].slotIds.includes(sl.id)) mergedGroupsMap[gKey].slotIds.push(sl.id);
+        }
+      });
+
       const groupList = Object.values(mergedGroupsMap);
       const todayIsoStr = formatDateISO(now);
       const studentsWithSlotsSet = new Set(slots.map(sl => sl.studentId));
@@ -8147,16 +8859,30 @@
           const schedStr = sortedScheds.map(sc => `${shortDays[sc.dayOfWeek]} ${sc.time}–${sc.endTime}`).join(' • ');
           const lessonTotalRub = grp.members.reduce((sum, m) => sum + Number(m.subjectInfo.price || 0), 0);
 
+          const groupNoteText = (grp.members.find(m => (m.subjectInfo.note || '').trim())?.subjectInfo.note || '').trim();
+          const groupNoteHtml = groupNoteText
+            ? `<div class="st-note-collapsible" style="margin-top:0; margin-bottom:10px;">${svgIcon('note', 13)}<span class="st-note-text">${escapeHtml(groupNoteText)}</span><button type="button" class="st-note-toggle-btn" style="display:none;" onclick="toggleStudentNoteExpand(event, this)">ещё ▾</button></div>`
+            : '';
+
           const membersHtml = grp.members.map(({ student: mSt, subjectInfo: mSubj }) => {
             const bal = Number(mSubj.balance ?? 0);
             const priceFormatted = Number(mSubj.price || 0).toLocaleString('ru-RU');
+            const mContacts = normalizeStudentContacts(mSt);
+            const mContactsHtml = mContacts.length > 0
+              ? `<div class="st-contacts-tags" style="margin-top:4px;">${mContacts.map((c, cIdx) => `<button type="button" class="st-contact-tag" onclick="event.stopPropagation(); openStudentDirectContact('${mSt.id}', ${cIdx})" title="Связаться">${escapeHtml(c.value)}</button>`).join('')}</div>`
+              : '';
+            const mNoteHtml = (mSt.note || '').trim()
+              ? `<div class="st-note-collapsible is-subject-note">${svgIcon('note', 12)}<span class="st-note-text">${escapeHtml(mSt.note)}</span><button type="button" class="st-note-toggle-btn" style="display:none;" onclick="toggleStudentNoteExpand(event, this)">ещё ▾</button></div>`
+              : '';
             return `
-              <div class="grp-overview-member">
-                <div style="min-width:0; flex:1; cursor:pointer;" onclick="editStudent('${mSt.id}')">
-                  <div style="font-weight:700; font-size:14px; display:flex; align-items:center; gap:5px;">${svgIcon('user', 14)} ${escapeHtml(mSt.name)}</div>
+              <div class="grp-overview-member" style="align-items:flex-start;">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:14px; display:flex; align-items:center; gap:5px; cursor:pointer;" onclick="editStudent('${mSt.id}')">${svgIcon('user', 14)} ${escapeHtml(mSt.name)}</div>
                   <div style="font-size:12px; color:var(--hint-color);">${priceFormatted} ₽ / занятие</div>
+                  ${mContactsHtml}
+                  ${mNoteHtml}
                 </div>
-                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-top:2px;">
                   ${getBalanceBadge(bal)}
                   <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:12px;" onclick="topUpBalance('${mSt.id}', 1, '${mSubj.id}')" title="Пополнить +1 урок">+1</button>
                 </div>
@@ -8164,6 +8890,7 @@
             `;
           }).join('');
 
+          const groupSlotIdsJson = escapeHtml(JSON.stringify(grp.slotIds || []));
           return `
             <div class="grp-overview-card">
               <div class="grp-overview-head">
@@ -8171,13 +8898,18 @@
                   <div class="card-title">${svgIcon('users', 16)} ${escapeHtml(grp.subjectName)}</div>
                   <div class="card-subtitle">Доход за урок: <b>${lessonTotalRub.toLocaleString('ru-RU')} ₽</b></div>
                 </div>
-                <span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${grp.members.length} уч.</span>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                  <span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${grp.members.length} уч.</span>
+                  <span class="st-edit-link" style="cursor:pointer; margin-left:0;" onclick="openEditGroupFromStudentsTab('${groupSlotIdsJson}')">изменить</span>
+                </div>
               </div>
               <div class="grp-overview-sched">${svgIcon('clock', 13)} ${schedStr}</div>
+              ${groupNoteHtml}
               <div>${membersHtml}</div>
             </div>
           `;
         }).join('');
+        requestAnimationFrame(() => refreshCollapsibleNotesVisibility());
         return;
       }
 
@@ -8223,8 +8955,8 @@
 
         const contacts = normalizeStudentContacts(st);
         const contactsTagsHtml = contacts.length > 0
-          ? `<div class="st-contacts-tags">${contacts.map(c => {
-              return `<span class="st-contact-tag">${c.value}</span>`;
+          ? `<div class="st-contacts-tags">${contacts.map((c, cIdx) => {
+              return `<button type="button" class="st-contact-tag" onclick="openStudentDirectContact('${st.id}', ${cIdx})" title="Связаться">${escapeHtml(c.value)}</button>`;
             }).join('')}</div>`
           : '';
 
@@ -8285,6 +9017,14 @@
           `;
         }).join('');
 
+        const debtFooterHtml = hasDebt(st)
+          ? `
+            <div class="st-card-footer">
+              <button type="button" class="btn btn-sm btn-outline" style="width:100%;" onclick="triggerPaymentReminder('${st.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
+            </div>
+          `
+          : '';
+
         return `
           <div class="card" style="padding:12px;">
             <div class="st-card-top">
@@ -8300,9 +9040,7 @@
             <div class="st-subjects-list">
               ${subjectsHtml}
             </div>
-            <div class="st-card-footer">
-              <button type="button" class="btn btn-sm btn-outline" style="width:100%;" onclick="triggerPaymentReminder('${st.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
-            </div>
+            ${debtFooterHtml}
           </div>
         `;
       }).join('');
@@ -8384,6 +9122,103 @@
       const validVal = opts.some(o => o.value === hiddenEl.value) ? hiddenEl.value : opts[0].value;
       renderCustomSelect(`cs-${prefix}-subject`, `${prefix}-subject`, opts, validVal, () => {
         if (prefix === 'extra') updateActiveDurationByStudent();
+      });
+    }
+
+    async function openEditGroupFromStudentsTab(slotIdsJson) {
+      let ids = [];
+      try { ids = JSON.parse(slotIdsJson); } catch (e) {}
+      if (!ids.length) return;
+
+      const [slots, students] = await Promise.all([dbGetAll('slots'), dbGetAll('students')]);
+      const groupSlots = slots.filter(s => ids.includes(s.id));
+      if (!groupSlots.length) return;
+
+      invalidateScheduleConflictCache();
+      const firstSlot = groupSlots[0];
+      const firstSt = students.find(s => s.id === firstSlot.studentId);
+      const firstSubj = firstSt ? getStudentSubjectInfo(firstSt, firstSlot.subjectId || '') : null;
+
+      document.getElementById('edit-slot-ids').value = JSON.stringify(ids);
+      document.getElementById('slot-modal-title').textContent = 'Редактировать группу';
+      document.getElementById('btn-save-slot').textContent = 'Сохранить изменения';
+      document.getElementById('btn-add-slot-day').style.display = 'inline-flex';
+      document.querySelector('#modal-slot .lesson-format-picker').style.display = 'none';
+      document.getElementById('slot-group-section').style.display = 'block';
+      document.getElementById('slot-student-group').style.display = 'none';
+
+      mountSharedEditorTo('slot');
+      const infoSec = document.getElementById('shared-student-info-section');
+      const subjSec = document.getElementById('shared-student-subjects-section');
+      if (infoSec) infoSec.style.display = 'none';
+      if (subjSec) subjSec.style.display = 'block';
+
+      editorSubjects = [{
+        id: firstSubj?.id || 'subj_grp',
+        subject: firstSubj?.subject || '',
+        format: 'group',
+        price: firstSubj?.price ?? '',
+        duration: Number(firstSubj?.duration || 60),
+        balance: 0,
+        note: firstSubj?.note || ''
+      }];
+      activeSubjectIdx = 0;
+      loadActiveSubjectToForm();
+
+      const membersBox = document.getElementById('slot-group-members');
+      membersBox.innerHTML = '';
+      groupMemberCounter = 0;
+      const uniqueMemberMap = new Map();
+      groupSlots.forEach(sl => {
+        if (!uniqueMemberMap.has(sl.studentId)) {
+          uniqueMemberMap.set(sl.studentId, sl.subjectId || '');
+        }
+      });
+
+      for (const [mStId, mSubjId] of uniqueMemberMap.entries()) {
+        await addGroupMemberRow('slot');
+        const lastCard = membersBox.lastElementChild;
+        if (!lastCard) continue;
+        const hiddenInput = lastCard.querySelector('.grp-member-student-id');
+        const csWrap = lastCard.querySelector('.custom-select');
+        const newFields = lastCard.querySelector('.group-member-new-fields');
+        const balInput = lastCard.querySelector('.grp-member-balance');
+        const mSt = students.find(s => s.id === mStId);
+        const mSubj = mSt ? getStudentSubjectInfo(mSt, mSubjId) : null;
+        if (hiddenInput && csWrap) {
+          const newStudentOptionHtml = `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--button-color); font-weight:700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Новый ученик</span>`;
+          const opts = [{ value: '__new_student__', label: newStudentOptionHtml }, ...students.map(s => ({ value: s.id, label: s.name }))];
+          renderCustomSelect(csWrap.id, hiddenInput.id, opts, mStId, (pickedVal) => {
+            if (newFields) newFields.style.display = pickedVal === '__new_student__' ? 'block' : 'none';
+          });
+        }
+        if (newFields) newFields.style.display = 'none';
+        if (balInput && mSubj) balInput.value = String(Number(mSubj.balance ?? 0));
+      }
+
+      const scheduleCombos = new Map();
+      groupSlots.forEach(sl => {
+        const key = `${sl.dayOfWeek}_${sl.time}_${sl.repeatWeeks || 1}_${sl.startDate || ''}`;
+        if (!scheduleCombos.has(key)) scheduleCombos.set(key, sl);
+      });
+
+      const container = document.getElementById('slot-days-container');
+      container.innerHTML = '';
+      slotDayEntryCounter = 0;
+      for (const sl of scheduleCombos.values()) {
+        const rw = Math.max(1, Number(sl.repeatWeeks || 1));
+        const freqKey = rw === 1 ? '1' : (rw === 2 ? '2' : 'custom');
+        addSlotDayEntry(String(sl.dayOfWeek), sl.time, freqKey);
+        const entryCard = container.lastElementChild;
+        if (entryCard && sl.startDate) {
+          updateSlotEntryStartDateDisplay(entryCard.id, sl.startDate);
+        }
+      }
+
+      openModal('modal-slot');
+      requestAnimationFrame(() => {
+        updateAllSlotEntryRanges();
+        captureLessonModalSnapshot('slot');
       });
     }
 
@@ -8529,6 +9364,34 @@
       if (editIdsRaw) {
         let editIds = [];
         try { editIds = JSON.parse(editIdsRaw); } catch (e) {}
+        const isGroupEditVisible = document.getElementById('slot-group-section')?.style.display !== 'none';
+        if (isGroupEditVisible && editIds.length > 0) {
+          const groupMembers = await persistGroupLessonMembers('slot');
+          if (!groupMembers) return;
+          for (const oldId of editIds) {
+            await dbDelete('slots', oldId);
+          }
+          let idxCounter = 0;
+          for (const member of groupMembers) {
+            for (const item of parsedEntries) {
+              idxCounter += 1;
+              await dbPut('slots', {
+                id: `sl_${Date.now()}_${idxCounter}`,
+                studentId: member.studentId,
+                subjectId: member.subjectId,
+                dayOfWeek: item.dayOfWeek,
+                time: item.time,
+                repeatWeeks: item.repeatWeeks,
+                startDate: item.startDate
+              });
+            }
+          }
+          document.getElementById('edit-slot-ids').value = '';
+          closeModal('modal-slot');
+          showToast('Группа обновлена');
+          renderAll();
+          return;
+        }
         const updatedItem = parsedEntries[0];
         if (editIds.length > 0 && updatedItem) {
           const allSlots = await dbGetAll('slots');
@@ -8613,18 +9476,21 @@
         });
       }
 
+      forceConfirmCloseSlotModal = false;
       closeModal('modal-slot');
       showToast(parsedEntries.length > 1 ? `Добавлено занятий: ${parsedEntries.length}` : 'Добавлено в расписание');
       renderAll();
     }
 
-    async function deleteSlot(id) {
+    async function deleteSlot(id, triggerEl = null) {
+      const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
       const ok = await showConfirmDialog({
         title: 'Удалить регулярный урок?',
-        message: 'Постоянный слот будет удалён из расписания.',
+        message: 'Подсвеченный постоянный слот будет удалён из расписания.',
         confirmText: 'Удалить',
         icon: '🗓️'
       });
+      clearHighlight();
       if (!ok) return;
       await dbDelete('slots', id);
       showToast('Слот удален');
@@ -8637,16 +9503,18 @@
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
-    async function deleteGroupSlots(idsJson) {
+    async function deleteGroupSlots(idsJson, triggerEl = null) {
       let ids = [];
       try { ids = JSON.parse(idsJson); } catch (e) {}
       if (!ids.length) return;
+      const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
       const ok = await showConfirmDialog({
         title: 'Удалить групповой урок?',
-        message: `Регулярное занятие будет удалено для всей группы (${ids.length} уч.).`,
+        message: `Подсвеченное регулярное занятие будет удалено для всей группы (${ids.length} уч.).`,
         confirmText: 'Удалить',
         icon: '👥'
       });
+      clearHighlight();
       if (!ok) return;
       for (const id of ids) {
         await dbDelete('slots', id);
@@ -8655,16 +9523,18 @@
       renderAll();
     }
 
-    async function deleteGroupExtraLessons(idsJson) {
+    async function deleteGroupExtraLessons(idsJson, triggerEl = null) {
       let ids = [];
       try { ids = JSON.parse(idsJson); } catch (e) {}
       if (!ids.length) return;
+      const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
       const ok = await showConfirmDialog({
         title: 'Удалить разовый урок группы?',
-        message: `Запланированный разовый урок будет удалён для всей группы (${ids.length} уч.).`,
+        message: `Подсвеченный разовый урок будет удалён для всей группы (${ids.length} уч.).`,
         confirmText: 'Удалить',
         icon: '👥'
       });
+      clearHighlight();
       if (!ok) return;
       for (const id of ids) {
         await dbDelete('lessons', id);
@@ -8673,13 +9543,15 @@
       renderAll();
     }
 
-    async function deleteExtraLesson(id) {
+    async function deleteExtraLesson(id, triggerEl = null) {
+      const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
       const ok = await showConfirmDialog({
         title: 'Удалить разовый урок?',
-        message: 'Запланированный разовый урок будет удалён из расписания.',
+        message: 'Подсвеченный разовый урок будет удалён из расписания.',
         confirmText: 'Удалить',
         icon: '🗓️'
       });
+      clearHighlight();
       if (!ok) return;
       await dbDelete('lessons', id);
       showToast('Разовый урок удален');
@@ -8805,7 +9677,7 @@
               let editAction = s.type === 'extra'
                 ? `openEditScheduleExtraLesson('${singleIdsJson}')`
                 : `openEditScheduleRegularSlot('${singleIdsJson}')`;
-              let delAction = s.type === 'extra' ? `deleteExtraLesson('${s.id}')` : `deleteSlot('${s.id}')`;
+              let delAction = s.type === 'extra' ? `deleteExtraLesson('${s.id}', this)` : `deleteSlot('${s.id}', this)`;
               let displayPriceText = s.priceText;
 
               if (isGroup) {
@@ -8825,8 +9697,8 @@
                   ? `openEditScheduleExtraLesson('${idsJson}')`
                   : `openEditScheduleRegularSlot('${idsJson}')`;
                 delAction = s.type === 'extra'
-                  ? `deleteGroupExtraLessons('${idsJson}')`
-                  : `deleteGroupSlots('${idsJson}')`;
+                  ? `deleteGroupExtraLessons('${idsJson}', this)`
+                  : `deleteGroupSlots('${idsJson}', this)`;
               }
 
               return `
@@ -9242,15 +10114,29 @@
 
       document.getElementById('stat-earned').textContent = `${earned.toLocaleString('ru-RU')} ₽`;
       const netRowEl = document.getElementById('stat-net-income-row');
+      const taxHelpNoteEl = document.getElementById('fin-tax-help-note');
       if (netRowEl) {
         if (effectiveTaxRate > 0) {
+          netRowEl.classList.remove('is-off');
+          netRowEl.onclick = null;
           netRowEl.style.display = 'flex';
           netRowEl.innerHTML = `
-            <span>Чистыми после налога ${effectiveTaxRate}%:</span>
+            <span style="display:inline-flex; align-items:center;">Чистыми после налога ${effectiveTaxRate}%:<button type="button" class="fin-help-btn" onclick="toggleTaxHelpNote(event)" title="Где изменить ставку налога?">?</button></span>
             <strong style="color:var(--green);">${netIncome.toLocaleString('ru-RU')} ₽ <span style="font-weight:500; color:var(--hint-color);">(−${taxAmount.toLocaleString('ru-RU')} ₽)</span></strong>
           `;
+          if (taxHelpNoteEl) {
+            taxHelpNoteEl.innerHTML = `Вычет налога (<b>${effectiveTaxRate}%</b>) можно изменить или отключить в <b>Настройках</b> (значок шестерёнки в правом верхнем углу). <span style="color:var(--button-color); font-weight:700; text-decoration:underline; cursor:pointer; margin-left:4px;" onclick="openSettingsModal()">Открыть Настройки</span>`;
+          }
         } else {
-          netRowEl.style.display = 'none';
+          netRowEl.classList.add('is-off');
+          netRowEl.onclick = (e) => toggleTaxHelpNote(e);
+          netRowEl.style.display = 'flex';
+          netRowEl.innerHTML = `
+            <span style="display:inline-flex; align-items:center;">Учёт налога (НПД / ИП) не включён<button type="button" class="fin-help-btn" onclick="toggleTaxHelpNote(event)" title="Как включить учёт налога?">?</button></span>
+          `;
+          if (taxHelpNoteEl) {
+            taxHelpNoteEl.innerHTML = `Вы можете включить автоматический расчёт налога (<b>4%</b> для самозанятых или <b>6%</b> для ИП) и суммы чистыми на руки в <b>Настройках</b>. <span style="color:var(--button-color); font-weight:700; text-decoration:underline; cursor:pointer; margin-left:4px;" onclick="openSettingsModal()">Открыть Настройки</span>`;
+          }
         }
       }
 
@@ -9338,32 +10224,7 @@
         }
       }
 
-      const taxWrap = document.getElementById('fin-tax-card-wrap');
-      if (taxWrap) {
-        const taxAccOpen = isFinanceAccordionOpen('tax', false);
-        const proBadge = !isPro ? '<span class="pro-tag">PRO</span>' : '';
-        const taxSubtitle = effectiveTaxRate === 0
-          ? 'Ставка: без налога (нажмите, чтобы выбрать)'
-          : `Ставка ${effectiveTaxRate}% • Налог: −${taxAmount.toLocaleString('ru-RU')} ₽ • Чистыми: ${netIncome.toLocaleString('ru-RU')} ₽`;
-        taxWrap.innerHTML = `
-          <div class="card fin-acc-card ${taxAccOpen ? 'open' : ''}" id="fin-acc-tax">
-            <div class="fin-acc-header" onclick="toggleFinanceAccordion('tax', false)">
-              <div style="min-width:0;">
-                <div class="card-title" style="font-size:14px;">Учёт налога (НПД / ИП)${proBadge}</div>
-                <div style="font-size:12px; color:var(--hint-color); margin-top:2px;">${taxSubtitle}</div>
-              </div>
-              <span class="fin-acc-chevron">▾</span>
-            </div>
-            <div class="fin-acc-body">
-              <div class="fin-tax-chips" style="margin-top:0;">
-                <button type="button" class="fin-tax-btn ${effectiveTaxRate === 0 ? 'active' : ''}" onclick="setFinanceTaxRate(0)">Без налога</button>
-                <button type="button" class="fin-tax-btn ${effectiveTaxRate === 4 ? 'active' : ''}" onclick="setFinanceTaxRate(4)">4% (физлица)</button>
-                <button type="button" class="fin-tax-btn ${effectiveTaxRate === 6 ? 'active' : ''}" onclick="setFinanceTaxRate(6)">6% (юрлица)</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
+      syncSettingsTaxUI();
 
       const basePeriodTitle = financePeriod === 'weeks'
         ? formatMonthPrefLabel(selectedFinanceMonthPref)
@@ -9663,27 +10524,167 @@
       reader.readAsText(file);
     }
 
-    // --- МОНЕТИЗАЦИЯ (PAYWALL) ---
+    // --- НАСТРОЙКИ, АККАУНТ И МОНЕТИЗАЦИЯ ---
+    let isSettingsPasswordVisible = false;
+
+    function ensureAccountCredentials() {
+      let login = localStorage.getItem('tutor_account_login');
+      let password = localStorage.getItem('tutor_account_password');
+      if (!login) {
+        const randNum = Math.floor(10000 + Math.random() * 90000);
+        login = `tutor_${randNum}`;
+        localStorage.setItem('tutor_account_login', login);
+      }
+      if (!password) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+        let pass = '';
+        for (let i = 0; i < 8; i++) {
+          pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        password = pass;
+        localStorage.setItem('tutor_account_password', password);
+      }
+      return { login, password };
+    }
+
+    function renderAccountSettingsUI() {
+      const { login, password } = ensureAccountCredentials();
+      const loginEl = document.getElementById('settings-login-display');
+      const passEl = document.getElementById('settings-password-display');
+      const visBtn = document.getElementById('btn-toggle-pass-vis');
+      if (loginEl) loginEl.textContent = login;
+      if (passEl) {
+        passEl.textContent = isSettingsPasswordVisible ? password : '•'.repeat(Math.max(8, password.length));
+      }
+      if (visBtn) {
+        visBtn.textContent = isSettingsPasswordVisible ? 'Скрыть' : 'Показать';
+      }
+    }
+
+    function toggleSettingsPasswordVisibility() {
+      isSettingsPasswordVisible = !isSettingsPasswordVisible;
+      renderAccountSettingsUI();
+    }
+
+    async function copyAccountCredential(field) {
+      const { login, password } = ensureAccountCredentials();
+      const val = field === 'login' ? login : password;
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(val); } catch (e) {}
+      }
+      showToast(field === 'login' ? 'Логин скопирован' : 'Пароль скопирован');
+    }
+
+    function toggleSettingsSubform(mode) {
+      const editForm = document.getElementById('settings-edit-creds-form');
+      const loginForm = document.getElementById('settings-switch-acc-form');
+      const { login } = ensureAccountCredentials();
+      if (mode === 'edit') {
+        const willOpen = editForm.style.display === 'none';
+        editForm.style.display = willOpen ? 'block' : 'none';
+        loginForm.style.display = 'none';
+        if (willOpen) {
+          document.getElementById('settings-new-login').value = login;
+          document.getElementById('settings-new-password').value = '';
+        }
+      } else {
+        const willOpen = loginForm.style.display === 'none';
+        loginForm.style.display = willOpen ? 'block' : 'none';
+        editForm.style.display = 'none';
+        if (willOpen) {
+          document.getElementById('settings-signin-login').value = '';
+          document.getElementById('settings-signin-password').value = '';
+        }
+      }
+    }
+
+    function saveUpdatedAccountCredentials() {
+      const newLogin = (document.getElementById('settings-new-login')?.value || '').trim();
+      const newPass = (document.getElementById('settings-new-password')?.value || '').trim();
+      if (newLogin.length < 3) {
+        showToast('Логин должен быть не короче 3 символов');
+        return;
+      }
+      localStorage.setItem('tutor_account_login', newLogin);
+      if (newPass) {
+        if (newPass.length < 4) {
+          showToast('Пароль должен быть не короче 4 символов');
+          return;
+        }
+        localStorage.setItem('tutor_account_password', newPass);
+      }
+      document.getElementById('settings-edit-creds-form').style.display = 'none';
+      renderAccountSettingsUI();
+      showToast('Данные аккаунта обновлены');
+    }
+
+    function signInWithAccountCredentials() {
+      const login = (document.getElementById('settings-signin-login')?.value || '').trim();
+      const pass = (document.getElementById('settings-signin-password')?.value || '').trim();
+      if (!login || !pass) {
+        showToast('Введите логин и пароль');
+        return;
+      }
+      localStorage.setItem('tutor_account_login', login);
+      localStorage.setItem('tutor_account_password', pass);
+      document.getElementById('settings-switch-acc-form').style.display = 'none';
+      renderAccountSettingsUI();
+      showToast(`Вы вошли как ${login}`);
+    }
+
+    function syncSettingsTaxUI() {
+      const effectiveRate = isPro ? financeTaxRate : 0;
+      const taxProBadge = document.getElementById('settings-tax-pro-badge');
+      const taxLbl = document.getElementById('settings-tax-label');
+      if (taxProBadge) taxProBadge.style.display = isPro ? 'none' : 'inline-flex';
+      if (taxLbl) taxLbl.textContent = effectiveRate === 0 ? 'Без налога' : `Ставка ${effectiveRate}%`;
+      document.getElementById('btn-tax-0')?.classList.toggle('active', effectiveRate === 0);
+      document.getElementById('btn-tax-4')?.classList.toggle('active', effectiveRate === 4);
+      document.getElementById('btn-tax-6')?.classList.toggle('active', effectiveRate === 6);
+    }
+
+    function openSettingsModal() {
+      isSettingsPasswordVisible = false;
+      document.getElementById('settings-edit-creds-form').style.display = 'none';
+      document.getElementById('settings-switch-acc-form').style.display = 'none';
+      renderAccountSettingsUI();
+      updatePlanUI();
+      syncSettingsTaxUI();
+      const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
+      document.getElementById('btn-theme-light')?.classList.toggle('active', curTheme === 'light');
+      document.getElementById('btn-theme-dark')?.classList.toggle('active', curTheme === 'dark');
+      openModal('modal-settings');
+    }
+
+    function toggleTaxHelpNote(event) {
+      if (event) event.stopPropagation();
+      const noteEl = document.getElementById('fin-tax-help-note');
+      if (noteEl) noteEl.classList.toggle('open');
+    }
+
     function updatePlanUI() {
-      const badge = document.getElementById('plan-badge');
+      const settingsBtn = document.getElementById('header-settings-btn');
+      const statusBadge = document.getElementById('settings-plan-status');
       const toggleBtn = document.getElementById('toggle-pro-btn');
       const csvBadge = document.getElementById('csv-pro-badge');
-      const serviceCard = document.getElementById('fin-acc-service');
-      if (serviceCard) {
-        serviceCard.classList.toggle('open', isFinanceAccordionOpen('service', false));
-      }
-      if (csvBadge) {
-        csvBadge.style.display = isPro ? 'none' : 'inline-flex';
-      }
+
+      if (settingsBtn) settingsBtn.classList.toggle('is-pro', isPro);
+      if (csvBadge) csvBadge.style.display = isPro ? 'none' : 'inline-flex';
+
       if (isPro) {
-        badge.textContent = 'Тариф: PRO ★';
-        badge.classList.add('pro');
-        toggleBtn.textContent = 'Вернуться на Free (тест)';
+        if (statusBadge) {
+          statusBadge.textContent = 'Тариф: PRO ★';
+          statusBadge.classList.add('pro');
+        }
+        if (toggleBtn) toggleBtn.textContent = 'Вернуться на Free (тест)';
       } else {
-        badge.textContent = 'Тариф: Free (до 3)';
-        badge.classList.remove('pro');
-        toggleBtn.textContent = 'Активировать PRO (тест)';
+        if (statusBadge) {
+          statusBadge.textContent = 'Тариф: Free (до 3)';
+          statusBadge.classList.remove('pro');
+        }
+        if (toggleBtn) toggleBtn.textContent = 'Активировать PRO (тест)';
       }
+      syncSettingsTaxUI();
     }
 
     function openPaywall() {
@@ -9708,13 +10709,17 @@
     }
 
     async function renderAll() {
+      ensureAccountCredentials();
       invalidateScheduleConflictCache();
       updatePlanUI();
       document.getElementById('extra-date').value = formatDateISO(selectedDate);
-      await renderStudents();
-      await renderToday();
-      await renderSchedule();
-      await renderFinance();
+      for (const fn of [renderStudents, renderToday, renderSchedule, renderFinance]) {
+        try {
+          await fn();
+        } catch (err) {
+          console.error('Render error in', fn.name, err);
+        }
+      }
     }
 
     function syncTelegramThemeColors(mode) {
@@ -9732,20 +10737,18 @@
 
     function applyTheme(mode) {
       document.body.classList.remove('theme-dark', 'theme-light');
-      const btn = document.getElementById('theme-toggle-btn');
       if (mode === 'dark') {
         document.body.classList.add('theme-dark');
-        if (btn) btn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> Тёмная';
       } else {
         document.body.classList.add('theme-light');
-        if (btn) btn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg> Светлая';
       }
+      document.getElementById('btn-theme-light')?.classList.toggle('active', mode !== 'dark');
+      document.getElementById('btn-theme-dark')?.classList.toggle('active', mode === 'dark');
       syncTelegramThemeColors(mode);
     }
 
-    function cycleTheme() {
-      const current = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
-      const next = current === 'light' ? 'dark' : 'light';
+    function setAppTheme(mode) {
+      const next = mode === 'dark' ? 'dark' : 'light';
       localStorage.setItem('tutor_theme', next);
       applyTheme(next);
     }
