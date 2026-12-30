@@ -1504,11 +1504,46 @@
       margin-top: 2px;
     }
 
-    .st-subject-note {
-      font-size: 11px;
+    .st-note-collapsible {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 13px;
       color: var(--hint-color);
+      min-width: 0;
+    }
+
+    .st-note-collapsible.is-subject-note {
       margin-top: 4px;
+      font-size: 11px;
       line-height: 1.35;
+    }
+
+    .st-note-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .st-note-collapsible.expanded .st-note-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: visible;
+    }
+
+    .st-note-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--button-color);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .confirm-actions-3 {
@@ -2079,8 +2114,9 @@
 
     .time-range-banner {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
       background: var(--bg-color);
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -2089,9 +2125,57 @@
       font-size: 13px;
     }
 
+    .time-range-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      width: 100%;
+    }
+
     .time-range-banner strong {
       font-size: 15px;
       color: var(--button-color);
+      white-space: nowrap;
+    }
+
+    .grp-overview-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .grp-overview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .grp-overview-sched {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--button-color);
+      background: var(--button-soft);
+      padding: 5px 9px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grp-overview-member {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border-color);
     }
 
     .wheel-picker {
@@ -2905,8 +2989,9 @@
         </div>
         <div class="filter-chips" id="students-filter-chips">
           <button type="button" class="filter-chip active" data-filter="all" onclick="setStudentsFilter('all')">Все</button>
+          <button type="button" class="filter-chip" data-filter="groups" onclick="setStudentsFilter('groups')">Группы</button>
           <button type="button" class="filter-chip" data-filter="debtors" onclick="setStudentsFilter('debtors')">Должники</button>
-          <button type="button" class="filter-chip" data-filter="paid" onclick="setStudentsFilter('paid')">Оплаченные</button>
+          <button type="button" class="filter-chip" data-filter="no_lessons" onclick="setStudentsFilter('no_lessons')">Без уроков</button>
         </div>
       </div>
       <div id="students-list"></div>
@@ -2925,8 +3010,8 @@
     <section id="tab-finance" class="tab-view">
       <div class="fin-hero-card">
         <div class="fin-tabs">
-          <button type="button" class="fin-tab-btn active" data-period="weeks" onclick="setFinancePeriod('weeks')">Недели</button>
-          <button type="button" class="fin-tab-btn" data-period="months" onclick="setFinancePeriod('months')">Месяцы</button>
+          <button type="button" class="fin-tab-btn active" data-period="weeks" onclick="setFinancePeriod('weeks')">Месяц</button>
+          <button type="button" class="fin-tab-btn" data-period="months" onclick="setFinancePeriod('months')">Год</button>
           <button type="button" class="fin-tab-btn" data-period="all" onclick="setFinancePeriod('all')">Всё время</button>
         </div>
 
@@ -3260,11 +3345,11 @@
         <label>Время занятия</label>
         <input type="hidden" id="extra-time" value="15:00" />
         <div class="time-range-banner">
-          <span style="color:var(--hint-color);">Начало и конец:</span>
-          <div class="time-range-right">
+          <div class="time-range-top-row">
+            <span style="color:var(--hint-color);">Начало и конец:</span>
             <strong id="extra-time-range">15:00 — 16:00</strong>
-            <span id="extra-time-conflict-note" class="time-conflict-sub" style="display:none;"></span>
           </div>
+          <span id="extra-time-conflict-note" class="time-conflict-sub" style="display:none; text-align:left;"></span>
         </div>
         <div class="wheel-picker">
           <div class="wheel-highlight"></div>
@@ -5183,7 +5268,7 @@
       const infoSec = document.getElementById('shared-student-info-section');
       const subjSec = document.getElementById('shared-student-subjects-section');
 
-      const wasPristine = getLessonModalSnapshot(prefix) === initialLessonModalSnapshot;
+      const wasPristine = isLessonModalOnlyFormatChanged(prefix);
 
       if (fmt === 'group') {
         if (singleStudentGroup) singleStudentGroup.style.display = 'none';
@@ -5259,8 +5344,9 @@
       const unusedStudent = students.find(s => !usedIds.has(s.id));
       const initialVal = unusedStudent ? unusedStudent.id : '__new_student__';
 
+      const newStudentOptionHtml = `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--button-color); font-weight:700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Новый ученик</span>`;
       const options = [
-        { value: '__new_student__', label: '➕ Новый ученик' },
+        { value: '__new_student__', label: newStudentOptionHtml },
         ...students.map(s => ({ value: s.id, label: s.name }))
       ];
 
@@ -6088,13 +6174,13 @@
       }
 
       menu.innerHTML = presets.map((p, idx) => {
-        const fmtIcon = p.format === 'group' ? '👥' : '👤';
+        const fmtIcon = p.format === 'group' ? svgIcon('users', 14) : svgIcon('user', 14);
         const priceTxt = Number(p.price || 0).toLocaleString('ru-RU');
         const durTxt = Number(p.duration || 60);
         return `
           <div class="subject-tpl-item" onclick="applyFullSubjectPreset(${idx})">
             <div style="min-width:0; flex:1;">
-              <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${fmtIcon} ${escapeHtml(p.subject)}</div>
+              <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:flex; align-items:center; gap:6px;"><span style="color:var(--button-color); display:inline-flex;">${fmtIcon}</span><span>${escapeHtml(p.subject)}</span></div>
               <div style="font-size:11px; color:var(--hint-color);">${priceTxt} ₽ • ${durTxt} мин</div>
             </div>
             <button type="button" class="subject-tpl-del" onclick="deleteFullSubjectPreset(event, ${idx})" title="Удалить шаблон">✕</button>
@@ -6308,16 +6394,20 @@
       const delBtn = document.getElementById('btn-remove-subject-tab');
       if (!bar) return;
 
-      const tabsHtml = editorSubjects.map((item, idx) => {
-        const title = (item.subject || '').trim() || 'Новый предмет';
-        return `
-          <button type="button" class="subject-tab-btn ${idx === activeSubjectIdx ? 'active' : ''}" onclick="switchSubjectTab(${idx})">
-            <span style="display:inline-flex; align-items:center; gap:5px;">${svgIcon('book', 13)} ${title}</span>
-          </button>
-        `;
-      }).join('');
-
-      bar.innerHTML = `${tabsHtml}<button type="button" class="subject-tab-add" onclick="addNewSubjectTab()">+ Предмет</button>`;
+      if (editorSubjects.length <= 1) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+      } else {
+        bar.style.display = 'flex';
+        bar.innerHTML = editorSubjects.map((item, idx) => {
+          const title = (item.subject || '').trim() || 'Новый предмет';
+          return `
+            <button type="button" class="subject-tab-btn ${idx === activeSubjectIdx ? 'active' : ''}" onclick="switchSubjectTab(${idx})">
+              <span style="display:inline-flex; align-items:center; gap:5px;">${svgIcon('book', 13)} ${title}</span>
+            </button>
+          `;
+        }).join('');
+      }
       if (delBtn) {
         delBtn.style.display = editorSubjects.length > 1 ? 'inline-flex' : 'none';
       }
@@ -6420,6 +6510,37 @@
         newNote: (card.querySelector('.grp-member-new-note')?.value || '').trim(),
         balance: Number(card.querySelector('.grp-member-balance')?.value || 0)
       }));
+    }
+
+    function isLessonModalOnlyFormatChanged(mode) {
+      try {
+        const cur = JSON.parse(getLessonModalSnapshot(mode));
+        const init = JSON.parse(initialLessonModalSnapshot || '{}');
+        if (mode === 'slot') {
+          if (cur.editIds !== init.editIds) return false;
+          if (JSON.stringify(cur.days) !== JSON.stringify(init.days)) return false;
+          const hasGroupText = (cur.groupMembers || []).some(m => m.newName || m.newContact || m.newNote || Number(m.balance || 0) !== 0);
+          if (hasGroupText) return false;
+          if (cur.editor) {
+            const ed = JSON.parse(cur.editor);
+            const hasSubjFilled = (ed.subjects || []).some(s => s.subject || s.price !== '' || Number(s.duration || 60) !== 60 || Number(s.balance || 0) !== 0 || s.note);
+            if (ed.name || ed.note || (ed.contacts || []).length > 0 || hasSubjFilled) return false;
+          }
+          return true;
+        } else {
+          if (cur.rescheduleId !== init.rescheduleId || cur.date !== init.date || cur.time !== init.time || cur.scope !== init.scope) return false;
+          const hasGroupText = (cur.groupMembers || []).some(m => m.newName || m.newContact || m.newNote || Number(m.balance || 0) !== 0);
+          if (hasGroupText) return false;
+          if (cur.editor) {
+            const ed = JSON.parse(cur.editor);
+            const hasSubjFilled = (ed.subjects || []).some(s => s.subject || s.price !== '' || Number(s.duration || 60) !== 60 || Number(s.balance || 0) !== 0 || s.note);
+            if (ed.name || ed.note || (ed.contacts || []).length > 0 || hasSubjFilled) return false;
+          }
+          return true;
+        }
+      } catch (e) {
+        return getLessonModalSnapshot(mode) === initialLessonModalSnapshot;
+      }
     }
 
     function getLessonModalSnapshot(mode) {
@@ -6969,11 +7090,11 @@
           <label>Время занятия</label>
           <input type="hidden" id="val-time-${uid}" class="slot-entry-time" value="${defaultTime}" />
           <div class="time-range-banner" style="background:var(--secondary-bg);">
-            <span style="color:var(--hint-color);">Начало и конец:</span>
-            <div class="time-range-right">
+            <div class="time-range-top-row">
+              <span style="color:var(--hint-color);">Начало и конец:</span>
               <strong id="range-${uid}">${defaultTime} — ${getEndTime(defaultTime, getActiveSlotDuration())}</strong>
-              <span id="conflict-note-${uid}" class="time-conflict-sub" style="display:none;"></span>
             </div>
+            <span id="conflict-note-${uid}" class="time-conflict-sub" style="display:none; text-align:left;"></span>
           </div>
           <div class="wheel-picker" style="background:var(--secondary-bg);">
             <div class="wheel-highlight" style="background:var(--bg-color);"></div>
@@ -7345,20 +7466,42 @@
       if (!id) return;
       const ok = await showConfirmDialog({
         title: 'Удалить ученика?',
-        message: 'Карточка ученика и все его регулярные уроки будут удалены из расписания.',
+        message: 'Карточка ученика и будущие уроки будут удалены из расписания, а финансовая история проведённых занятий сохранится.',
         confirmText: 'Удалить',
         icon: '👤'
       });
       if (!ok) return;
 
+      const [students, slots, lessons] = await Promise.all([
+        dbGetAll('students'),
+        dbGetAll('slots'),
+        dbGetAll('lessons')
+      ]);
+      const targetStudent = students.find(s => s.id === id);
+
+      for (const l of lessons) {
+        if (l.studentId !== id) continue;
+        if (l.status === 'scheduled') {
+          await dbDelete('lessons', l.id);
+        } else if (targetStudent) {
+          const subjInfo = getStudentSubjectInfo(targetStudent, l.subjectId || '');
+          const savedName = l.archivedStudentName || targetStudent.name || 'Бывший ученик';
+          const savedSubj = l.archivedSubjectName || (subjInfo?.subject || '').trim() || 'Основной предмет';
+          await dbPut('lessons', {
+            ...l,
+            archivedStudentName: savedName,
+            archivedSubjectName: savedSubj
+          });
+        }
+      }
+
       await dbDelete('students', id);
-      const slots = await dbGetAll('slots');
       for (const s of slots) {
         if (s.studentId === id) await dbDelete('slots', s.id);
       }
 
       closeModal('modal-student');
-      showToast('Ученик удален');
+      showToast('Ученик удалён, история доходов сохранена');
       renderAll();
     }
 
@@ -7861,12 +8004,13 @@
       ]);
       const listEl = document.getElementById('students-list');
 
+      const newStudentLabelHtml = `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--button-color); font-weight:700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Новый ученик</span>`;
       const studentOptions = students.map(s => ({
         value: s.id,
         label: s.name
       }));
       const slotSelectOptions = [
-        { value: '__new_student__', label: '➕ Новый ученик' },
+        { value: '__new_student__', label: newStudentLabelHtml },
         ...studentOptions
       ];
       const curSlotStudent = document.getElementById('slot-student').value;
@@ -7881,7 +8025,7 @@
       });
 
       const extraSelectOptions = [
-        { value: '__new_student__', label: '➕ Новый ученик' },
+        { value: '__new_student__', label: newStudentLabelHtml },
         ...studentOptions
       ];
       const curExtraStudent = document.getElementById('extra-student').value;
@@ -7906,24 +8050,141 @@
         nextLesson: getNextStudentLessonInfo(st.id, slots, lessons, now)
       }));
 
+      const shortDays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+      const groupBucketsBySchedule = {};
+
+      slots.forEach(sl => {
+        const st = studentMap[sl.studentId];
+        if (!st) return;
+        const subjInfo = getStudentSubjectInfo(st, sl.subjectId || '');
+        if (subjInfo.format !== 'group') return;
+
+        const key = `${sl.dayOfWeek}__${sl.time}__${(subjInfo.subject || '').trim().toLowerCase()}`;
+        if (!groupBucketsBySchedule[key]) {
+          groupBucketsBySchedule[key] = {
+            subjectName: (subjInfo.subject || '').trim() || 'Групповое занятие',
+            duration: Number(subjInfo.duration || 60),
+            dayOfWeek: Number(sl.dayOfWeek),
+            time: sl.time,
+            members: []
+          };
+        }
+        if (!groupBucketsBySchedule[key].members.some(m => m.student.id === st.id && m.subjectInfo.id === subjInfo.id)) {
+          groupBucketsBySchedule[key].members.push({ student: st, subjectInfo: subjInfo });
+        }
+      });
+
+      const mergedGroupsMap = {};
+      Object.values(groupBucketsBySchedule).forEach(bucket => {
+        const memberSignature = bucket.members
+          .map(m => `${m.student.id}:${m.subjectInfo.id}`)
+          .sort()
+          .join('|');
+        const gKey = `${bucket.subjectName.toLowerCase()}__${memberSignature}`;
+        if (!mergedGroupsMap[gKey]) {
+          mergedGroupsMap[gKey] = {
+            subjectName: bucket.subjectName,
+            duration: bucket.duration,
+            members: bucket.members,
+            schedules: []
+          };
+        }
+        mergedGroupsMap[gKey].schedules.push({
+          dayOfWeek: bucket.dayOfWeek,
+          time: bucket.time,
+          endTime: getEndTime(bucket.time, bucket.duration)
+        });
+      });
+
+      const groupList = Object.values(mergedGroupsMap);
+      const todayIsoStr = formatDateISO(now);
+      const studentsWithSlotsSet = new Set(slots.map(sl => sl.studentId));
+      const studentsWithFutureLessonsSet = new Set(
+        lessons
+          .filter(l => (l.status === 'scheduled' || l.status === 'rescheduled') && l.date >= todayIsoStr)
+          .map(l => l.studentId)
+      );
+      const hasNoLessons = (s) => !studentsWithSlotsSet.has(s.id) && !studentsWithFutureLessonsSet.has(s.id);
       const hasDebt = (s) => normalizeStudentSubjects(s).some(sub => Number(sub.balance ?? 0) < 0);
-      const hasPaid = (s) => normalizeStudentSubjects(s).some(sub => Number(sub.balance ?? 0) > 0);
 
       const debtorsCount = students.filter(hasDebt).length;
-      const paidCount = students.filter(hasPaid).length;
+      const noLessonsCount = students.filter(hasNoLessons).length;
       const chipsEl = document.getElementById('students-filter-chips');
       if (chipsEl) {
         chipsEl.innerHTML = `
           <button type="button" class="filter-chip ${studentsFilterMode === 'all' ? 'active' : ''}" data-filter="all" onclick="setStudentsFilter('all')">Все (${students.length})</button>
+          <button type="button" class="filter-chip ${studentsFilterMode === 'groups' ? 'active' : ''}" data-filter="groups" onclick="setStudentsFilter('groups')">Группы (${groupList.length})</button>
           <button type="button" class="filter-chip ${studentsFilterMode === 'debtors' ? 'active' : ''}" data-filter="debtors" onclick="setStudentsFilter('debtors')">Должники (${debtorsCount})</button>
-          <button type="button" class="filter-chip ${studentsFilterMode === 'paid' ? 'active' : ''}" data-filter="paid" onclick="setStudentsFilter('paid')">Оплаченные (${paidCount})</button>
+          <button type="button" class="filter-chip ${studentsFilterMode === 'no_lessons' ? 'active' : ''}" data-filter="no_lessons" onclick="setStudentsFilter('no_lessons')">Без уроков (${noLessonsCount})</button>
         `;
+      }
+
+      if (studentsFilterMode === 'groups') {
+        const countBadgeEl = document.getElementById('students-search-count');
+        let filteredGroups = groupList;
+        if (studentsSearchQuery) {
+          filteredGroups = groupList.filter(g => {
+            const names = g.members.map(m => m.student.name).join(' ');
+            return `${g.subjectName} ${names}`.toLowerCase().includes(studentsSearchQuery);
+          });
+          if (countBadgeEl) {
+            countBadgeEl.textContent = String(filteredGroups.length);
+            countBadgeEl.style.display = 'inline-block';
+          }
+        } else if (countBadgeEl) {
+          countBadgeEl.style.display = 'none';
+        }
+
+        if (filteredGroups.length === 0) {
+          listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--hint-color);">Активных мини-групп не найдено</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filteredGroups.map(grp => {
+          const getDayRank = (d) => (Number(d) === 0 ? 7 : Number(d));
+          const sortedScheds = [...grp.schedules].sort((a, b) => getDayRank(a.dayOfWeek) - getDayRank(b.dayOfWeek) || a.time.localeCompare(b.time));
+          const schedStr = sortedScheds.map(sc => `${shortDays[sc.dayOfWeek]} ${sc.time}–${sc.endTime}`).join(' • ');
+          const lessonTotalRub = grp.members.reduce((sum, m) => sum + Number(m.subjectInfo.price || 0), 0);
+
+          const membersHtml = grp.members.map(({ student: mSt, subjectInfo: mSubj }) => {
+            const bal = Number(mSubj.balance ?? 0);
+            const priceFormatted = Number(mSubj.price || 0).toLocaleString('ru-RU');
+            return `
+              <div class="grp-overview-member">
+                <div style="min-width:0; flex:1; cursor:pointer;" onclick="editStudent('${mSt.id}')">
+                  <div style="font-weight:700; font-size:14px; display:flex; align-items:center; gap:5px;">${svgIcon('user', 14)} ${escapeHtml(mSt.name)}</div>
+                  <div style="font-size:12px; color:var(--hint-color);">${priceFormatted} ₽ / занятие</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                  ${getBalanceBadge(bal)}
+                  <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:12px;" onclick="topUpBalance('${mSt.id}', 1, '${mSubj.id}')" title="Пополнить +1 урок">+1</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="grp-overview-card">
+              <div class="grp-overview-head">
+                <div>
+                  <div class="card-title">${svgIcon('users', 16)} ${escapeHtml(grp.subjectName)}</div>
+                  <div class="card-subtitle">Доход за урок: <b>${lessonTotalRub.toLocaleString('ru-RU')} ₽</b></div>
+                </div>
+                <span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${grp.members.length} уч.</span>
+              </div>
+              <div class="grp-overview-sched">${svgIcon('clock', 13)} ${schedStr}</div>
+              <div>${membersHtml}</div>
+            </div>
+          `;
+        }).join('');
+        return;
       }
 
       if (studentsFilterMode === 'debtors') {
         enriched = enriched.filter(item => hasDebt(item.st));
-      } else if (studentsFilterMode === 'paid') {
-        enriched = enriched.filter(item => hasPaid(item.st));
+      } else if (studentsFilterMode === 'no_lessons') {
+        enriched = enriched.filter(item => hasNoLessons(item.st));
       }
 
       const countBadge = document.getElementById('students-search-count');
@@ -7956,7 +8217,9 @@
         const inlineNextHtml = nextLesson
           ? `<span class="st-next-inline">ближ. дата: ${nextLesson.label}</span>`
           : '';
-        const noteHtml = st.note ? `<div style="font-size:13px; color:var(--hint-color); margin-top:6px;">${svgIcon('note', 13)} ${st.note}</div>` : '';
+        const noteHtml = st.note
+          ? `<div class="st-note-collapsible">${svgIcon('note', 13)}<span class="st-note-text">${escapeHtml(st.note)}</span><button type="button" class="st-note-toggle-btn" style="display:none;" onclick="toggleStudentNoteExpand(event, this)">ещё ▾</button></div>`
+          : '';
 
         const contacts = normalizeStudentContacts(st);
         const contactsTagsHtml = contacts.length > 0
@@ -7991,7 +8254,7 @@
             .join('');
 
           const subjNoteHtml = subjItem.note
-            ? `<div class="st-subject-note">${svgIcon('note', 12)} ${subjItem.note}</div>`
+            ? `<div class="st-note-collapsible is-subject-note">${svgIcon('note', 12)}<span class="st-note-text">${escapeHtml(subjItem.note)}</span><button type="button" class="st-note-toggle-btn" style="display:none;" onclick="toggleStudentNoteExpand(event, this)">ещё ▾</button></div>`
             : '';
 
           return `
@@ -8043,7 +8306,44 @@
           </div>
         `;
       }).join('');
+
+      requestAnimationFrame(() => refreshCollapsibleNotesVisibility());
     }
+
+    function toggleStudentNoteExpand(event, btnEl) {
+      if (event) event.stopPropagation();
+      const wrap = btnEl?.closest('.st-note-collapsible');
+      if (!wrap) return;
+      const isExpanded = wrap.classList.toggle('expanded');
+      btnEl.textContent = isExpanded ? 'свернуть ▴' : 'ещё ▾';
+    }
+
+    function refreshCollapsibleNotesVisibility() {
+      document.querySelectorAll('.st-note-collapsible').forEach(wrap => {
+        const textEl = wrap.querySelector('.st-note-text');
+        const btnEl = wrap.querySelector('.st-note-toggle-btn');
+        if (!textEl || !btnEl) return;
+
+        if (wrap.classList.contains('expanded')) {
+          btnEl.style.display = 'inline-block';
+          btnEl.textContent = 'свернуть ▴';
+          return;
+        }
+
+        const hasNewline = textEl.textContent.includes('\n');
+        const isOverflowing = textEl.scrollWidth > textEl.clientWidth + 1;
+        if (hasNewline || isOverflowing) {
+          btnEl.style.display = 'inline-block';
+          btnEl.textContent = 'ещё ▾';
+        } else {
+          btnEl.style.display = 'none';
+        }
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      refreshCollapsibleNotesVisibility();
+    });
 
     /* Удаляем остаток старой функции до начала ВКЛАДКА 3 */
     /* _clean_marker_1
@@ -8716,8 +9016,12 @@
         const isGuest = l.studentId === '__guest__';
         const st = isGuest ? null : studentMap[l.studentId];
         const subjInfo = st ? getStudentSubjectInfo(st, l.subjectId || '') : null;
-        const name = isGuest ? (l.guestName || 'Разовый ученик') : (st ? st.name : 'Удалённый ученик');
-        const subj = isGuest ? 'Разовый урок' : ((subjInfo?.subject || '').trim() || 'Основной предмет');
+        const name = isGuest
+          ? (l.guestName || 'Разовый ученик')
+          : (st ? st.name : (l.archivedStudentName || 'Бывший ученик'));
+        const subj = isGuest
+          ? 'Разовый урок'
+          : ((subjInfo?.subject || '').trim() || l.archivedSubjectName || 'Основной предмет');
         const status = statusNames[l.status] || l.status;
         const price = l.status === 'completed' ? Number(l.price || 0) : 0;
         rows.push([l.date, l.time, name, subj, status, String(price)]);
@@ -8812,26 +9116,39 @@
       const completedInPeriod = lessons.filter(l => l.status === 'completed' && matchPeriod(l.date));
       const earned = completedInPeriod.reduce((sum, l) => sum + Number(l.price || 0), 0);
 
+      function buildBreakdownStats(lessonsSubset) {
+        const stStats = {};
+        const sbStats = {};
+        lessonsSubset.forEach(l => {
+          const st = studentMap[l.studentId];
+          const subjInfo = st ? getStudentSubjectInfo(st, l.subjectId || '') : null;
+          const resolvedName = l.studentId === '__guest__'
+            ? (l.guestName || 'Разовый ученик')
+            : (st ? st.name : (l.archivedStudentName || 'Бывший ученик'));
+          const key = l.studentId === '__guest__'
+            ? `guest_${resolvedName}`
+            : (st ? l.studentId : `archived_${resolvedName}`);
+          if (!stStats[key]) stStats[key] = { name: resolvedName, count: 0, total: 0 };
+          stStats[key].count += 1;
+          stStats[key].total += Number(l.price || 0);
+
+          const subjLabel = l.studentId === '__guest__'
+            ? 'Разовые занятия'
+            : ((subjInfo?.subject || '').trim() || l.archivedSubjectName || 'Основной предмет');
+          if (!sbStats[subjLabel]) sbStats[subjLabel] = { name: subjLabel, count: 0, total: 0 };
+          sbStats[subjLabel].count += 1;
+          sbStats[subjLabel].total += Number(l.price || 0);
+        });
+        return { stStats, sbStats };
+      }
+
       let totalMinutes = 0;
-      const studentStats = {};
-      const subjectStats = {};
       completedInPeriod.forEach(l => {
         const st = studentMap[l.studentId];
         const subjInfo = st ? getStudentSubjectInfo(st, l.subjectId || '') : null;
         totalMinutes += subjInfo ? Number(subjInfo.duration || 60) : 60;
-        const key = l.studentId === '__guest__' ? `guest_${l.guestName || 'Разовый'}` : l.studentId;
-        const title = l.studentId === '__guest__' ? (l.guestName || 'Разовый ученик') : (st ? st.name : 'Удалённый ученик');
-        if (!studentStats[key]) studentStats[key] = { name: title, count: 0, total: 0 };
-        studentStats[key].count += 1;
-        studentStats[key].total += Number(l.price || 0);
-
-        const subjLabel = l.studentId === '__guest__'
-          ? 'Разовые занятия'
-          : ((subjInfo?.subject || '').trim() || 'Основной предмет');
-        if (!subjectStats[subjLabel]) subjectStats[subjLabel] = { name: subjLabel, count: 0, total: 0 };
-        subjectStats[subjLabel].count += 1;
-        subjectStats[subjLabel].total += Number(l.price || 0);
       });
+      const { stStats: studentStats, sbStats: subjectStats } = buildBreakdownStats(completedInPeriod);
 
       const canceledCount = lessons.filter(l => l.status === 'canceled' && matchPeriod(l.date)).length;
       const scheduledCount = lessons.filter(l => l.status === 'scheduled' && matchPeriod(l.date)).length;
@@ -9048,11 +9365,91 @@
         `;
       }
 
-      renderFinanceChartsAndTop(lessons, year, month, selectedFinanceMonthPref, selectedFinanceYear, isSelectedCurrentMonth, completedInPeriod.length, canceledCount, scheduledCount, studentStats, subjectStats);
+      const basePeriodTitle = financePeriod === 'weeks'
+        ? formatMonthPrefLabel(selectedFinanceMonthPref)
+        : (financePeriod === 'months' ? `${selectedFinanceYear} год` : 'Всё время');
+      renderFinanceChartsAndTop(lessons, year, month, selectedFinanceMonthPref, selectedFinanceYear, isSelectedCurrentMonth, completedInPeriod.length, canceledCount, scheduledCount, studentStats, subjectStats, basePeriodTitle, buildBreakdownStats);
     }
 
     let cachedChartBars = [];
     let selectedStatBarIdx = null;
+    let cachedBaseBreakdown = null;
+
+    function toggleBreakdownHelpNote(event, noteId) {
+      if (event) event.stopPropagation();
+      const el = document.getElementById(noteId);
+      if (el) el.classList.toggle('open');
+    }
+
+    function renderFinanceBreakdownCards(studentStats, subjectStats, periodSubtitle) {
+      const tagHtml = periodSubtitle
+        ? ` <span style="font-size:12px; font-weight:600; color:var(--button-color);">• ${escapeHtml(periodSubtitle)}</span>`
+        : '';
+      const periodHelpText = 'Чтобы посмотреть статистику за другой период, переключите месяц или год стрелками <b>‹ ›</b> наверху либо нажмите на нужный столбец графика (неделю или месяц).';
+
+      const subjList = Object.values(subjectStats).sort((a, b) => b.total - a.total);
+      const subjContainer = document.getElementById('fin-subjects-breakdown');
+      if (subjContainer) {
+        if (subjList.length > 0) {
+          const totalSubjSum = subjList.reduce((s, x) => s + x.total, 0) || 1;
+          const subjAccOpen = isFinanceAccordionOpen('subjects', false);
+          subjContainer.innerHTML = `
+            <div class="card fin-acc-card ${subjAccOpen ? 'open' : ''}" id="fin-acc-subjects">
+              <div class="fin-acc-header" onclick="toggleFinanceAccordion('subjects', false)">
+                <span class="card-title">Структура дохода по предметам${tagHtml}<button type="button" class="fin-help-btn" onclick="toggleBreakdownHelpNote(event, 'fin-subjects-help-note')" title="Как выбрать другой период?">?</button></span>
+                <span class="fin-acc-chevron">▾</span>
+              </div>
+              <div class="fin-forecast-note" id="fin-subjects-help-note">${periodHelpText}</div>
+              <div class="fin-acc-body">
+              ${subjList.map(item => {
+                const sharePct = Math.round((item.total / totalSubjSum) * 100);
+                return `
+                  <div class="top-student-row">
+                    <div class="top-student-head">
+                      <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур. • ${sharePct}%)</span></span>
+                      <span style="font-weight:700; font-variant-numeric:tabular-nums;">${item.total.toLocaleString('ru-RU')} ₽</span>
+                    </div>
+                    <div class="top-student-track"><div class="top-student-fill" style="width:${sharePct}%;"></div></div>
+                  </div>
+                `;
+              }).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          subjContainer.innerHTML = '';
+        }
+      }
+
+      const topList = Object.values(studentStats).sort((a, b) => b.total - a.total).slice(0, 5);
+      const topContainer = document.getElementById('fin-top-students');
+      if (topList.length > 0) {
+        const maxSt = Math.max(...topList.map(x => x.total), 1);
+        const topAccOpen = isFinanceAccordionOpen('top', false);
+        topContainer.innerHTML = `
+          <div class="card fin-acc-card ${topAccOpen ? 'open' : ''}" id="fin-acc-top">
+            <div class="fin-acc-header" onclick="toggleFinanceAccordion('top', false)">
+              <span class="card-title">Топ учеников${tagHtml}<button type="button" class="fin-help-btn" onclick="toggleBreakdownHelpNote(event, 'fin-top-help-note')" title="Как выбрать другой период?">?</button></span>
+              <span class="fin-acc-chevron">▾</span>
+            </div>
+            <div class="fin-forecast-note" id="fin-top-help-note">${periodHelpText}</div>
+            <div class="fin-acc-body">
+            ${topList.map(item => `
+              <div class="top-student-row">
+                <div class="top-student-head">
+                  <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур.)</span></span>
+                  <span style="font-weight:700;">${item.total.toLocaleString('ru-RU')} ₽</span>
+                </div>
+                <div class="top-student-track"><div class="top-student-fill" style="width:${Math.round((item.total / maxSt) * 100)}%;"></div></div>
+              </div>
+            `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        topContainer.innerHTML = '';
+      }
+    }
 
     function selectStatBar(idx) {
       const detailEl = document.getElementById('stat-bar-detail');
@@ -9062,6 +9459,9 @@
         selectedStatBarIdx = null;
         detailEl.classList.remove('open');
         document.querySelectorAll('.stat-bar-col').forEach(el => el.classList.remove('active'));
+        if (cachedBaseBreakdown) {
+          renderFinanceBreakdownCards(cachedBaseBreakdown.studentStats, cachedBaseBreakdown.subjectStats, cachedBaseBreakdown.basePeriodTitle);
+        }
         return;
       }
 
@@ -9080,10 +9480,15 @@
         <div style="font-weight:800; font-size:15px; color:var(--button-color); white-space:nowrap;">${item.sum.toLocaleString('ru-RU')} ₽</div>
       `;
       detailEl.classList.add('open');
+
+      if (item.studentStats && item.subjectStats) {
+        renderFinanceBreakdownCards(item.studentStats, item.subjectStats, item.fullTitle);
+      }
     }
 
-    function renderFinanceChartsAndTop(lessons, year, month, targetMonthPref, targetYear, isCurrentMonth, compCount, cancCount, schedCount, studentStats, subjectStats = {}) {
+    function renderFinanceChartsAndTop(lessons, year, month, targetMonthPref, targetYear, isCurrentMonth, compCount, cancCount, schedCount, studentStats, subjectStats = {}, basePeriodTitle = '', buildBreakdownFn = null) {
       selectedStatBarIdx = null;
+      cachedBaseBreakdown = { studentStats, subjectStats, basePeriodTitle };
       let bars = [];
       let chartTitle = 'Разбивка по неделям';
       const mShort = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
@@ -9091,17 +9496,25 @@
 
       if (financePeriod === 'weeks') {
         bars = [
-          { label: '1–7', fullTitle: '1–7 числа месяца', sum: 0, count: 0 },
-          { label: '8–14', fullTitle: '8–14 числа месяца', sum: 0, count: 0 },
-          { label: '15–21', fullTitle: '15–21 числа месяца', sum: 0, count: 0 },
-          { label: '22–28', fullTitle: '22–28 числа месяца', sum: 0, count: 0 },
-          { label: '29+', fullTitle: '29–31 числа месяца', sum: 0, count: 0 }
+          { label: '1–7', fullTitle: '1–7 числа месяца', sum: 0, count: 0, matchedLessons: [] },
+          { label: '8–14', fullTitle: '8–14 числа месяца', sum: 0, count: 0, matchedLessons: [] },
+          { label: '15–21', fullTitle: '15–21 числа месяца', sum: 0, count: 0, matchedLessons: [] },
+          { label: '22–28', fullTitle: '22–28 числа месяца', sum: 0, count: 0, matchedLessons: [] },
+          { label: '29+', fullTitle: '29–31 числа месяца', sum: 0, count: 0, matchedLessons: [] }
         ];
         lessons.forEach(l => {
           if (l.status === 'completed' && l.date.startsWith(targetMonthPref)) {
             const idx = Math.min(4, Math.floor((Number(l.date.split('-')[2]) - 1) / 7));
             bars[idx].sum += Number(l.price || 0);
             bars[idx].count += 1;
+            bars[idx].matchedLessons.push(l);
+          }
+        });
+        bars.forEach(b => {
+          if (buildBreakdownFn) {
+            const res = buildBreakdownFn(b.matchedLessons);
+            b.studentStats = res.stStats;
+            b.subjectStats = res.sbStats;
           }
         });
       } else if (financePeriod === 'months') {
@@ -9110,7 +9523,16 @@
           const pref = `${targetYear}-${String(m + 1).padStart(2, '0')}`;
           const matched = lessons.filter(l => l.status === 'completed' && l.date.startsWith(pref));
           const sum = matched.reduce((a, l) => a + Number(l.price || 0), 0);
-          bars.push({ label: mShort[m].slice(0, 1), fullTitle: `${mFull[m]} ${targetYear}`, sum, count: matched.length, compact: true });
+          const breakdown = buildBreakdownFn ? buildBreakdownFn(matched) : { stStats: {}, sbStats: {} };
+          bars.push({
+            label: mShort[m].slice(0, 1),
+            fullTitle: `${mFull[m]} ${targetYear}`,
+            sum,
+            count: matched.length,
+            compact: true,
+            studentStats: breakdown.stStats,
+            subjectStats: breakdown.sbStats
+          });
         }
       } else {
         chartTitle = 'Динамика по месяцам';
@@ -9136,11 +9558,14 @@
           const shortLbl = spansMultipleYears
             ? `${mShort[cMonth]} '${String(cYear).slice(-2)}`
             : mShort[cMonth];
+          const breakdown = buildBreakdownFn ? buildBreakdownFn(matched) : { stStats: {}, sbStats: {} };
           bars.push({
             label: shortLbl,
             fullTitle: `${mFull[cMonth]} ${cYear}`,
             sum,
-            count: matched.length
+            count: matched.length,
+            studentStats: breakdown.stStats,
+            subjectStats: breakdown.sbStats
           });
           cursor.setMonth(cursor.getMonth() + 1);
         }
@@ -9197,66 +9622,7 @@
         }
       }
 
-      const subjList = Object.values(subjectStats).sort((a, b) => b.total - a.total);
-      const subjContainer = document.getElementById('fin-subjects-breakdown');
-      if (subjContainer) {
-        if (subjList.length > 0) {
-          const totalSubjSum = subjList.reduce((s, x) => s + x.total, 0) || 1;
-          const subjAccOpen = isFinanceAccordionOpen('subjects', false);
-          subjContainer.innerHTML = `
-            <div class="card fin-acc-card ${subjAccOpen ? 'open' : ''}" id="fin-acc-subjects">
-              <div class="fin-acc-header" onclick="toggleFinanceAccordion('subjects', false)">
-                <span class="card-title">Структура дохода по предметам</span>
-                <span class="fin-acc-chevron">▾</span>
-              </div>
-              <div class="fin-acc-body">
-              ${subjList.map(item => {
-                const sharePct = Math.round((item.total / totalSubjSum) * 100);
-                return `
-                  <div class="top-student-row">
-                    <div class="top-student-head">
-                      <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур. • ${sharePct}%)</span></span>
-                      <span style="font-weight:700; font-variant-numeric:tabular-nums;">${item.total.toLocaleString('ru-RU')} ₽</span>
-                    </div>
-                    <div class="top-student-track"><div class="top-student-fill" style="width:${sharePct}%;"></div></div>
-                  </div>
-                `;
-              }).join('')}
-              </div>
-            </div>
-          `;
-        } else {
-          subjContainer.innerHTML = '';
-        }
-      }
-
-      const topList = Object.values(studentStats).sort((a, b) => b.total - a.total).slice(0, 5);
-      const topContainer = document.getElementById('fin-top-students');
-      if (topList.length > 0) {
-        const maxSt = Math.max(...topList.map(x => x.total), 1);
-        const topAccOpen = isFinanceAccordionOpen('top', false);
-        topContainer.innerHTML = `
-          <div class="card fin-acc-card ${topAccOpen ? 'open' : ''}" id="fin-acc-top">
-            <div class="fin-acc-header" onclick="toggleFinanceAccordion('top', false)">
-              <span class="card-title">Топ учеников за период</span>
-              <span class="fin-acc-chevron">▾</span>
-            </div>
-            <div class="fin-acc-body">
-            ${topList.map(item => `
-              <div class="top-student-row">
-                <div class="top-student-head">
-                  <span><b>${item.name}</b> <span style="color:var(--hint-color);">(${item.count} ур.)</span></span>
-                  <span style="font-weight:700;">${item.total.toLocaleString('ru-RU')} ₽</span>
-                </div>
-                <div class="top-student-track"><div class="top-student-fill" style="width:${Math.round((item.total / maxSt) * 100)}%;"></div></div>
-              </div>
-            `).join('')}
-            </div>
-          </div>
-        `;
-      } else {
-        topContainer.innerHTML = '';
-      }
+      renderFinanceBreakdownCards(studentStats, subjectStats, basePeriodTitle);
     }
 
     async function exportBackup() {
