@@ -82,6 +82,13 @@
 
     html {
       overflow-y: scroll;
+      background-color: #f7f6f2;
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+    }
+
+    html.theme-dark {
+      background-color: #090d16;
     }
 
     body {
@@ -90,7 +97,9 @@
       -moz-osx-font-smoothing: grayscale;
       background-color: var(--bg-color);
       color: var(--text-color);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
       line-height: 1.42;
       overflow-x: hidden;
     }
@@ -292,36 +301,37 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      height: 28px;
-      padding: 0 11px;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--button-soft-border);
-      background: var(--button-soft);
+      background: var(--secondary-bg);
       color: var(--button-color);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .btn-return-today:active {
       transform: scale(0.96);
-      opacity: 0.8;
+      background: var(--button-soft);
     }
 
     .bottom-nav {
       position: fixed;
-      bottom: calc(10px + env(safe-area-inset-bottom));
+      bottom: calc(14px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 440px;
+      width: calc(100% - 32px);
+      max-width: 430px;
       height: 64px;
       padding: 5px 6px;
-      border-radius: 22px;
+      border-radius: 26px;
       background-color: var(--header-glass);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -347,7 +357,7 @@
       justify-content: center;
       background: transparent;
       border: none;
-      border-radius: 16px;
+      border-radius: 20px;
       color: var(--hint-color);
       font-size: 11px;
       font-weight: 600;
@@ -2333,7 +2343,7 @@
         <button onclick="changeDate(-7)">‹</button>
         <div style="display:flex; align-items:center; gap:8px;">
           <span id="current-date-label" style="font-weight:600; font-size:15px;">Расписание</span>
-          <button id="btn-go-today" class="btn-return-today" onclick="goToday()" style="display:none;">↺ К текущей дате</button>
+          <button id="btn-go-today" class="btn-return-today" onclick="goToday()" style="display:none;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>К текущей дате</span></button>
         </div>
         <button onclick="changeDate(7)">›</button>
       </div>
@@ -2414,8 +2424,8 @@
           Все данные хранятся локально в вашем браузере / Telegram. Сохраняйте резервную копию раз в неделю, чтобы не потерять базу.
         </div>
         <div class="btn-row-2">
-          <button class="btn btn-outline" onclick="exportBackup()">⬇ Экспорт (JSON)</button>
-          <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">⬆ Импорт (JSON)</button>
+          <button class="btn btn-outline" onclick="exportBackup()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Экспорт (JSON)</button>
+          <button class="btn btn-outline" onclick="document.getElementById('import-file').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Импорт (JSON)</button>
           <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
         </div>
       </div>
@@ -2486,7 +2496,7 @@
         <!-- Отдельное выделенное окно: Предметы ученика -->
         <div class="editor-section editor-section-subjects" id="shared-student-subjects-section">
           <div class="editor-section-title">
-            <span>📚 Предметы ученика</span>
+            <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Предметы ученика</span>
             <button type="button" id="btn-remove-subject-tab" class="btn btn-sm btn-red" style="width:auto; padding:3px 8px; font-size:11px; display:none;" onclick="removeActiveSubjectTab()">Удалить предмет</button>
           </div>
           <div class="subject-tabs-bar" id="subject-tabs-bar"></div>
@@ -2494,7 +2504,7 @@
           <div class="form-group">
             <div class="subject-tpl-dropdown" id="preset-tpl-dropdown" style="margin-top:0;">
               <button type="button" class="btn-pick-template" onclick="togglePresetTemplateMenu(event)">
-                <span>📋 Выбрать шаблон предмета</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон предмета</span>
                 <span class="custom-select-arrow">▾</span>
               </button>
               <div class="subject-tpl-menu" id="preset-tpl-menu"></div>
@@ -2509,7 +2519,7 @@
             </div>
             <div class="subject-tpl-dropdown" id="subject-tpl-dropdown">
               <button type="button" class="btn-pick-template" onclick="toggleSubjectTemplateMenu(event)">
-                <span>📋 Выбрать шаблон</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон</span>
                 <span class="custom-select-arrow">▾</span>
               </button>
               <div class="subject-tpl-menu" id="subject-tpl-menu"></div>
@@ -2526,7 +2536,7 @@
             </div>
             <div class="subject-tpl-dropdown" id="price-tpl-dropdown">
               <button type="button" class="btn-pick-template" onclick="togglePriceTemplateMenu(event)">
-                <span>📋 Выбрать шаблон</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон</span>
                 <span class="custom-select-arrow">▾</span>
               </button>
               <div class="subject-tpl-menu" id="price-tpl-menu"></div>
@@ -2538,7 +2548,7 @@
             <input type="hidden" id="st-duration" value="60" />
             <div class="subject-input-row">
               <button type="button" class="custom-select-trigger" style="flex:1; min-width:0;" onclick="toggleCustomDurationWheelBox()">
-                <span class="custom-select-text" id="st-duration-custom-label">⚙️ Свой вариант: 60 мин (1 ч)</span>
+                <span class="custom-select-text" id="st-duration-custom-label">Свой вариант: 60 мин (1 ч)</span>
                 <span class="custom-select-arrow">▾</span>
               </button>
               <button type="button" id="btn-save-duration-tpl" class="btn-save-template" onclick="saveCurrentDurationAsTemplate()" title="Сохранить длительность в шаблоны">+ В шаблон</button>
@@ -2561,7 +2571,7 @@
             </div>
             <div class="subject-tpl-dropdown" id="duration-tpl-dropdown">
               <button type="button" class="btn-pick-template" onclick="toggleDurationTemplateMenu(event)">
-                <span>📋 Выбрать шаблон</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон</span>
                 <span class="custom-select-arrow">▾</span>
               </button>
               <div class="subject-tpl-menu" id="duration-tpl-menu"></div>
@@ -2573,7 +2583,7 @@
             <textarea id="st-subject-note" rows="1" oninput="autoResizeTextarea(this); onActiveSubjectFieldChange();"></textarea>
           </div>
 
-          <button type="button" id="btn-save-full-preset" class="btn btn-outline btn-sm" style="margin-top:8px; background:var(--secondary-bg);" onclick="saveFullSubjectPreset()">💾 Сохранить предмет в шаблон</button>
+          <button type="button" id="btn-save-full-preset" class="btn btn-outline btn-sm" style="margin-top:8px; background:var(--secondary-bg);" onclick="saveFullSubjectPreset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Сохранить предмет в шаблон</button>
         </div>
       </div>
 
@@ -2605,8 +2615,8 @@
         <div class="lesson-format-hint">Выберите формат занятия</div>
         <input type="hidden" id="slot-lesson-format" value="individual" />
         <div class="lesson-format-row">
-          <button type="button" class="lesson-format-btn active" id="btn-slot-fmt-ind" onclick="setLessonModalFormat('slot', 'individual')">👤 Индивидуальный</button>
-          <button type="button" class="lesson-format-btn" id="btn-slot-fmt-grp" onclick="setLessonModalFormat('slot', 'group')">👥 Групповой</button>
+          <button type="button" class="lesson-format-btn active" id="btn-slot-fmt-ind" onclick="setLessonModalFormat('slot', 'individual')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Индивидуальный</button>
+          <button type="button" class="lesson-format-btn" id="btn-slot-fmt-grp" onclick="setLessonModalFormat('slot', 'group')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Групповой</button>
         </div>
       </div>
       <div id="slot-group-section" style="display:none;">
@@ -2640,8 +2650,8 @@
         <div class="lesson-format-hint">Выберите формат занятия</div>
         <input type="hidden" id="extra-lesson-format" value="individual" />
         <div class="lesson-format-row">
-          <button type="button" class="lesson-format-btn active" id="btn-extra-fmt-ind" onclick="setLessonModalFormat('extra', 'individual')">👤 Индивидуальный</button>
-          <button type="button" class="lesson-format-btn" id="btn-extra-fmt-grp" onclick="setLessonModalFormat('extra', 'group')">👥 Групповой</button>
+          <button type="button" class="lesson-format-btn active" id="btn-extra-fmt-ind" onclick="setLessonModalFormat('extra', 'individual')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Индивидуальный</button>
+          <button type="button" class="lesson-format-btn" id="btn-extra-fmt-grp" onclick="setLessonModalFormat('extra', 'group')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Групповой</button>
         </div>
       </div>
       <div id="extra-group-section" style="display:none;">
@@ -2851,6 +2861,8 @@
         if (tg) {
           tg.ready();
           tg.expand();
+          const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
+          syncTelegramThemeColors(curTheme);
         }
       } catch (e) {}
     });
@@ -2965,11 +2977,100 @@
         check: '<polyline points="20 6 9 17 4 12"/>',
         send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
         sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+        save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+        clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
         x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
         note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
       };
       const inner = icons[name] || '';
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-2px; flex-shrink:0;">${inner}</svg>`;
+    }
+
+    async function checkScheduleConflict({ mode, dateISO = '', dayOfWeek = null, startTime, duration = 60, ignoreSlotIds = [], ignoreLessonIds = [] }) {
+      const [students, slots, lessons] = await Promise.all([
+        dbGetAll('students'),
+        dbGetAll('slots'),
+        dbGetAll('lessons')
+      ]);
+      const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+      const newStart = timeToMinutes(startTime);
+      const newEnd = newStart + Number(duration || 60);
+      const overlaps = (s1, e1, s2, e2) => s1 < e2 && s2 < e1;
+
+      const conflicts = [];
+      const seenLabels = new Set();
+
+      if (mode === 'date' && dateISO) {
+        const [y, m, d] = dateISO.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const dayLessons = lessons.filter(l => l.date === dateISO && l.status !== 'canceled' && l.status !== 'rescheduled' && !ignoreLessonIds.includes(l.id));
+
+        for (const l of dayLessons) {
+          const st = studentMap[l.studentId];
+          const subjInfo = st ? getStudentSubjectInfo(st, l.subjectId || '') : null;
+          const dur = subjInfo ? Number(subjInfo.duration || 60) : 60;
+          const sMin = timeToMinutes(l.time);
+          const eMin = sMin + dur;
+          if (overlaps(newStart, newEnd, sMin, eMin)) {
+            const name = l.studentId === '__guest__' ? (l.guestName || 'Разовый ученик') : (st ? st.name : 'Ученик');
+            const subj = subjInfo?.subject ? ` (${subjInfo.subject})` : '';
+            const label = `${l.time}–${getEndTime(l.time, dur)} • ${name}${subj}`;
+            if (!seenLabels.has(label)) {
+              seenLabels.add(label);
+              conflicts.push(label);
+            }
+          }
+        }
+
+        const handledSlotIds = new Set(lessons.filter(l => l.date === dateISO).map(l => l.slotId).filter(Boolean));
+        for (const sl of slots) {
+          if (ignoreSlotIds.includes(sl.id) || handledSlotIds.has(sl.id)) continue;
+          if (!isSlotActiveOnDate(sl, dateObj)) continue;
+          const st = studentMap[sl.studentId];
+          if (!st) continue;
+          const subjInfo = getStudentSubjectInfo(st, sl.subjectId || '');
+          const dur = Number(subjInfo?.duration || 60);
+          const sMin = timeToMinutes(sl.time);
+          const eMin = sMin + dur;
+          if (overlaps(newStart, newEnd, sMin, eMin)) {
+            const subj = subjInfo?.subject ? ` (${subjInfo.subject})` : '';
+            const label = `${sl.time}–${getEndTime(sl.time, dur)} • ${st.name}${subj}`;
+            if (!seenLabels.has(label)) {
+              seenLabels.add(label);
+              conflicts.push(label);
+            }
+          }
+        }
+      } else if (mode === 'dow' && dayOfWeek !== null) {
+        for (const sl of slots) {
+          if (ignoreSlotIds.includes(sl.id)) continue;
+          if (Number(sl.dayOfWeek) !== Number(dayOfWeek)) continue;
+          const st = studentMap[sl.studentId];
+          if (!st) continue;
+          const subjInfo = getStudentSubjectInfo(st, sl.subjectId || '');
+          const dur = Number(subjInfo?.duration || 60);
+          const sMin = timeToMinutes(sl.time);
+          const eMin = sMin + dur;
+          if (overlaps(newStart, newEnd, sMin, eMin)) {
+            const subj = subjInfo?.subject ? ` (${subjInfo.subject})` : '';
+            const label = `${DAYS_FULL[dayOfWeek]}, ${sl.time}–${getEndTime(sl.time, dur)} • ${st.name}${subj}`;
+            if (!seenLabels.has(label)) {
+              seenLabels.add(label);
+              conflicts.push(label);
+            }
+          }
+        }
+      }
+
+      if (conflicts.length === 0) return true;
+      return await showConfirmDialog({
+        title: 'Это время уже занято',
+        message: `Обнаружено пересечение с расписанием:\n${conflicts.join('\n')}\n\nВы точно хотите поставить занятие на это время?`,
+        confirmText: 'Да, поставить',
+        cancelText: 'Изменить время',
+        icon: '⚠️',
+        danger: false
+      });
     }
 
     function showToast(msg) {
@@ -4748,6 +4849,31 @@
 
       if (!newDate || !newTime) return;
 
+      const ignoreLessonIdsForCheck = [];
+      const ignoreSlotIdsForCheck = [];
+      if (oldLessonId) {
+        if (Array.isArray(activeGroupBatchItems) && activeGroupBatchItems.length > 0) {
+          activeGroupBatchItems.forEach(it => {
+            if (it.lessonId) ignoreLessonIdsForCheck.push(it.lessonId);
+            if (it.slotId && rescheduleScope === 'series') ignoreSlotIdsForCheck.push(it.slotId);
+          });
+        } else {
+          ignoreLessonIdsForCheck.push(oldLessonId);
+          if (slotId && rescheduleScope === 'series') ignoreSlotIdsForCheck.push(slotId);
+        }
+      }
+
+      const conflictOk = await checkScheduleConflict({
+        mode: (oldLessonId && slotId && rescheduleScope === 'series') ? 'dow' : 'date',
+        dateISO: newDate,
+        dayOfWeek: (() => { const [ny, nm, nd] = newDate.split('-').map(Number); return new Date(ny, nm - 1, nd).getDay(); })(),
+        startTime: newTime,
+        duration: activeRescheduleDuration || 60,
+        ignoreLessonIds: ignoreLessonIdsForCheck,
+        ignoreSlotIds: ignoreSlotIdsForCheck
+      });
+      if (!conflictOk) return;
+
       if (oldLessonId === '__edit_extra_single__' || oldLessonId === '__edit_extra_group__') {
         const itemsToUpdate = Array.isArray(activeGroupBatchItems) ? activeGroupBatchItems : [];
         for (const it of itemsToUpdate) {
@@ -5391,7 +5517,7 @@
         const title = (item.subject || '').trim() || 'Новый предмет';
         return `
           <button type="button" class="subject-tab-btn ${idx === activeSubjectIdx ? 'active' : ''}" onclick="switchSubjectTab(${idx})">
-            <span>📘 ${title}</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;">${svgIcon('book', 13)} ${title}</span>
           </button>
         `;
       }).join('');
@@ -5722,7 +5848,7 @@
     function updateCustomDurationTriggerLabel(minsValue) {
       const lbl = document.getElementById('st-duration-custom-label');
       if (!lbl) return;
-      lbl.textContent = `⚙️ Свой вариант: ${formatDurationOptionLabel(minsValue, false)}`;
+      lbl.innerHTML = `${svgIcon('sliders', 14)} Свой вариант: ${formatDurationOptionLabel(minsValue, false)}`;
     }
 
     function toggleCustomDurationWheelBox() {
@@ -7208,6 +7334,22 @@
       }
 
       const editIdsRaw = document.getElementById('edit-slot-ids')?.value || '';
+      let ignoreEditSlotIds = [];
+      if (editIdsRaw) {
+        try { ignoreEditSlotIds = JSON.parse(editIdsRaw); } catch (e) {}
+      }
+      const slotDurForCheck = getActiveSlotDuration();
+      for (const entry of parsedEntries) {
+        const isFree = await checkScheduleConflict({
+          mode: 'dow',
+          dayOfWeek: entry.dayOfWeek,
+          startTime: entry.time,
+          duration: slotDurForCheck,
+          ignoreSlotIds: ignoreEditSlotIds
+        });
+        if (!isFree) return;
+      }
+
       if (editIdsRaw) {
         let editIds = [];
         try { editIds = JSON.parse(editIdsRaw); } catch (e) {}
@@ -7434,7 +7576,7 @@
 
         const daySlots = [...regularItems, ...extraItems].sort((a, b) => a.time.localeCompare(b.time));
 
-        let windowsHtml = '';
+        const freeWindowItems = [];
         for (let i = 0; i < daySlots.length - 1; i++) {
           const dur1 = daySlots[i].duration;
           const [h1, m1] = daySlots[i].time.split(':').map(Number);
@@ -7445,9 +7587,12 @@
 
           const freeMin = start2Min - end1Min;
           if (freeMin >= 60) {
-            windowsHtml += `<div class="free-window">${svgIcon('clock', 13)} Свободное окно (${freeMin} мин): ${minutesToTime(end1Min)} – ${daySlots[i + 1].time}</div>`;
+            freeWindowItems.push(`${minutesToTime(end1Min)}–${daySlots[i + 1].time} (${formatGapDuration(freeMin)})`);
           }
         }
+        const windowsHtml = freeWindowItems.length > 0
+          ? `<div class="free-window" style="display:flex; align-items:flex-start; gap:6px; margin-bottom:8px;">${svgIcon('clock', 14)} <span><b>${freeWindowItems.length > 1 ? 'Свободные окна:' : 'Свободное окно:'}</b> ${freeWindowItems.join(' • ')}</span></div>`
+          : '';
 
         const groupedScheduleUnits = [];
         const schedBuckets = {};
@@ -7532,8 +7677,8 @@
         return `
           <div class="day-section">
             <div class="day-title"><span>${DAYS_FULL[dow]}</span><span>${daySlots.length} ур.</span></div>
-            ${slotsHtml}
             ${windowsHtml}
+            ${slotsHtml}
           </div>
         `;
       }).join('');
@@ -7842,6 +7987,19 @@
       await renderFinance();
     }
 
+    function syncTelegramThemeColors(mode) {
+      const bgHex = mode === 'dark' ? '#090d16' : '#f7f6f2';
+      document.documentElement.classList.toggle('theme-dark', mode === 'dark');
+      document.documentElement.style.backgroundColor = bgHex;
+      try {
+        const webapp = tg || window.Telegram?.WebApp;
+        if (webapp) {
+          if (typeof webapp.setBackgroundColor === 'function') webapp.setBackgroundColor(bgHex);
+          if (typeof webapp.setHeaderColor === 'function') webapp.setHeaderColor(bgHex);
+        }
+      } catch (e) {}
+    }
+
     function applyTheme(mode) {
       document.body.classList.remove('theme-dark', 'theme-light');
       const btn = document.getElementById('theme-toggle-btn');
@@ -7852,6 +8010,7 @@
         document.body.classList.add('theme-light');
         if (btn) btn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg> Светлая';
       }
+      syncTelegramThemeColors(mode);
     }
 
     function cycleTheme() {
