@@ -30,25 +30,25 @@
     }
 
     body.theme-dark {
-      --bg-color: #141416;
-      --secondary-bg: #1e1e22;
-      --surface-soft: #27272c;
-      --text-color: #f2f2f7;
-      --hint-color: #98989f;
-      --button-color: #4b83d1;
-      --button-soft: rgba(75, 131, 209, 0.16);
-      --button-soft-border: rgba(75, 131, 209, 0.28);
+      --bg-color: #090d16;
+      --secondary-bg: #111827;
+      --surface-soft: #172033;
+      --text-color: #f1f5f9;
+      --hint-color: #8b9bb4;
+      --button-color: #4f86f7;
+      --button-soft: rgba(79, 134, 247, 0.14);
+      --button-soft-border: rgba(96, 165, 250, 0.26);
       --button-text: #ffffff;
-      --border-color: rgba(255, 255, 255, 0.12);
-      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      --header-glass: rgba(30, 30, 34, 0.9);
-      --green: #38a87c;
-      --green-solid: #2f946c;
-      --green-bg: rgba(56, 168, 124, 0.15);
-      --yellow: #eab308;
-      --yellow-bg: rgba(234, 179, 8, 0.16);
-      --red: #e05252;
-      --red-bg: rgba(224, 82, 82, 0.15);
+      --border-color: rgba(148, 163, 184, 0.13);
+      --card-shadow: 0 6px 20px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --header-glass: rgba(13, 19, 33, 0.84);
+      --green: #34d399;
+      --green-solid: #1f8a65;
+      --green-bg: rgba(52, 211, 153, 0.13);
+      --yellow: #fbbf24;
+      --yellow-bg: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.13);
     }
 
     body.theme-light {
@@ -85,12 +85,18 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       background-color: var(--bg-color);
       color: var(--text-color);
       padding-bottom: 84px;
-      line-height: 1.4;
+      line-height: 1.42;
       overflow-x: hidden;
+    }
+
+    input, button, select, textarea {
+      font-family: inherit;
     }
 
     header {
@@ -124,9 +130,27 @@
       cursor: pointer;
     }
 
+    body.theme-dark {
+      background-image: radial-gradient(circle at 50% 0%, rgba(30, 58, 138, 0.18), transparent 60%);
+      background-attachment: fixed;
+    }
+
+    body.theme-dark .btn-red {
+      border-color: rgba(248, 113, 113, 0.22);
+    }
+
+    body.theme-dark .modal,
+    body.theme-dark .confirm-dialog,
+    body.theme-dark .agenda-more-menu,
+    body.theme-dark .custom-select-menu,
+    body.theme-dark .st-quick-menu,
+    body.theme-dark .subject-tpl-menu {
+      box-shadow: 0 18px 44px rgba(2, 6, 23, 0.72);
+    }
+
     .badge-plan.pro {
       background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-      border-color: transparent;
+      border-color: rgba(253, 230, 138, 0.25);
       color: #fde68a;
     }
 
@@ -163,6 +187,7 @@
     .card-title {
       font-size: 16px;
       font-weight: 700;
+      letter-spacing: -0.015em;
     }
 
     .card-subtitle {
@@ -1619,8 +1644,10 @@
     }
 
     .stat-value {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
       margin-top: 4px;
     }
 
@@ -2896,6 +2923,17 @@
       return todayISO === targetISO ? `Сегодня, ${dStr}` : `${dayName}, ${dStr}`;
     }
 
+    (function loadManropeFont() {
+      if (document.getElementById('manrope-font-link')) return;
+      const link = document.createElement('link');
+      link.id = 'manrope-font-link';
+      link.rel = 'stylesheet';
+      const host = ['https://fonts', 'googleapis', 'com'].join('.');
+      const weights = ['400', '500', '600', '700', '800'].join(';');
+      link.href = `${host}/css2?family=Manrope:wght@${weights}&display=swap`;
+      document.head.appendChild(link);
+    })();
+
     function svgIcon(name, size = 15) {
       const icons = {
         user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -2907,6 +2945,7 @@
         refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
         undo: '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
         edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+        check: '<polyline points="20 6 9 17 4 12"/>',
         x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
         note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
       };
@@ -3430,10 +3469,10 @@
                 statusFooter = `
                   ${hwHtml}
                   <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <span style="font-size:12px; color:var(--green); font-weight:600;">✅ Проведен (+${totalCompletedPrice.toLocaleString('ru-RU')} ₽)</span>
+                    <span style="font-size:12px; color:var(--green); font-weight:600; display:inline-flex; align-items:center; gap:4px;">${svgIcon('check', 14)} Проведен (+${totalCompletedPrice.toLocaleString('ru-RU')} ₽)</span>
                     <div style="display:inline-flex; align-items:center; gap:6px; margin-left:auto;">
-                      <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px;" onclick="${editHwAction}">✏️ Поменять Д/З</button>
-                      <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px;" onclick="${revertAction}">↩ Вернуть</button>
+                      <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px; display:inline-flex; align-items:center; gap:4px;" onclick="${editHwAction}">${svgIcon('edit', 12)} Поменять Д/З</button>
+                      <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px; display:inline-flex; align-items:center; gap:4px;" onclick="${revertAction}">${svgIcon('undo', 12)} Вернуть</button>
                     </div>
                   </div>
                 `;
@@ -3443,8 +3482,8 @@
                   : `revertLesson('${item.id}')`;
                 statusFooter = `
                   <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:12px; color:var(--hint-color);">❌ Отменен</span>
-                    <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px;" onclick="${revertAction}">↩ Вернуть</button>
+                    <span style="font-size:12px; color:var(--red); font-weight:600; display:inline-flex; align-items:center; gap:4px;">${svgIcon('x', 14)} Отменен</span>
+                    <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px; display:inline-flex; align-items:center; gap:4px;" onclick="${revertAction}">${svgIcon('undo', 12)} Вернуть</button>
                   </div>
                 `;
               } else if (item.status === 'rescheduled') {
@@ -3453,8 +3492,8 @@
                   : `revertLesson('${item.id}')`;
                 statusFooter = `
                   <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:12px; color:var(--yellow);">➡ Перенесен</span>
-                    <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px;" onclick="${revertAction}">↩ Вернуть</button>
+                    <span style="font-size:12px; color:var(--yellow); font-weight:600; display:inline-flex; align-items:center; gap:4px;">${svgIcon('refresh', 14)} Перенесен</span>
+                    <button class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:11px; display:inline-flex; align-items:center; gap:4px;" onclick="${revertAction}">${svgIcon('undo', 12)} Вернуть</button>
                   </div>
                 `;
               } else {
@@ -3490,7 +3529,7 @@
 
                 statusFooter = `
                   <div class="agenda-primary-row">
-                    <button type="button" class="btn btn-sm btn-green btn-complete-main" onclick="${completeAction}">✓ Проведен</button>
+                    <button type="button" class="btn btn-sm btn-green btn-complete-main" onclick="${completeAction}">${svgIcon('check', 15)} Проведен</button>
                     <div class="agenda-more-wrap">
                       <button type="button" class="agenda-more-btn" onclick="toggleAgendaMoreMenu(event, this)">Ещё:</button>
                       <div class="agenda-more-menu">
@@ -6948,7 +6987,7 @@
               ${subjectsHtml}
             </div>
             <div class="st-card-footer">
-              <button type="button" class="btn btn-sm btn-outline" onclick="triggerPaymentReminder('${st.id}')">💳 Напомнить об оплате</button>
+              <button type="button" class="btn btn-sm btn-outline" style="width:100%;" onclick="triggerPaymentReminder('${st.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
             </div>
           </div>
         `;
