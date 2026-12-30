@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Помощник репетитора — v2 (Часть 1)</title>
-  <script src="https://telegram.org/js/telegram-web-app.js" async onload="if(typeof initTelegramWebApp==='function')initTelegramWebApp()"></script>
+  <script src="https://telegram.org/js/  <script>
+    if (window.TelegramWebviewProxy || navigator.userAgent.includes('Telegram') || location.hash.includes('tgWebAppData') || location.search.includes('tgWebAppData')) {
+      const s = document.createElement('script');
+      s.src = ['https:/', 'telegram.org', 'js', 'telegram-web-app.js'].join('/');
+      s.async = true;
+      s.onload = () => { if (typeof initTelegramWebApp === 'function') initTelegramWebApp(); };
+      document.head.appendChild(s);
+    }
+  </script>
   <style>
     :root {
       --bg-color: #f7f6f2;
