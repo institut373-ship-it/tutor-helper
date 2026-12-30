@@ -84,6 +84,7 @@
       overflow-y: scroll;
       background-color: #f7f6f2;
       min-height: 100%;
+      overscroll-behavior-y: none;
     }
 
     html.theme-dark {
@@ -100,6 +101,7 @@
       padding-bottom: calc(104px + env(safe-area-inset-bottom));
       line-height: 1.42;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
     }
 
     input, button, select, textarea {
@@ -3870,17 +3872,22 @@
 
   <script>
     let tg = null;
-    window.addEventListener('load', () => {
+    function initTelegramWebApp() {
       try {
         tg = window.Telegram?.WebApp;
         if (tg) {
           tg.ready();
           tg.expand();
+          if (typeof tg.disableVerticalSwipes === 'function') {
+            tg.disableVerticalSwipes();
+          }
           const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
           syncTelegramThemeColors(curTheme);
         }
       } catch (e) {}
-    });
+    }
+    initTelegramWebApp();
+    window.addEventListener('load', initTelegramWebApp);
 
     let isPro = localStorage.getItem('tutor_is_pro') === 'true';
     const FREE_STUDENT_LIMIT = 3;
@@ -10764,5 +10771,4 @@
   </script>
 </body>
 </html>
-
 
