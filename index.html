@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Помощник репетитора — v2 (Часть 1)</title>
-  <script src="https://telegram.org/js/telegram-web-app.js" async></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-color: #f7f6f2;
@@ -81,10 +81,10 @@
     }
 
     html {
-      overflow-y: scroll;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
       background-color: #f7f6f2;
-      min-height: 100%;
-      overscroll-behavior-y: none;
     }
 
     html.theme-dark {
@@ -97,11 +97,15 @@
       -moz-osx-font-smoothing: grayscale;
       background-color: var(--bg-color);
       color: var(--text-color);
-      min-height: 100%;
-      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      display: flex;
+      flex-direction: column;
       line-height: 1.42;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
     }
 
     input, button, select, textarea {
@@ -158,8 +162,8 @@
     }
 
     header {
-      position: sticky;
-      top: 0;
+      position: relative;
+      flex-shrink: 0;
       z-index: 10;
       background-color: var(--header-glass);
       backdrop-filter: blur(14px);
@@ -316,9 +320,16 @@
     }
 
     .container {
-      padding: 14px 16px;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
       max-width: 600px;
       margin: 0 auto;
+      padding: 14px 16px calc(104px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     .tab-view {
@@ -3881,6 +3892,9 @@
           if (typeof tg.disableVerticalSwipes === 'function') {
             tg.disableVerticalSwipes();
           }
+          if (window.TelegramWebviewProxy && typeof window.TelegramWebviewProxy.postEvent === 'function') {
+            window.TelegramWebviewProxy.postEvent('web_app_setup_swipe_behavior', JSON.stringify({ allow_vertical_swipe: false }));
+          }
           const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
           syncTelegramThemeColors(curTheme);
         }
@@ -4248,6 +4262,8 @@
 
     function switchTab(tabId, title, btnEl) {
       collapseAllOpenPanelsOnTabSwitch();
+      const containerEl = document.querySelector('.container');
+      if (containerEl) containerEl.scrollTop = 0;
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
       document.getElementById('header-title').textContent = title;
