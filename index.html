@@ -83,8 +83,7 @@
     html {
       overflow-y: scroll;
       background-color: #f7f6f2;
-      min-height: 100dvh;
-      overscroll-behavior-y: none;
+      min-height: 100%;
     }
 
     html.theme-dark {
@@ -97,8 +96,7 @@
       -moz-osx-font-smoothing: grayscale;
       background-color: var(--bg-color);
       color: var(--text-color);
-      min-height: 100dvh;
-      overscroll-behavior-y: none;
+      min-height: 100%;
       padding-bottom: calc(104px + env(safe-area-inset-bottom));
       line-height: 1.42;
       overflow-x: hidden;
@@ -106,6 +104,55 @@
 
     input, button, select, textarea {
       font-family: inherit;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .time-range-banner.is-conflict {
+      background: var(--red-bg) !important;
+      border-color: rgba(181, 56, 56, 0.32) !important;
+    }
+
+    .time-range-banner.is-conflict strong {
+      color: var(--red) !important;
+    }
+
+    .time-range-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      gap: 2px;
+    }
+
+    .time-conflict-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--red);
+      line-height: 1.25;
+    }
+
+    .wheel-picker.is-conflict {
+      border-color: rgba(181, 56, 56, 0.35) !important;
+    }
+
+    .wheel-picker.is-conflict .wheel-highlight {
+      background: var(--red-bg) !important;
+      border-color: rgba(181, 56, 56, 0.25) !important;
+    }
+
+    .wheel-picker.is-conflict .wheel-item.active,
+    .wheel-picker.is-conflict .wheel-sep {
+      color: var(--red) !important;
     }
 
     header {
@@ -1610,19 +1657,26 @@
     }
 
     .modal-close {
-      background: #ff3b30;
-      border: none;
-      width: 30px;
-      height: 30px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-color);
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--hint-color);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .modal-close:active {
+      transform: scale(0.93);
+      background: var(--border-color);
+      color: var(--text-color);
     }
 
     .form-group {
@@ -1948,9 +2002,6 @@
     }
 
     .cal-close-red {
-      background: #ff3b30;
-      color: #ffffff;
-      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2182,29 +2233,226 @@
     .fin-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--secondary-bg);
+      gap: 4px;
+      background: var(--bg-color);
       border: 1px solid var(--border-color);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 12px;
+      padding: 3px;
+      border-radius: 11px;
+      margin-bottom: 10px;
     }
 
     .fin-tab-btn {
       border: none;
       background: transparent;
       color: var(--hint-color);
-      padding: 8px 4px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
     }
 
     .fin-tab-btn.active {
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .fin-month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 4px 6px;
+      margin-bottom: 12px;
+    }
+
+    .fin-embedded-chart {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .fin-chart-subhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .fin-month-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .fin-month-arrow:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .fin-month-select-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .fin-month-trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .fin-month-trigger:active {
+      background: var(--bg-color);
+    }
+
+    .fin-month-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      z-index: 45;
+    }
+
+    .fin-month-select-wrap.open .fin-month-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fin-help-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1px solid var(--button-soft-border);
+      background: var(--button-soft);
+      color: var(--button-color);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .fin-forecast-note {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--hint-color);
+      line-height: 1.4;
+    }
+
+    .fin-forecast-note.open {
+      display: block;
+    }
+
+    .fin-balance-overview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .fin-bal-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .fin-bal-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hint-color);
+    }
+
+    .fin-bal-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fin-bal-sub {
+      font-size: 11px;
+      color: var(--hint-color);
+      margin-top: 2px;
+    }
+
+    .fin-tax-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      padding: 3px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    .fin-tax-btn {
+      border: none;
+      background: transparent;
+      color: var(--hint-color);
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fin-tax-btn.active {
       background: var(--button-color);
       color: var(--button-text);
+    }
+
+    .fin-tax-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 13px;
     }
 
     .stat-card {
@@ -2227,8 +2475,20 @@
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      height: 110px;
-      padding-top: 18px;
+      padding-top: 8px;
+    }
+
+    .stat-bars.is-scrollable {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .stat-bars.is-scrollable::-webkit-scrollbar {
+      display: none;
     }
 
     .stat-bar-col {
@@ -2236,20 +2496,40 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      height: 100%;
-      justify-content: flex-end;
       min-width: 0;
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+    }
+
+    .stat-bars.is-scrollable .stat-bar-col {
+      flex: 0 0 54px;
+      scroll-snap-align: start;
+    }
+
+    .stat-bar-col.active {
+      background: var(--button-soft);
     }
 
     .stat-bar-val {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--hint-color);
-      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 6px;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+    }
+
+    .stat-bar-track {
+      width: 100%;
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
     }
 
     .stat-bar-fill {
@@ -2258,7 +2538,11 @@
       min-height: 4px;
       background: var(--button-color);
       border-radius: 6px 6px 2px 2px;
-      transition: height 0.25s ease;
+      transition: height 0.25s ease, background-color 0.15s ease;
+    }
+
+    .stat-bar-col.active .stat-bar-fill {
+      background: var(--green-solid);
     }
 
     .stat-bar-lbl {
@@ -2266,6 +2550,23 @@
       color: var(--hint-color);
       margin-top: 6px;
       white-space: nowrap;
+    }
+
+    .stat-detail-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      font-size: 13px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-detail-box.open {
+      display: flex;
     }
 
     .status-track {
@@ -2323,6 +2624,245 @@
       height: 100%;
       background: var(--button-color);
       border-radius: 99px;
+    }
+
+    /* Премиальный банковский дашборд (Финансы) */
+    .fin-hero-card {
+      background: linear-gradient(145deg, var(--secondary-bg) 0%, var(--surface-soft) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 18px 16px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    body.theme-dark .fin-hero-card {
+      background: linear-gradient(145deg, #131b2e 0%, #0d1322 100%);
+      border-color: rgba(148, 163, 184, 0.16);
+    }
+
+    .fin-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .fin-hero-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hint-color);
+    }
+
+    .fin-delta-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .fin-delta-up {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .fin-delta-down {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .fin-delta-flat {
+      background: var(--button-soft);
+      color: var(--button-color);
+    }
+
+    .fin-hero-amount {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      color: var(--text-color);
+    }
+
+    .fin-forecast-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .fin-forecast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .fin-forecast-track {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+
+    .fin-forecast-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--green-solid);
+      transition: width 0.3s ease;
+    }
+
+    .fin-hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .fin-metric-cell {
+      min-width: 0;
+    }
+
+    .fin-metric-title {
+      font-size: 11px;
+      color: var(--hint-color);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fin-metric-val {
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-color);
+    }
+
+    .fin-metric-sub {
+      font-size: 11px;
+      color: var(--hint-color);
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fin-paid-ok-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    .fin-paid-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green-solid);
+      flex-shrink: 0;
+    }
+
+    .fin-service-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .fin-service-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fin-hero-net {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--green-bg);
+      color: var(--text-color);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fin-bal-card.is-clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .fin-bal-card.is-clickable:active {
+      transform: scale(0.98);
+    }
+
+    .fin-bal-card.active {
+      border-color: var(--button-color);
+      background: var(--button-soft);
+    }
+
+    .fin-acc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .fin-acc-chevron {
+      font-size: 12px;
+      color: var(--hint-color);
+      transition: transform 0.18s ease;
+      display: inline-block;
+    }
+
+    .fin-acc-card.open .fin-acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .fin-acc-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .fin-acc-card.open .fin-acc-body {
+      display: block;
+    }
+
+    .pro-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #fde68a;
+      margin-left: 5px;
+      vertical-align: middle;
     }
   </style>
 </head>
@@ -2383,59 +2923,96 @@
 
     <!-- ВКЛАДКА 4: ФИНАНСЫ И БЭКАП -->
     <section id="tab-finance" class="tab-view">
-      <div class="fin-tabs">
-        <button type="button" class="fin-tab-btn active" data-period="current" onclick="setFinancePeriod('current')">Этот месяц</button>
-        <button type="button" class="fin-tab-btn" data-period="prev" onclick="setFinancePeriod('prev')">Прошлый</button>
-        <button type="button" class="fin-tab-btn" data-period="all" onclick="setFinancePeriod('all')">Всё время</button>
+      <div class="fin-hero-card">
+        <div class="fin-tabs">
+          <button type="button" class="fin-tab-btn active" data-period="weeks" onclick="setFinancePeriod('weeks')">Недели</button>
+          <button type="button" class="fin-tab-btn" data-period="months" onclick="setFinancePeriod('months')">Месяцы</button>
+          <button type="button" class="fin-tab-btn" data-period="all" onclick="setFinancePeriod('all')">Всё время</button>
+        </div>
+
+        <div class="fin-month-nav" id="fin-month-nav">
+          <button type="button" class="fin-month-arrow" id="fin-prev-month-btn" onclick="shiftFinancePeriod(-1)">‹</button>
+          <div class="fin-month-select-wrap" id="fin-month-select-wrap">
+            <button type="button" class="fin-month-trigger" onclick="toggleFinanceMonthMenu(event)">
+              <span id="fin-selected-month-label">Декабрь 2026</span>
+              <span id="fin-period-chevron" style="font-size:11px; color:var(--hint-color);">▾</span>
+            </button>
+            <div class="fin-month-menu" id="fin-month-menu"></div>
+          </div>
+          <button type="button" class="fin-month-arrow" id="fin-next-month-btn" onclick="shiftFinancePeriod(1)">›</button>
+        </div>
+
+        <div class="fin-hero-top">
+          <span class="fin-hero-label" id="stat-earned-label">Заработано за месяц</span>
+          <span class="fin-delta-pill fin-delta-flat" id="stat-delta-pill" style="display:none;">0%</span>
+        </div>
+        <div class="fin-hero-amount" id="stat-earned">0 ₽</div>
+        <div class="fin-hero-net" id="stat-net-income-row" style="display:none;"></div>
+
+        <div class="fin-forecast-wrap" id="fin-forecast-wrap">
+          <div class="fin-forecast-head">
+            <span style="color:var(--hint-color); display:inline-flex; align-items:center;" onclick="toggleForecastNote(event)">
+              <span id="stat-forecast-label">Прогноз на месяц</span>
+              <button type="button" class="fin-help-btn" title="Как считается прогноз?">?</button>
+            </span>
+            <strong style="color:var(--green); font-variant-numeric:tabular-nums;" id="stat-forecast">0 ₽</strong>
+          </div>
+          <div class="fin-forecast-track">
+            <div class="fin-forecast-fill" id="stat-forecast-fill" style="width:0%;"></div>
+          </div>
+          <div class="fin-forecast-note" id="fin-forecast-note"></div>
+        </div>
+
+        <div id="fin-charts-box" class="fin-embedded-chart"></div>
+
+        <div class="fin-hero-metrics">
+          <div class="fin-metric-cell">
+            <div class="fin-metric-title">Проведено</div>
+            <div class="fin-metric-val" id="stat-lessons-count">0 ур.</div>
+            <div class="fin-metric-sub" id="stat-hours-sub">0 ч практики</div>
+          </div>
+          <div class="fin-metric-cell">
+            <div class="fin-metric-title">Средний чек</div>
+            <div class="fin-metric-val" id="stat-avg">0 ₽</div>
+            <div class="fin-metric-sub" id="stat-hourly-sub">0 ₽ / час</div>
+          </div>
+          <div class="fin-metric-cell">
+            <div class="fin-metric-title">Посещаемость</div>
+            <div class="fin-metric-val" id="stat-attendance-pct">100%</div>
+            <div class="fin-metric-sub" id="stat-cancel-sub">Отмен: 0</div>
+          </div>
+        </div>
       </div>
 
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="card-subtitle" id="stat-earned-label">Заработано за месяц</div>
-          <div class="stat-value" id="stat-earned">0 ₽</div>
-        </div>
-        <div class="stat-box">
-          <div class="card-subtitle" id="stat-forecast-label">Прогноз до конца мес.</div>
-          <div class="stat-value" style="color: var(--green);" id="stat-forecast">0 ₽</div>
-        </div>
-        <div class="stat-box">
-          <div class="card-subtitle">Проведено уроков</div>
-          <div class="stat-value" id="stat-lessons-count">0 ур.</div>
-          <div class="card-subtitle" id="stat-hours-sub">0 ч практики</div>
-        </div>
-        <div class="stat-box">
-          <div class="card-subtitle">Средний чек</div>
-          <div class="stat-value" id="stat-avg">0 ₽</div>
-          <div class="card-subtitle" id="stat-cancel-sub">Отмен/переносов: 0</div>
-        </div>
-      </div>
-
-      <div id="fin-charts-box"></div>
+      <div id="fin-balance-overview-wrap"></div>
+      <div id="fin-balance-detail-wrap"></div>
+      <div id="fin-tax-card-wrap"></div>
+      <div id="fin-subjects-breakdown"></div>
       <div id="fin-top-students"></div>
 
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 8px;">Требуют оплаты (0 уроков или долг)</div>
-        <div id="debtors-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 6px;">Резервное копирование</div>
-        <div class="card-subtitle" style="margin-bottom: 12px;">
-          Все данные хранятся локально в вашем браузере / Telegram. Сохраняйте резервную копию раз в неделю, чтобы не потерять базу.
+      <div class="fin-service-card fin-acc-card" id="fin-acc-service">
+        <div class="fin-acc-header" onclick="toggleFinanceAccordion('service')">
+          <div>
+            <div style="font-size:14px; font-weight:700;">Отчёты, резервная копия и тариф</div>
+            <div style="font-size:11px; color:var(--hint-color);">CSV для Excel, JSON-бэкап и настройки Pro</div>
+          </div>
+          <span class="fin-acc-chevron">▾</span>
         </div>
-        <div class="btn-row-2">
-          <button class="btn btn-outline" onclick="exportBackup()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Экспорт (JSON)</button>
-          <button class="btn btn-outline" onclick="document.getElementById('import-file').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Импорт (JSON)</button>
-          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        <div class="fin-acc-body">
+          <button type="button" class="btn btn-sm btn-outline" style="margin-bottom:8px;" onclick="exportFinanceCSV()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Скачать отчёт за период (CSV) <span id="csv-pro-badge" class="pro-tag" style="display:none;">PRO</span></button>
+          <div class="btn-row-2" style="margin-top:0;">
+            <button class="btn btn-sm btn-outline" onclick="exportBackup()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Экспорт JSON</button>
+            <button class="btn btn-sm btn-outline" onclick="document.getElementById('import-file').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Импорт JSON</button>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+          </div>
+          <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-color);" class="fin-service-row">
+            <div>
+              <div style="font-size:13px; font-weight:700;">Подписка (тест тарифа)</div>
+              <div style="font-size:11px; color:var(--hint-color);">Лимит Free — до 3 учеников</div>
+            </div>
+            <button class="btn btn-sm btn-outline" style="width:auto;" id="toggle-pro-btn" onclick="toggleProMode()">Активировать Pro</button>
+          </div>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 6px;">Управление подпиской (Тест монетизации)</div>
-        <div class="card-subtitle" style="margin-bottom: 10px;">
-          Переключатель для тестирования лимита в 3 ученика на бесплатном тарифе.
-        </div>
-        <button class="btn btn-sm btn-outline" id="toggle-pro-btn" onclick="toggleProMode()">Активировать Pro (тест)</button>
       </div>
     </section>
   </div>
@@ -2512,7 +3089,7 @@
           </div>
 
           <div class="form-group">
-            <label>Название предмета</label>
+            <label>Название предмета *</label>
             <div class="subject-input-row">
               <input type="text" id="st-subject" placeholder="Напишите предмет..." oninput="onActiveSubjectFieldChange()" />
               <button type="button" id="btn-save-subject-tpl" class="btn-save-template" onclick="saveCurrentSubjectAsTemplate()" title="Сохранить в свои шаблоны">+ В шаблон</button>
@@ -2684,7 +3261,10 @@
         <input type="hidden" id="extra-time" value="15:00" />
         <div class="time-range-banner">
           <span style="color:var(--hint-color);">Начало и конец:</span>
-          <strong id="extra-time-range">15:00 — 16:00</strong>
+          <div class="time-range-right">
+            <strong id="extra-time-range">15:00 — 16:00</strong>
+            <span id="extra-time-conflict-note" class="time-conflict-sub" style="display:none;"></span>
+          </div>
         </div>
         <div class="wheel-picker">
           <div class="wheel-highlight"></div>
@@ -2827,7 +3407,7 @@
   <!-- Диалог несохранённых изменений -->
   <div id="modal-unsaved" class="modal-backdrop confirm-backdrop" onclick="if(event.target===this) closeModal('modal-unsaved')">
     <div class="confirm-dialog">
-      <div class="confirm-icon" style="background:rgba(36, 129, 204, 0.12); color:var(--button-color);">💾</div>
+      <div class="confirm-icon" style="background:var(--button-soft); color:var(--button-color);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div>
       <div class="confirm-title">Сохранить изменения?</div>
       <div class="confirm-message" id="unsaved-dialog-message">Есть несохранённые изменения. Сохранить их перед выходом?</div>
       <div class="confirm-actions-3">
@@ -2952,6 +3532,10 @@
       return todayISO === targetISO ? `Сегодня, ${dStr}` : `${dayName}, ${dStr}`;
     }
 
+    document.querySelectorAll('.modal-close').forEach(btn => {
+      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    });
+
     (function loadManropeFont() {
       if (document.getElementById('manrope-font-link')) return;
       const link = document.createElement('link');
@@ -2976,7 +3560,9 @@
         edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
         check: '<polyline points="20 6 9 17 4 12"/>',
         send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
-        sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+        gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+        alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+        trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
         save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
         clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
         x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
@@ -2986,19 +3572,40 @@
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-2px; flex-shrink:0;">${inner}</svg>`;
     }
 
-    async function checkScheduleConflict({ mode, dateISO = '', dayOfWeek = null, startTime, duration = 60, ignoreSlotIds = [], ignoreLessonIds = [] }) {
+    let scheduleConflictCache = null;
+    let scheduleConflictCacheTs = 0;
+
+    function invalidateScheduleConflictCache() {
+      scheduleConflictCache = null;
+      scheduleConflictCacheTs = 0;
+    }
+
+    async function getScheduleConflictData() {
+      const now = Date.now();
+      if (scheduleConflictCache && (now - scheduleConflictCacheTs) < 4000) {
+        return scheduleConflictCache;
+      }
       const [students, slots, lessons] = await Promise.all([
         dbGetAll('students'),
         dbGetAll('slots'),
         dbGetAll('lessons')
       ]);
-      const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+      scheduleConflictCache = {
+        studentMap: Object.fromEntries(students.map(s => [s.id, s])),
+        slots,
+        lessons
+      };
+      scheduleConflictCacheTs = now;
+      return scheduleConflictCache;
+    }
+
+    async function findScheduleConflicts({ mode, dateISO = '', dayOfWeek = null, startTime, duration = 60, ignoreSlotIds = [], ignoreLessonIds = [] }) {
+      const { studentMap, slots, lessons } = await getScheduleConflictData();
       const newStart = timeToMinutes(startTime);
       const newEnd = newStart + Number(duration || 60);
       const overlaps = (s1, e1, s2, e2) => s1 < e2 && s2 < e1;
 
-      const conflicts = [];
-      const seenLabels = new Set();
+      const rawEntries = [];
 
       if (mode === 'date' && dateISO) {
         const [y, m, d] = dateISO.split('-').map(Number);
@@ -3012,13 +3619,13 @@
           const sMin = timeToMinutes(l.time);
           const eMin = sMin + dur;
           if (overlaps(newStart, newEnd, sMin, eMin)) {
-            const name = l.studentId === '__guest__' ? (l.guestName || 'Разовый ученик') : (st ? st.name : 'Ученик');
-            const subj = subjInfo?.subject ? ` (${subjInfo.subject})` : '';
-            const label = `${l.time}–${getEndTime(l.time, dur)} • ${name}${subj}`;
-            if (!seenLabels.has(label)) {
-              seenLabels.add(label);
-              conflicts.push(label);
-            }
+            rawEntries.push({
+              prefix: '',
+              timeRange: `${l.time}–${getEndTime(l.time, dur)}`,
+              name: l.studentId === '__guest__' ? (l.guestName || 'Разовый ученик') : (st ? st.name : 'Ученик'),
+              subject: (subjInfo?.subject || '').trim(),
+              isGroup: Boolean(subjInfo && subjInfo.format === 'group')
+            });
           }
         }
 
@@ -3033,12 +3640,13 @@
           const sMin = timeToMinutes(sl.time);
           const eMin = sMin + dur;
           if (overlaps(newStart, newEnd, sMin, eMin)) {
-            const subj = subjInfo?.subject ? ` (${subjInfo.subject})` : '';
-            const label = `${sl.time}–${getEndTime(sl.time, dur)} • ${st.name}${subj}`;
-            if (!seenLabels.has(label)) {
-              seenLabels.add(label);
-              conflicts.push(label);
-            }
+            rawEntries.push({
+              prefix: '',
+              timeRange: `${sl.time}–${getEndTime(sl.time, dur)}`,
+              name: st.name,
+              subject: (subjInfo?.subject || '').trim(),
+              isGroup: Boolean(subjInfo && subjInfo.format === 'group')
+            });
           }
         }
       } else if (mode === 'dow' && dayOfWeek !== null) {
@@ -3052,23 +3660,55 @@
           const sMin = timeToMinutes(sl.time);
           const eMin = sMin + dur;
           if (overlaps(newStart, newEnd, sMin, eMin)) {
-            const subj = subjInfo?.subject ? ` (${subjInfo.subject})` : '';
-            const label = `${DAYS_FULL[dayOfWeek]}, ${sl.time}–${getEndTime(sl.time, dur)} • ${st.name}${subj}`;
-            if (!seenLabels.has(label)) {
-              seenLabels.add(label);
-              conflicts.push(label);
-            }
+            rawEntries.push({
+              prefix: `${DAYS_FULL[dayOfWeek]}, `,
+              timeRange: `${sl.time}–${getEndTime(sl.time, dur)}`,
+              name: st.name,
+              subject: (subjInfo?.subject || '').trim(),
+              isGroup: Boolean(subjInfo && subjInfo.format === 'group')
+            });
           }
         }
       }
 
+      const groupedMap = new Map();
+      for (const item of rawEntries) {
+        if (item.isGroup) {
+          const gKey = `${item.prefix}|${item.timeRange}|${item.subject.toLowerCase()}`;
+          if (!groupedMap.has(gKey)) {
+            groupedMap.set(gKey, { ...item, count: 0 });
+          }
+          groupedMap.get(gKey).count += 1;
+        } else {
+          const sKey = `single|${item.prefix}|${item.timeRange}|${item.name}|${item.subject}`;
+          if (!groupedMap.has(sKey)) {
+            groupedMap.set(sKey, { ...item, count: 1 });
+          }
+        }
+      }
+
+      const lines = [];
+      for (const entry of groupedMap.values()) {
+        if (entry.isGroup) {
+          const subjText = entry.subject ? `: ${entry.subject}` : '';
+          lines.push(`${entry.prefix}${entry.timeRange} • Групповой урок${subjText} (${entry.count} уч.)`);
+        } else {
+          const subjText = entry.subject ? ` (${entry.subject})` : '';
+          lines.push(`${entry.prefix}${entry.timeRange} • ${entry.name}${subjText}`);
+        }
+      }
+      return lines;
+    }
+
+    async function checkScheduleConflict(params) {
+      const conflicts = await findScheduleConflicts(params);
       if (conflicts.length === 0) return true;
       return await showConfirmDialog({
         title: 'Это время уже занято',
         message: `Обнаружено пересечение с расписанием:\n${conflicts.join('\n')}\n\nВы точно хотите поставить занятие на это время?`,
         confirmText: 'Да, поставить',
         cancelText: 'Изменить время',
-        icon: '⚠️',
+        icon: 'alert',
         danger: false
       });
     }
@@ -3080,7 +3720,31 @@
       setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function showConfirmDialog({ title = 'Подтверждение', message = 'Вы уверены?', confirmText = 'Удалить', cancelText = 'Отмена', icon = '🗑️', danger = true } = {}) {
+    function resolveDialogSvg(iconKey) {
+      const map = {
+        '⚠️': 'alert',
+        alert: 'alert',
+        '🗑️': 'trash',
+        trash: 'trash',
+        '💾': 'save',
+        save: 'save',
+        '📤': 'send',
+        send: 'send',
+        '↩': 'undo',
+        undo: 'undo',
+        '📘': 'book',
+        book: 'book',
+        '👤': 'user',
+        user: 'user',
+        '👥': 'users',
+        users: 'users',
+        '🗓️': 'trash'
+      };
+      const name = map[iconKey] || 'alert';
+      return svgIcon(name, 22);
+    }
+
+    function showConfirmDialog({ title = 'Подтверждение', message = 'Вы уверены?', confirmText = 'Удалить', cancelText = 'Отмена', icon = 'trash', danger = true } = {}) {
       return new Promise((resolve) => {
         const modal = document.getElementById('modal-confirm');
         const titleEl = document.getElementById('confirm-title');
@@ -3090,10 +3754,11 @@
         const iconEl = document.getElementById('confirm-icon');
 
         titleEl.textContent = title;
+        msgEl.style.whiteSpace = 'pre-line';
         msgEl.textContent = message;
         okBtn.textContent = confirmText;
         cancelBtn.textContent = cancelText;
-        iconEl.textContent = icon;
+        iconEl.innerHTML = resolveDialogSvg(icon);
         okBtn.className = danger ? 'btn btn-red' : 'btn';
 
         const cleanup = (result) => {
@@ -4203,18 +4868,89 @@
     function bindSingleStepWheel(colEl, maxIdx) {
       if (!colEl || colEl.dataset.wheelBound) return;
       colEl.dataset.wheelBound = '1';
-      let lastWheelTs = 0;
+      let wheelAcc = 0;
+      let targetIdx = null;
+      let snapTimer = null;
+
       colEl.addEventListener('wheel', (e) => {
         e.preventDefault();
-        const now = Date.now();
-        if (now - lastWheelTs < 85) return;
-        lastWheelTs = now;
-        const dir = e.deltaY > 0 ? 1 : (e.deltaY < 0 ? -1 : 0);
-        if (!dir) return;
-        const curIdx = Math.round(colEl.scrollTop / 40);
-        const nextIdx = Math.max(0, Math.min(maxIdx, curIdx + dir));
-        colEl.scrollTo({ top: nextIdx * 40, behavior: 'smooth' });
+        e.stopPropagation();
+        wheelAcc += e.deltaY;
+        if (Math.abs(wheelAcc) < 28) return;
+
+        const dir = wheelAcc > 0 ? 1 : -1;
+        wheelAcc = 0;
+
+        const baseIdx = targetIdx !== null ? targetIdx : Math.round(colEl.scrollTop / 40);
+        targetIdx = Math.max(0, Math.min(maxIdx, baseIdx + dir));
+
+        colEl.style.scrollSnapType = 'none';
+        colEl.scrollTo({ top: targetIdx * 40, behavior: 'smooth' });
+
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          colEl.scrollTop = targetIdx * 40;
+          colEl.style.scrollSnapType = 'y mandatory';
+          targetIdx = null;
+        }, 200);
       }, { passive: false });
+    }
+
+    async function refreshExtraTimeConflictHighlight() {
+      const bannerEl = document.getElementById('extra-time-range')?.closest('.time-range-banner');
+      const wheelEl = bannerEl?.nextElementSibling;
+      if (!bannerEl || !wheelEl) return;
+
+      const dateISO = document.getElementById('extra-date')?.value || '';
+      const startTime = document.getElementById('extra-time')?.value || '';
+      if (!dateISO || !startTime) return;
+
+      const oldLessonId = document.getElementById('reschedule-lesson-id')?.value || '';
+      const slotId = document.getElementById('reschedule-slot-id')?.value || '';
+      const ignoreLessonIds = [];
+      const ignoreSlotIds = [];
+      if (oldLessonId) {
+        if (Array.isArray(activeGroupBatchItems) && activeGroupBatchItems.length > 0) {
+          activeGroupBatchItems.forEach(it => {
+            if (it.lessonId) ignoreLessonIds.push(it.lessonId);
+            if (it.slotId && rescheduleScope === 'series') ignoreSlotIds.push(it.slotId);
+          });
+        } else {
+          ignoreLessonIds.push(oldLessonId);
+          if (slotId && rescheduleScope === 'series') ignoreSlotIds.push(slotId);
+        }
+      }
+
+      const [ny, nm, nd] = dateISO.split('-').map(Number);
+      const conflicts = await findScheduleConflicts({
+        mode: (oldLessonId && slotId && rescheduleScope === 'series') ? 'dow' : 'date',
+        dateISO,
+        dayOfWeek: new Date(ny, nm - 1, nd).getDay(),
+        startTime,
+        duration: activeRescheduleDuration || 60,
+        ignoreLessonIds,
+        ignoreSlotIds
+      });
+
+      const hasConflict = conflicts.length > 0;
+      bannerEl.classList.toggle('is-conflict', hasConflict);
+      wheelEl.classList.toggle('is-conflict', hasConflict);
+      const rangeStrong = document.getElementById('extra-time-range');
+      const noteEl = document.getElementById('extra-time-conflict-note');
+      if (rangeStrong) {
+        const end = getEndTime(startTime, activeRescheduleDuration || 60);
+        rangeStrong.textContent = `${startTime} — ${end}`;
+      }
+      if (noteEl) {
+        if (hasConflict) {
+          const cleanConflict = conflicts[0].replace(/^[^,]+,\s*/, '');
+          noteEl.textContent = `Занято: ${cleanConflict}`;
+          noteEl.style.display = 'block';
+        } else {
+          noteEl.style.display = 'none';
+          noteEl.textContent = '';
+        }
+      }
     }
 
     function scrollWheelTo(elId, index, smooth = true) {
@@ -4255,10 +4991,16 @@
       updateTimeRangeBanner();
     }
 
+    let extraConflictTimer = null;
+
     function updateTimeRangeBanner() {
       const start = document.getElementById('extra-time').value || '15:00';
       const end = getEndTime(start, activeRescheduleDuration);
       document.getElementById('extra-time-range').textContent = `${start} — ${end}`;
+      clearTimeout(extraConflictTimer);
+      extraConflictTimer = setTimeout(() => {
+        refreshExtraTimeConflictHighlight();
+      }, 60);
     }
 
     let activeInlineEditorPrefix = null;
@@ -4324,20 +5066,37 @@
         addContactRow('tg', '');
         document.getElementById('st-note').value = '';
 
-        editorSubjects = [{
-          id: 'subj_' + Date.now(),
-          subject: '',
-          format: 'individual',
-          price: '',
-          duration: 60,
-          balance: 0,
-          note: ''
-        }];
-        activeSubjectIdx = 0;
-        loadActiveSubjectToForm();
+        syncActiveSubjectToArray();
+        const existingDraft = editorSubjects[activeSubjectIdx];
+        const hasFilledDraft = Boolean(
+          existingDraft && (
+            (existingDraft.subject || '').trim() ||
+            (existingDraft.price !== '' && existingDraft.price !== undefined && Number(existingDraft.price) > 0) ||
+            Number(existingDraft.duration || 60) !== 60 ||
+            (existingDraft.note || '').trim()
+          )
+        );
+
+        if (!hasFilledDraft) {
+          editorSubjects = [{
+            id: 'subj_' + Date.now(),
+            subject: '',
+            format: document.getElementById(`${prefix}-lesson-format`)?.value || 'individual',
+            price: '',
+            duration: 60,
+            balance: 0,
+            note: ''
+          }];
+          activeSubjectIdx = 0;
+          loadActiveSubjectToForm();
+        }
+
+        const activeDraft = editorSubjects[activeSubjectIdx] || editorSubjects[0];
         if (prefix === 'extra') {
-          activeRescheduleDuration = 60;
+          activeRescheduleDuration = Number(activeDraft?.duration || 60);
           updateTimeRangeBanner();
+        } else if (prefix === 'slot') {
+          updateAllSlotEntryRanges();
         }
         return;
       }
@@ -4361,28 +5120,44 @@
       }
       if (subjSec) subjSec.style.display = 'block';
       document.getElementById('st-id').value = st.id;
-      const newSubjId = 'subj_' + Date.now();
-      editorSubjects = [
-        {
-          id: newSubjId,
-          subject: '',
-          format: 'individual',
-          price: '',
-          duration: 60,
-          balance: 0,
-          note: ''
-        }
-      ];
-      activeSubjectIdx = 0;
-      loadActiveSubjectToForm();
+      syncActiveSubjectToArray();
+      const existingDraft = editorSubjects[activeSubjectIdx];
+      const hasFilledDraft = Boolean(
+        existingDraft && (
+          (existingDraft.subject || '').trim() ||
+          (existingDraft.price !== '' && existingDraft.price !== undefined && Number(existingDraft.price) > 0) ||
+          Number(existingDraft.duration || 60) !== 60 ||
+          (existingDraft.note || '').trim()
+        )
+      );
 
+      if (!hasFilledDraft) {
+        const newSubjId = 'subj_' + Date.now();
+        editorSubjects = [
+          {
+            id: newSubjId,
+            subject: '',
+            format: document.getElementById(`${prefix}-lesson-format`)?.value || 'individual',
+            price: '',
+            duration: 60,
+            balance: 0,
+            note: ''
+          }
+        ];
+        activeSubjectIdx = 0;
+        loadActiveSubjectToForm();
+      }
+
+      const activeDraft = editorSubjects[activeSubjectIdx] || editorSubjects[0];
       const subjHidden = document.getElementById(`${prefix}-subject`);
-      if (subjHidden) {
-        subjHidden.value = newSubjId;
+      if (subjHidden && activeDraft) {
+        subjHidden.value = activeDraft.id;
       }
       if (prefix === 'extra') {
-        activeRescheduleDuration = 60;
+        activeRescheduleDuration = Number(activeDraft?.duration || 60);
         updateTimeRangeBanner();
+      } else if (prefix === 'slot') {
+        updateAllSlotEntryRanges();
       }
     }
 
@@ -4537,6 +5312,17 @@
         }
       }
 
+      const emptySubjectIdx = editorSubjects.findIndex(item => !(item.subject || '').trim());
+      if (emptySubjectIdx !== -1) {
+        if (emptySubjectIdx !== activeSubjectIdx) {
+          activeSubjectIdx = emptySubjectIdx;
+          loadActiveSubjectToForm();
+        }
+        document.getElementById('st-subject')?.focus();
+        showToast('Укажите название предмета');
+        return null;
+      }
+
       const invalidIdx = editorSubjects.findIndex(item => !Number(item.price));
       if (invalidIdx !== -1) {
         if (invalidIdx !== activeSubjectIdx) {
@@ -4607,7 +5393,12 @@
     async function persistGroupLessonMembers(prefix) {
       syncActiveSubjectToArray();
       const subjTemplate = editorSubjects[activeSubjectIdx] || editorSubjects[0];
-      if (!subjTemplate || !Number(subjTemplate.price)) {
+      if (!subjTemplate || !(subjTemplate.subject || '').trim()) {
+        document.getElementById('st-subject')?.focus();
+        showToast('Укажите название предмета');
+        return null;
+      }
+      if (!Number(subjTemplate.price)) {
         showToast('Укажите стоимость занятия');
         return null;
       }
@@ -4722,6 +5513,8 @@
     }
 
     async function openSlotModal() {
+      invalidateScheduleConflictCache();
+      editingSlotDurationOverride = null;
       document.getElementById('edit-slot-ids').value = '';
       document.getElementById('slot-modal-title').textContent = 'Регулярный урок';
       document.getElementById('btn-save-slot').textContent = 'Добавить в расписание';
@@ -4750,6 +5543,7 @@
     }
 
     async function openExtraModal() {
+      invalidateScheduleConflictCache();
       activeLessonSubjectId = '';
       activeGroupBatchItems = null;
       document.getElementById('extra-modal-title').textContent = 'Разовый урок';
@@ -4781,6 +5575,7 @@
     }
 
     async function openReschedule(lessonId, slotId, studentId, time, dateISO, subjectId = '', keepGroupBatch = false) {
+      invalidateScheduleConflictCache();
       if (!keepGroupBatch) {
         activeGroupBatchItems = null;
       }
@@ -5142,8 +5937,8 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.custom-select') && !e.target.closest('.st-quick-add') && !e.target.closest('.subject-tpl-dropdown')) {
-        document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (!e.target.closest('.custom-select') && !e.target.closest('.st-quick-add') && !e.target.closest('.subject-tpl-dropdown') && !e.target.closest('.fin-month-select-wrap')) {
+        document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open, .fin-month-select-wrap.open').forEach(el => el.classList.remove('open'));
       }
     });
 
@@ -5629,6 +6424,7 @@
 
     function getLessonModalSnapshot(mode) {
       if (mode === 'slot') {
+        const isEditingSlot = Boolean(document.getElementById('edit-slot-ids')?.value);
         const days = Array.from(document.querySelectorAll('#slot-days-container .slot-day-entry')).map(el => ({
           day: el.querySelector('.slot-entry-day')?.value || '1',
           time: el.querySelector('.slot-entry-time')?.value || '16:00',
@@ -5637,9 +6433,10 @@
           startDate: el.querySelector('.slot-entry-start-date')?.value || ''
         }));
         return JSON.stringify({
-          student: document.getElementById('slot-student')?.value || '',
-          editor: getStudentEditorSnapshot(),
-          groupMembers: getGroupMembersSnapshot('slot'),
+          editIds: document.getElementById('edit-slot-ids')?.value || '',
+          student: isEditingSlot ? '' : (document.getElementById('slot-student')?.value || ''),
+          editor: (!isEditingSlot && activeInlineEditorPrefix === 'slot') ? getStudentEditorSnapshot() : '',
+          groupMembers: isEditingSlot ? [] : getGroupMembersSnapshot('slot'),
           days
         });
       }
@@ -5659,24 +6456,28 @@
     }
 
     function requestCloseStudentModal() {
-      if (getStudentEditorSnapshot() !== initialStudentEditorSnapshot) {
-        activeUnsavedContext = 'student';
-        const msgEl = document.getElementById('unsaved-dialog-message');
-        if (msgEl) msgEl.textContent = 'В карточке ученика есть несохранённые изменения. Сохранить их перед выходом?';
-        openModal('modal-unsaved');
-        return;
-      }
+      try {
+        if (getStudentEditorSnapshot() !== initialStudentEditorSnapshot) {
+          activeUnsavedContext = 'student';
+          const msgEl = document.getElementById('unsaved-dialog-message');
+          if (msgEl) msgEl.textContent = 'В карточке ученика есть несохранённые изменения. Сохранить их перед выходом?';
+          openModal('modal-unsaved');
+          return;
+        }
+      } catch (e) {}
       closeModal('modal-student');
     }
 
     function requestCloseLessonModal(mode) {
-      if (getLessonModalSnapshot(mode) !== initialLessonModalSnapshot) {
-        activeUnsavedContext = mode;
-        const msgEl = document.getElementById('unsaved-dialog-message');
-        if (msgEl) msgEl.textContent = 'В форме занятия есть несохранённые изменения. Сохранить их перед выходом?';
-        openModal('modal-unsaved');
-        return;
-      }
+      try {
+        if (getLessonModalSnapshot(mode) !== initialLessonModalSnapshot) {
+          activeUnsavedContext = mode;
+          const msgEl = document.getElementById('unsaved-dialog-message');
+          if (msgEl) msgEl.textContent = 'В форме занятия есть несохранённые изменения. Сохранить их перед выходом?';
+          openModal('modal-unsaved');
+          return;
+        }
+      } catch (e) {}
       closeModal(mode === 'slot' ? 'modal-slot' : 'modal-extra-lesson');
     }
 
@@ -5848,7 +6649,7 @@
     function updateCustomDurationTriggerLabel(minsValue) {
       const lbl = document.getElementById('st-duration-custom-label');
       if (!lbl) return;
-      lbl.innerHTML = `${svgIcon('sliders', 14)} Свой вариант: ${formatDurationOptionLabel(minsValue, false)}`;
+      lbl.innerHTML = `${svgIcon('gear', 14)} Свой вариант: ${formatDurationOptionLabel(minsValue, false)}`;
     }
 
     function toggleCustomDurationWheelBox() {
@@ -6020,20 +6821,66 @@
       addSlotDayEntry('1', '16:00', '1');
     }
 
+    let editingSlotDurationOverride = null;
+    const slotConflictTimers = {};
+
     function getActiveSlotDuration() {
+      if (editingSlotDurationOverride !== null) {
+        return Number(editingSlotDurationOverride || 60);
+      }
       if (activeInlineEditorPrefix === 'slot' && editorSubjects[activeSubjectIdx]) {
         return Number(editorSubjects[activeSubjectIdx].duration || 60);
       }
       return Number(document.getElementById('st-duration')?.value || 60);
     }
 
-    function updateSlotEntryRangeBanner(uid) {
+    function scheduleSlotEntryConflictCheck(uid) {
+      clearTimeout(slotConflictTimers[uid]);
+      slotConflictTimers[uid] = setTimeout(() => {
+        updateSlotEntryRangeBanner(uid);
+      }, 60);
+    }
+
+    async function updateSlotEntryRangeBanner(uid) {
+      const card = document.getElementById(uid);
       const timeInput = document.getElementById(`val-time-${uid}`);
       const rangeEl = document.getElementById(`range-${uid}`);
       if (!timeInput || !rangeEl) return;
       const start = timeInput.value || '16:00';
-      const end = getEndTime(start, getActiveSlotDuration());
+      const dur = getActiveSlotDuration();
+      const end = getEndTime(start, dur);
+
+      const bannerEl = rangeEl.closest('.time-range-banner');
+      const wheelEl = bannerEl?.nextElementSibling;
+      const dowVal = Number(card?.querySelector('.slot-entry-day')?.value ?? 1);
+      const editIdsRaw = document.getElementById('edit-slot-ids')?.value || '';
+      let ignoreSlotIds = [];
+      if (editIdsRaw) {
+        try { ignoreSlotIds = JSON.parse(editIdsRaw); } catch (e) {}
+      }
+
+      const conflicts = await findScheduleConflicts({
+        mode: 'dow',
+        dayOfWeek: dowVal,
+        startTime: start,
+        duration: dur,
+        ignoreSlotIds
+      });
+      const hasConflict = conflicts.length > 0;
+      if (bannerEl) bannerEl.classList.toggle('is-conflict', hasConflict);
+      if (wheelEl) wheelEl.classList.toggle('is-conflict', hasConflict);
       rangeEl.textContent = `${start} — ${end}`;
+      const noteEl = document.getElementById(`conflict-note-${uid}`);
+      if (noteEl) {
+        if (hasConflict) {
+          const cleanConflict = conflicts[0].replace(/^[^,]+,\s*/, '');
+          noteEl.textContent = `Занято: ${cleanConflict}`;
+          noteEl.style.display = 'block';
+        } else {
+          noteEl.style.display = 'none';
+          noteEl.textContent = '';
+        }
+      }
     }
 
     function updateAllSlotEntryRanges() {
@@ -6068,11 +6915,17 @@
         hCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === hIdx));
         mCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === mIdx));
         hiddenEl.value = `${String(hIdx).padStart(2, '0')}:${String(mIdx * 5).padStart(2, '0')}`;
-        updateSlotEntryRangeBanner(uid);
+        const rangeEl = document.getElementById(`range-${uid}`);
+        if (rangeEl) {
+          rangeEl.textContent = `${hiddenEl.value} — ${getEndTime(hiddenEl.value, getActiveSlotDuration())}`;
+        }
+        scheduleSlotEntryConflictCheck(uid);
       };
 
       hCol.addEventListener('scroll', sync, { passive: true });
       mCol.addEventListener('scroll', sync, { passive: true });
+      bindSingleStepWheel(hCol, 23);
+      bindSingleStepWheel(mCol, 11);
 
       const [hRaw, mRaw] = (initialTime || '16:00').split(':').map(Number);
       const h = Math.max(0, Math.min(23, hRaw || 0));
@@ -6117,7 +6970,10 @@
           <input type="hidden" id="val-time-${uid}" class="slot-entry-time" value="${defaultTime}" />
           <div class="time-range-banner" style="background:var(--secondary-bg);">
             <span style="color:var(--hint-color);">Начало и конец:</span>
-            <strong id="range-${uid}">${defaultTime} — ${getEndTime(defaultTime, getActiveSlotDuration())}</strong>
+            <div class="time-range-right">
+              <strong id="range-${uid}">${defaultTime} — ${getEndTime(defaultTime, getActiveSlotDuration())}</strong>
+              <span id="conflict-note-${uid}" class="time-conflict-sub" style="display:none;"></span>
+            </div>
           </div>
           <div class="wheel-picker" style="background:var(--secondary-bg);">
             <div class="wheel-highlight" style="background:var(--bg-color);"></div>
@@ -6173,12 +7029,14 @@
       card.appendChild(startWrap);
       updateSlotEntryStartDateDisplay(uid, initialStartISO);
 
-      renderCustomSelect(dayCsId, dayHiddenId, dayOptions, defaultDay);
+      renderCustomSelect(dayCsId, dayHiddenId, dayOptions, defaultDay, () => {
+        updateSlotEntryRangeBanner(uid);
+      });
 
       const freqOptions = [
         { value: '1', label: 'Раз в неделю' },
         { value: '2', label: 'Раз в 2 недели' },
-        { value: 'custom', label: `${svgIcon('sliders', 14)} Свой вариант...` }
+        { value: 'custom', label: `${svgIcon('gear', 14)} Свой вариант...` }
       ];
       renderCustomSelect(freqCsId, freqHiddenId, freqOptions, defaultFreq, (pickedFreq) => {
         const wrap = document.getElementById(customWrapId);
@@ -6420,13 +7278,30 @@
       const name = document.getElementById('st-name').value.trim();
       syncActiveSubjectToArray();
 
+      if (!name) {
+        document.getElementById('st-name')?.focus();
+        showToast('Укажите имя ученика');
+        return;
+      }
+
+      const emptySubjIdx = editorSubjects.findIndex(item => !(item.subject || '').trim());
+      if (emptySubjIdx !== -1) {
+        if (emptySubjIdx !== activeSubjectIdx) {
+          activeSubjectIdx = emptySubjIdx;
+          loadActiveSubjectToForm();
+        }
+        document.getElementById('st-subject')?.focus();
+        showToast('Укажите название предмета');
+        return;
+      }
+
       const invalidIdx = editorSubjects.findIndex(item => !Number(item.price));
-      if (!name || invalidIdx !== -1) {
-        if (invalidIdx !== -1 && invalidIdx !== activeSubjectIdx) {
+      if (invalidIdx !== -1) {
+        if (invalidIdx !== activeSubjectIdx) {
           activeSubjectIdx = invalidIdx;
           loadActiveSubjectToForm();
         }
-        showToast('Укажите имя и цену урока');
+        showToast('Укажите стоимость занятия');
         return;
       }
 
@@ -7221,9 +8096,11 @@
       const targetSlots = slots.filter(s => ids.includes(s.id));
       if (!targetSlots.length) return;
 
+      invalidateScheduleConflictCache();
       const firstSlot = targetSlots[0];
       const st = students.find(s => s.id === firstSlot.studentId);
       const subjInfo = st ? getStudentSubjectInfo(st, firstSlot.subjectId || '') : null;
+      editingSlotDurationOverride = Number(subjInfo?.duration || 60);
 
       document.getElementById('edit-slot-ids').value = JSON.stringify(ids);
       document.getElementById('slot-modal-title').textContent = 'Редактировать регулярный урок';
@@ -7259,11 +8136,10 @@
       }
 
       openModal('modal-slot');
-      requestAnimationFrame(() => {
-        const dur = Number(subjInfo?.duration || 60);
-        const start = firstSlot.time || '16:00';
-        const rangeEl = entryCard?.querySelector('[id^="range-"]');
-        if (rangeEl) rangeEl.textContent = `${start} — ${getEndTime(start, dur)}`;
+      requestAnimationFrame(async () => {
+        if (entryCard) {
+          await updateSlotEntryRangeBanner(entryCard.id);
+        }
         captureLessonModalSnapshot('slot');
       });
     }
@@ -7685,14 +8561,178 @@
     }
 
     // --- ВКЛАДКА 4: ФИНАНСЫ И БЭКАП ---
-    let financePeriod = 'current';
+    let financePeriod = 'weeks';
+    let selectedFinanceMonthPref = '';
+    let selectedFinanceYear = new Date().getFullYear();
+    let availableFinanceMonths = [];
+    let availableFinanceYears = [];
+    let financeTaxRate = Number(localStorage.getItem('tutor_tax_rate') || 0);
+
+    const MONTHS_NOMINATIVE = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+    function formatMonthPrefLabel(pref) {
+      if (!pref || !pref.includes('-')) return '';
+      const [yStr, mStr] = pref.split('-');
+      const mIdx = Math.max(0, Math.min(11, Number(mStr) - 1));
+      return `${MONTHS_NOMINATIVE[mIdx]} ${yStr}`;
+    }
+
+    function formatPercentHundredths(val) {
+      const rounded = Math.round(val * 100) / 100;
+      return rounded.toFixed(2).replace(/\.?0+$/, '');
+    }
 
     function setFinancePeriod(period) {
+      if (period === 'months' && !isPro) {
+        openPaywall();
+        return;
+      }
       financePeriod = period;
       document.querySelectorAll('.fin-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.period === period);
       });
+      const navEl = document.getElementById('fin-month-nav');
+      if (navEl) navEl.style.display = period === 'all' ? 'none' : 'flex';
       renderFinance();
+    }
+
+    let activeFinanceBalanceTab = null;
+
+    function getFinanceAccordionState() {
+      try {
+        return JSON.parse(localStorage.getItem('tutor_fin_accordions') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function isFinanceAccordionOpen(key, defaultOpen = false) {
+      const st = getFinanceAccordionState();
+      return st[key] !== undefined ? Boolean(st[key]) : defaultOpen;
+    }
+
+    function toggleFinanceAccordion(key, defaultOpen = false) {
+      const st = getFinanceAccordionState();
+      const nextVal = !isFinanceAccordionOpen(key, defaultOpen);
+      st[key] = nextVal;
+      localStorage.setItem('tutor_fin_accordions', JSON.stringify(st));
+      const cardEl = document.getElementById(`fin-acc-${key}`);
+      if (cardEl) cardEl.classList.toggle('open', nextVal);
+    }
+
+    function setFinanceTaxRate(rate) {
+      const numRate = Number(rate || 0);
+      if (numRate > 0 && !isPro) {
+        openPaywall();
+        return;
+      }
+      financeTaxRate = numRate;
+      localStorage.setItem('tutor_tax_rate', String(financeTaxRate));
+      renderFinance();
+    }
+
+    function toggleForecastNote(event) {
+      if (event) event.stopPropagation();
+      const noteEl = document.getElementById('fin-forecast-note');
+      if (noteEl) noteEl.classList.toggle('open');
+    }
+
+    function toggleFinanceMonthMenu(event) {
+      event.stopPropagation();
+      if (financePeriod !== 'weeks') return;
+      const wrap = document.getElementById('fin-month-select-wrap');
+      if (!wrap) return;
+      const wasOpen = wrap.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open, .fin-month-select-wrap.open').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) wrap.classList.add('open');
+    }
+
+    function selectFinanceMonth(pref) {
+      const now = new Date();
+      const curPref = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      if (pref !== curPref && !isPro) {
+        document.getElementById('fin-month-select-wrap')?.classList.remove('open');
+        openPaywall();
+        return;
+      }
+      selectedFinanceMonthPref = pref;
+      document.getElementById('fin-month-select-wrap')?.classList.remove('open');
+      renderFinance();
+    }
+
+    function shiftFinancePeriod(delta) {
+      if (financePeriod === 'weeks') {
+        if (!availableFinanceMonths.length) return;
+        const curIdx = availableFinanceMonths.indexOf(selectedFinanceMonthPref);
+        const nextIdx = curIdx + delta;
+        if (nextIdx >= 0 && nextIdx < availableFinanceMonths.length) {
+          selectFinanceMonth(availableFinanceMonths[nextIdx]);
+        }
+      } else if (financePeriod === 'months') {
+        if (!isPro) {
+          openPaywall();
+          return;
+        }
+        const curIdx = availableFinanceYears.indexOf(selectedFinanceYear);
+        const nextIdx = curIdx + delta;
+        if (nextIdx >= 0 && nextIdx < availableFinanceYears.length) {
+          selectedFinanceYear = availableFinanceYears[nextIdx];
+          renderFinance();
+        }
+      }
+    }
+
+    function toggleFinanceBalanceTab(tabName) {
+      activeFinanceBalanceTab = activeFinanceBalanceTab === tabName ? null : tabName;
+      renderFinance();
+    }
+
+    async function exportFinanceCSV() {
+      if (!isPro) {
+        openPaywall();
+        return;
+      }
+      const [students, lessons] = await Promise.all([dbGetAll('students'), dbGetAll('lessons')]);
+      const studentMap = Object.fromEntries(students.map(s => [s.id, s]));
+
+      const targetLessons = lessons
+        .filter(l => {
+          if (l.status !== 'completed' && l.status !== 'canceled') return false;
+          if (financePeriod === 'weeks') return l.date.startsWith(selectedFinanceMonthPref);
+          if (financePeriod === 'months') return l.date.startsWith(String(selectedFinanceYear));
+          return true;
+        })
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      if (targetLessons.length === 0) {
+        showToast('За выбранный период нет проведённых или отменённых уроков');
+        return;
+      }
+
+      const statusNames = { completed: 'Проведен', canceled: 'Отменен' };
+      const rows = [['Дата', 'Время', 'Ученик', 'Предмет', 'Статус', 'Стоимость (₽)']];
+
+      targetLessons.forEach(l => {
+        const isGuest = l.studentId === '__guest__';
+        const st = isGuest ? null : studentMap[l.studentId];
+        const subjInfo = st ? getStudentSubjectInfo(st, l.subjectId || '') : null;
+        const name = isGuest ? (l.guestName || 'Разовый ученик') : (st ? st.name : 'Удалённый ученик');
+        const subj = isGuest ? 'Разовый урок' : ((subjInfo?.subject || '').trim() || 'Основной предмет');
+        const status = statusNames[l.status] || l.status;
+        const price = l.status === 'completed' ? Number(l.price || 0) : 0;
+        rows.push([l.date, l.time, name, subj, status, String(price)]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const suffix = financePeriod === 'all' ? 'all_time' : selectedFinanceMonthPref;
+      a.href = url;
+      a.download = `tutor_finance_${suffix}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Отчёт CSV скачан');
     }
 
     async function renderFinance() {
@@ -7707,12 +8747,65 @@
       const year = now.getFullYear();
       const month = now.getMonth();
       const currentMonthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-      const prevDate = new Date(year, month - 1, 1);
-      const prevMonthPrefix = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+      const monthSet = new Set([currentMonthPrefix]);
+      const yearSet = new Set([year]);
+      lessons.forEach(l => {
+        if (l.date && l.date.length >= 7) {
+          monthSet.add(l.date.slice(0, 7));
+          yearSet.add(Number(l.date.slice(0, 4)));
+        }
+      });
+      availableFinanceMonths = Array.from(monthSet).sort();
+      availableFinanceYears = Array.from(yearSet).sort((a, b) => a - b);
+
+      if (!selectedFinanceMonthPref || !monthSet.has(selectedFinanceMonthPref)) {
+        selectedFinanceMonthPref = currentMonthPrefix;
+      }
+      if (!yearSet.has(selectedFinanceYear)) {
+        selectedFinanceYear = year;
+      }
+
+      const prevBtn = document.getElementById('fin-prev-month-btn');
+      const nextBtn = document.getElementById('fin-next-month-btn');
+      const monthLabelEl = document.getElementById('fin-selected-month-label');
+      const monthMenuEl = document.getElementById('fin-month-menu');
+      const chevronEl = document.getElementById('fin-period-chevron');
+
+      if (financePeriod === 'weeks') {
+        const curMonthIdx = availableFinanceMonths.indexOf(selectedFinanceMonthPref);
+        if (prevBtn) prevBtn.disabled = curMonthIdx <= 0;
+        if (nextBtn) nextBtn.disabled = curMonthIdx >= availableFinanceMonths.length - 1;
+        if (monthLabelEl) monthLabelEl.textContent = formatMonthPrefLabel(selectedFinanceMonthPref);
+        if (chevronEl) chevronEl.style.display = 'inline';
+        if (monthMenuEl) {
+          monthMenuEl.innerHTML = [...availableFinanceMonths].reverse().map(pref => {
+            const isSel = pref === selectedFinanceMonthPref;
+            const lockTag = (!isPro && pref !== currentMonthPrefix) ? '<span class="pro-tag">PRO</span>' : '';
+            return `
+              <button type="button" class="custom-select-option ${isSel ? 'selected' : ''}" onclick="selectFinanceMonth('${pref}')">
+                <span>${formatMonthPrefLabel(pref)}${pref === currentMonthPrefix ? ' (текущий)' : ''}${lockTag}</span>
+                <span class="custom-select-check">${isSel ? '✓' : ''}</span>
+              </button>
+            `;
+          }).join('');
+        }
+      } else if (financePeriod === 'months') {
+        const curYearIdx = availableFinanceYears.indexOf(selectedFinanceYear);
+        if (prevBtn) prevBtn.disabled = curYearIdx <= 0;
+        if (nextBtn) nextBtn.disabled = curYearIdx >= availableFinanceYears.length - 1;
+        if (monthLabelEl) monthLabelEl.textContent = `${selectedFinanceYear} год`;
+        if (chevronEl) chevronEl.style.display = 'none';
+      }
+
+      const [selYear, selMonthNum] = selectedFinanceMonthPref.split('-').map(Number);
+      const prevOfSelectedDate = new Date(selYear, selMonthNum - 2, 1);
+      const prevOfSelectedPref = `${prevOfSelectedDate.getFullYear()}-${String(prevOfSelectedDate.getMonth() + 1).padStart(2, '0')}`;
+      const isSelectedCurrentMonth = selectedFinanceMonthPref === currentMonthPrefix;
 
       const matchPeriod = (dateStr) => {
-        if (financePeriod === 'current') return dateStr.startsWith(currentMonthPrefix);
-        if (financePeriod === 'prev') return dateStr.startsWith(prevMonthPrefix);
+        if (financePeriod === 'weeks') return dateStr.startsWith(selectedFinanceMonthPref);
+        if (financePeriod === 'months') return dateStr.startsWith(String(selectedFinanceYear));
         return true;
       };
 
@@ -7721,6 +8814,7 @@
 
       let totalMinutes = 0;
       const studentStats = {};
+      const subjectStats = {};
       completedInPeriod.forEach(l => {
         const st = studentMap[l.studentId];
         const subjInfo = st ? getStudentSubjectInfo(st, l.subjectId || '') : null;
@@ -7730,166 +8824,424 @@
         if (!studentStats[key]) studentStats[key] = { name: title, count: 0, total: 0 };
         studentStats[key].count += 1;
         studentStats[key].total += Number(l.price || 0);
+
+        const subjLabel = l.studentId === '__guest__'
+          ? 'Разовые занятия'
+          : ((subjInfo?.subject || '').trim() || 'Основной предмет');
+        if (!subjectStats[subjLabel]) subjectStats[subjLabel] = { name: subjLabel, count: 0, total: 0 };
+        subjectStats[subjLabel].count += 1;
+        subjectStats[subjLabel].total += Number(l.price || 0);
       });
 
-      const canceledCount = lessons.filter(l => (l.status === 'canceled' || l.status === 'rescheduled') && matchPeriod(l.date)).length;
-      const scheduledCount = lessons.filter(l.status === 'scheduled' && matchPeriod(l.date)).length;
+      const canceledCount = lessons.filter(l => l.status === 'canceled' && matchPeriod(l.date)).length;
+      const scheduledCount = lessons.filter(l => l.status === 'scheduled' && matchPeriod(l.date)).length;
 
-      let secondBoxValue = earned;
-      if (financePeriod === 'current') {
-        document.getElementById('stat-earned-label').textContent = 'Заработано за месяц';
-        document.getElementById('stat-forecast-label').textContent = 'Прогноз до конца мес.';
-        let forecastAdditional = 0;
-        const lastDay = new Date(year, month + 1, 0).getDate();
-        for (let d = now.getDate(); d <= lastDay; d++) {
-          const iterDate = new Date(year, month, d);
-          const iso = formatDateISO(iterDate);
-          const dow = iterDate.getDay();
-          const dayLessons = lessons.filter(l => l.date === iso);
-          for (const l of dayLessons) {
-            if (l.status === 'scheduled') {
-              if (l.studentId === '__guest__') {
-                forecastAdditional += Number(l.guestPrice || l.price || 0);
-              } else if (studentMap[l.studentId]) {
-                const subjInfo = getStudentSubjectInfo(studentMap[l.studentId], l.subjectId || '');
-                forecastAdditional += Number(subjInfo?.price || 0);
+      const deltaPill = document.getElementById('stat-delta-pill');
+      const forecastWrap = document.getElementById('fin-forecast-wrap');
+      const forecastFill = document.getElementById('stat-forecast-fill');
+      const forecastNoteEl = document.getElementById('fin-forecast-note');
+
+      if (financePeriod === 'weeks') {
+        document.getElementById('stat-earned-label').textContent = isSelectedCurrentMonth
+          ? 'Заработано за месяц'
+          : `Заработано (${formatMonthPrefLabel(selectedFinanceMonthPref)})`;
+
+        const prevEarned = lessons
+          .filter(l => l.status === 'completed' && l.date.startsWith(prevOfSelectedPref))
+          .reduce((sum, l) => sum + Number(l.price || 0), 0);
+
+        if (deltaPill) {
+          if (prevEarned > 0) {
+            const rawDiffPct = ((earned - prevEarned) / prevEarned) * 100;
+            const formattedPct = formatPercentHundredths(rawDiffPct);
+            const numPct = Number(formattedPct);
+            deltaPill.style.display = 'inline-block';
+            deltaPill.className = `fin-delta-pill ${numPct > 0 ? 'fin-delta-up' : (numPct < 0 ? 'fin-delta-down' : 'fin-delta-flat')}`;
+            deltaPill.textContent = `${numPct > 0 ? '+' : ''}${formattedPct}% к прошл. мес.`;
+          } else {
+            deltaPill.style.display = 'none';
+          }
+        }
+
+        if (isSelectedCurrentMonth) {
+          let forecastAdditional = 0;
+          let plannedLessonsLeft = 0;
+          const lastDay = new Date(year, month + 1, 0).getDate();
+          for (let d = now.getDate(); d <= lastDay; d++) {
+            const iterDate = new Date(year, month, d);
+            const iso = formatDateISO(iterDate);
+            const dayLessons = lessons.filter(l => l.date === iso);
+            for (const l of dayLessons) {
+              if (l.status === 'scheduled') {
+                plannedLessonsLeft += 1;
+                if (l.studentId === '__guest__') {
+                  forecastAdditional += Number(l.guestPrice || l.price || 0);
+                } else if (studentMap[l.studentId]) {
+                  const subjInfo = getStudentSubjectInfo(studentMap[l.studentId], l.subjectId || '');
+                  forecastAdditional += Number(subjInfo?.price || 0);
+                }
               }
             }
+            slots.filter(s => isSlotActiveOnDate(s, iterDate)).forEach(sl => {
+              if (!dayLessons.some(l => l.slotId === sl.id) && studentMap[sl.studentId]) {
+                plannedLessonsLeft += 1;
+                const subjInfo = getStudentSubjectInfo(studentMap[sl.studentId], sl.subjectId || '');
+                forecastAdditional += Number(subjInfo?.price || 0);
+              }
+            });
           }
-          slots.filter(s => isSlotActiveOnDate(s, iterDate)).forEach(sl => {
-            if (!dayLessons.some(l => l.slotId === sl.id) && studentMap[sl.studentId]) {
-              const subjInfo = getStudentSubjectInfo(studentMap[sl.studentId], sl.subjectId || '');
-              forecastAdditional += Number(subjInfo?.price || 0);
-            }
-          });
+          const totalForecast = earned + forecastAdditional;
+          const progressPct = totalForecast > 0 ? Math.min(100, Math.round((earned / totalForecast) * 100)) : 0;
+          if (forecastWrap) forecastWrap.style.display = 'block';
+          document.getElementById('stat-forecast-label').textContent = `Прогноз на месяц (${progressPct}% выполнено)`;
+          document.getElementById('stat-forecast').textContent = `${totalForecast.toLocaleString('ru-RU')} ₽`;
+          if (forecastFill) forecastFill.style.width = `${progressPct}%`;
+          if (forecastNoteEl) {
+            forecastNoteEl.innerHTML = `Считается как уже проведённые уроки (<b>${earned.toLocaleString('ru-RU')} ₽</b>) + все занятия «В плане» до конца месяца (<b>${plannedLessonsLeft} ур. на ${forecastAdditional.toLocaleString('ru-RU')} ₽</b>), если не будет отмен и новых записей.`;
+          }
+        } else {
+          if (forecastWrap) forecastWrap.style.display = 'none';
         }
-        secondBoxValue = earned + forecastAdditional;
-      } else if (financePeriod === 'prev') {
-        document.getElementById('stat-earned-label').textContent = 'Заработано за прошл. мес.';
-        document.getElementById('stat-forecast-label').textContent = 'Средний доход в неделю';
-        secondBoxValue = Math.round(earned / 4);
+      } else if (financePeriod === 'months') {
+        document.getElementById('stat-earned-label').textContent = `Заработано за ${selectedFinanceYear} год`;
+        if (deltaPill) deltaPill.style.display = 'none';
+        if (forecastWrap) forecastWrap.style.display = 'none';
       } else {
         document.getElementById('stat-earned-label').textContent = 'Всего заработано';
-        document.getElementById('stat-forecast-label').textContent = 'Всего часов';
-        secondBoxValue = null;
+        if (deltaPill) deltaPill.style.display = 'none';
+        if (forecastWrap) forecastWrap.style.display = 'none';
       }
 
       const avgCheck = completedInPeriod.length > 0 ? Math.round(earned / completedInPeriod.length) : 0;
-      const hoursStr = (totalMinutes / 60).toFixed(1).replace('.0', '');
+      const totalHours = totalMinutes / 60;
+      const hoursStr = totalHours.toFixed(1).replace('.0', '');
+      const hourlyRate = totalHours > 0 ? Math.round(earned / totalHours) : 0;
+      const attendanceTotal = completedInPeriod.length + canceledCount;
+      const attendancePct = attendanceTotal > 0 ? Math.round((completedInPeriod.length / attendanceTotal) * 100) : 100;
+
+      const effectiveTaxRate = isPro ? financeTaxRate : 0;
+      const taxAmount = Math.round(earned * (effectiveTaxRate / 100));
+      const netIncome = Math.max(0, earned - taxAmount);
 
       document.getElementById('stat-earned').textContent = `${earned.toLocaleString('ru-RU')} ₽`;
-      document.getElementById('stat-forecast').textContent = secondBoxValue === null ? `${hoursStr} ч` : `${secondBoxValue.toLocaleString('ru-RU')} ₽`;
+      const netRowEl = document.getElementById('stat-net-income-row');
+      if (netRowEl) {
+        if (effectiveTaxRate > 0) {
+          netRowEl.style.display = 'flex';
+          netRowEl.innerHTML = `
+            <span>Чистыми после налога ${effectiveTaxRate}%:</span>
+            <strong style="color:var(--green);">${netIncome.toLocaleString('ru-RU')} ₽ <span style="font-weight:500; color:var(--hint-color);">(−${taxAmount.toLocaleString('ru-RU')} ₽)</span></strong>
+          `;
+        } else {
+          netRowEl.style.display = 'none';
+        }
+      }
+
       document.getElementById('stat-lessons-count').textContent = `${completedInPeriod.length} ур.`;
       document.getElementById('stat-hours-sub').textContent = `${hoursStr} ч практики`;
       document.getElementById('stat-avg').textContent = `${avgCheck.toLocaleString('ru-RU')} ₽`;
-      document.getElementById('stat-cancel-sub').textContent = `Отмен/переносов: ${canceledCount}`;
+      document.getElementById('stat-hourly-sub').textContent = `${hourlyRate.toLocaleString('ru-RU')} ₽ / час`;
+      document.getElementById('stat-attendance-pct').textContent = `${attendancePct}%`;
+      document.getElementById('stat-cancel-sub').textContent = `Отмен: ${canceledCount}`;
 
-      renderFinanceChartsAndTop(lessons, year, month, currentMonthPrefix, prevMonthPrefix, completedInPeriod.length, canceledCount, scheduledCount, studentStats);
+      let totalDebtRub = 0;
+      let totalDebtLessons = 0;
+      let totalAdvanceRub = 0;
+      let totalAdvanceLessons = 0;
+      const strictDebtList = [];
+      const advanceList = [];
 
-      const debtorEntries = [];
       students.forEach(s => {
         const subjs = normalizeStudentSubjects(s);
         subjs.forEach((subjItem, idx) => {
           const bal = Number(subjItem.balance ?? 0);
+          const price = Number(subjItem.price || 0);
+          const subjTitle = (subjItem.subject || '').trim() || (subjs.length > 1 ? `Предмет ${idx + 1}` : '');
           if (bal < 0) {
-            debtorEntries.push({
+            const sumRub = Math.abs(bal) * price;
+            totalDebtLessons += Math.abs(bal);
+            totalDebtRub += sumRub;
+            strictDebtList.push({
               studentId: s.id,
               studentName: s.name,
               subjectId: subjItem.id,
-              subjectName: (subjItem.subject || '').trim() || (subjs.length > 1 ? `Предмет ${idx + 1}` : ''),
-              balance: bal,
-              price: Number(subjItem.price || 0)
+              subjectName: subjTitle,
+              lessons: Math.abs(bal),
+              sumRub
             });
+          } else if (bal > 0) {
+            const sumRub = bal * price;
+            totalAdvanceLessons += bal;
+            totalAdvanceRub += sumRub;
+            advanceList.push({ studentName: s.name, subjectName: subjTitle, lessons: bal, sumRub });
           }
         });
       });
 
-      const debtorsEl = document.getElementById('debtors-list');
-      if (debtorEntries.length === 0) {
-        debtorsEl.innerHTML = `<div class="card-subtitle">Должников нет — просроченных неоплаченных уроков нет 🎉</div>`;
-      } else {
-        debtorsEl.innerHTML = debtorEntries.map(d => {
-          const subjTag = d.subjectName ? ` <span style="color:var(--button-color); font-weight:500;">• ${d.subjectName}</span>` : '';
-          const label = `Долг: ${Math.abs(d.balance)} ур. (${(Math.abs(d.balance) * d.price).toLocaleString('ru-RU')} ₽)`;
-          return `
-            <div class="debtor-row">
-              <div>
-                <div style="font-weight:600; font-size:14px;">${d.studentName}${subjTag}</div>
-                <div style="font-size:12px; color:var(--red);">${label}</div>
-              </div>
-              <button class="btn btn-sm btn-outline" style="width:auto;" onclick="sendPaymentReminder('${d.studentId}', '${d.subjectId}')">Напомнить</button>
+      const balOverviewWrap = document.getElementById('fin-balance-overview-wrap');
+      if (balOverviewWrap) {
+        balOverviewWrap.innerHTML = `
+          <div class="fin-balance-overview">
+            <div class="fin-bal-card is-clickable ${activeFinanceBalanceTab === 'debt' ? 'active' : ''}" onclick="toggleFinanceBalanceTab('debt')">
+              <div class="fin-bal-label" style="display:flex; justify-content:space-between;"><span>Нам должны</span><span>▾</span></div>
+              <div class="fin-bal-val" style="color:${totalDebtRub > 0 ? 'var(--red)' : 'var(--text-color)'};">${totalDebtRub.toLocaleString('ru-RU')} ₽</div>
+              <div class="fin-bal-sub">${totalDebtLessons > 0 ? `${totalDebtLessons} неоплач. ур.` : 'Долгов нет'}</div>
             </div>
-          `;
-        }).join('');
+            <div class="fin-bal-card is-clickable ${activeFinanceBalanceTab === 'advance' ? 'active' : ''}" onclick="toggleFinanceBalanceTab('advance')">
+              <div class="fin-bal-label" style="display:flex; justify-content:space-between;"><span>Авансы на балансе</span><span>▾</span></div>
+              <div class="fin-bal-val" style="color:${totalAdvanceRub > 0 ? 'var(--green)' : 'var(--text-color)'};">${totalAdvanceRub.toLocaleString('ru-RU')} ₽</div>
+              <div class="fin-bal-sub">${totalAdvanceLessons > 0 ? `${totalAdvanceLessons} предоплач. ур.` : 'Нет предоплат'}</div>
+            </div>
+          </div>
+        `;
       }
-    }
 
-    function renderFinanceChartsAndTop(lessons, year, month, curPref, prevPref, compCount, cancCount, schedCount, studentStats) {
-      let bars = [];
-      let chartTitle = 'Доход по неделям';
-      if (financePeriod === 'current' || financePeriod === 'prev') {
-        const targetPref = financePeriod === 'current' ? curPref : prevPref;
-        bars = [
-          { label: '1–7', sum: 0 }, { label: '8–14', sum: 0 },
-          { label: '15–21', sum: 0 }, { label: '22–28', sum: 0 }, { label: '29+', sum: 0 }
-        ];
-        lessons.forEach(l => {
-          if (l.status === 'completed' && l.date.startsWith(targetPref)) {
-            const idx = Math.min(4, Math.floor((Number(l.date.split('-')[2]) - 1) / 7));
-            bars[idx].sum += Number(l.price || 0);
-          }
-        });
-      } else {
-        chartTitle = 'Динамика за 6 месяцев';
-        const mNames = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
-        for (let i = 5; i >= 0; i--) {
-          const d = new Date(year, month - i, 1);
-          const pref = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          const sum = lessons.filter(l => l.status === 'completed' && l.date.startsWith(pref)).reduce((a, l) => a + Number(l.price || 0), 0);
-          bars.push({ label: mNames[d.getMonth()], sum });
+      const balDetailWrap = document.getElementById('fin-balance-detail-wrap');
+      if (balDetailWrap) {
+        if (activeFinanceBalanceTab === 'debt') {
+          const itemsHtml = strictDebtList.length > 0
+            ? strictDebtList.map(x => `
+                <div class="debtor-row">
+                  <div>
+                    <div style="font-weight:600; font-size:14px;">${escapeHtml(x.studentName)}${x.subjectName ? ` <span style="color:var(--button-color); font-weight:500;">• ${escapeHtml(x.subjectName)}</span>` : ''}</div>
+                    <div style="font-size:12px; color:var(--red);">Долг: ${x.lessons} ур. (${x.sumRub.toLocaleString('ru-RU')} ₽)</div>
+                  </div>
+                  <button class="btn btn-sm btn-outline" style="width:auto;" onclick="sendPaymentReminder('${x.studentId}', '${x.subjectId}')">${svgIcon('bell', 13)} Напомнить</button>
+                </div>
+              `).join('')
+            : `<div style="font-size:13px; color:var(--hint-color);">Долгов нет — все занятия оплачены</div>`;
+          balDetailWrap.innerHTML = `<div class="card"><div class="card-title" style="font-size:14px; margin-bottom:6px;">Должники (${strictDebtList.length})</div>${itemsHtml}</div>`;
+        } else if (activeFinanceBalanceTab === 'advance') {
+          const itemsHtml = advanceList.length > 0
+            ? advanceList.map(x => `<div class="debtor-row"><span><b>${escapeHtml(x.studentName)}</b>${x.subjectName ? ` • ${escapeHtml(x.subjectName)}` : ''} (${x.lessons} ур.)</span><strong style="color:var(--green);">${x.sumRub.toLocaleString('ru-RU')} ₽</strong></div>`).join('')
+            : `<div style="font-size:13px; color:var(--hint-color);">Предоплаченных уроков пока нет</div>`;
+          balDetailWrap.innerHTML = `<div class="card"><div class="card-title" style="font-size:14px; margin-bottom:6px;">Предоплаченные занятия</div>${itemsHtml}</div>`;
+        } else {
+          balDetailWrap.innerHTML = '';
         }
       }
 
+      const taxWrap = document.getElementById('fin-tax-card-wrap');
+      if (taxWrap) {
+        const taxAccOpen = isFinanceAccordionOpen('tax', false);
+        const proBadge = !isPro ? '<span class="pro-tag">PRO</span>' : '';
+        const taxSubtitle = effectiveTaxRate === 0
+          ? 'Ставка: без налога (нажмите, чтобы выбрать)'
+          : `Ставка ${effectiveTaxRate}% • Налог: −${taxAmount.toLocaleString('ru-RU')} ₽ • Чистыми: ${netIncome.toLocaleString('ru-RU')} ₽`;
+        taxWrap.innerHTML = `
+          <div class="card fin-acc-card ${taxAccOpen ? 'open' : ''}" id="fin-acc-tax">
+            <div class="fin-acc-header" onclick="toggleFinanceAccordion('tax', false)">
+              <div style="min-width:0;">
+                <div class="card-title" style="font-size:14px;">Учёт налога (НПД / ИП)${proBadge}</div>
+                <div style="font-size:12px; color:var(--hint-color); margin-top:2px;">${taxSubtitle}</div>
+              </div>
+              <span class="fin-acc-chevron">▾</span>
+            </div>
+            <div class="fin-acc-body">
+              <div class="fin-tax-chips" style="margin-top:0;">
+                <button type="button" class="fin-tax-btn ${effectiveTaxRate === 0 ? 'active' : ''}" onclick="setFinanceTaxRate(0)">Без налога</button>
+                <button type="button" class="fin-tax-btn ${effectiveTaxRate === 4 ? 'active' : ''}" onclick="setFinanceTaxRate(4)">4% (физлица)</button>
+                <button type="button" class="fin-tax-btn ${effectiveTaxRate === 6 ? 'active' : ''}" onclick="setFinanceTaxRate(6)">6% (юрлица)</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderFinanceChartsAndTop(lessons, year, month, selectedFinanceMonthPref, selectedFinanceYear, isSelectedCurrentMonth, completedInPeriod.length, canceledCount, scheduledCount, studentStats, subjectStats);
+    }
+
+    let cachedChartBars = [];
+    let selectedStatBarIdx = null;
+
+    function selectStatBar(idx) {
+      const detailEl = document.getElementById('stat-bar-detail');
+      if (!detailEl || !cachedChartBars[idx]) return;
+
+      if (selectedStatBarIdx === idx) {
+        selectedStatBarIdx = null;
+        detailEl.classList.remove('open');
+        document.querySelectorAll('.stat-bar-col').forEach(el => el.classList.remove('active'));
+        return;
+      }
+
+      selectedStatBarIdx = idx;
+      document.querySelectorAll('.stat-bar-col').forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+      });
+
+      const item = cachedChartBars[idx];
+      const avg = item.count > 0 ? Math.round(item.sum / item.count) : 0;
+      detailEl.innerHTML = `
+        <div>
+          <div style="font-weight:700; color:var(--text-color);">${item.fullTitle}</div>
+          <div style="font-size:12px; color:var(--hint-color); margin-top:2px;">Проведено: ${item.count} ур. • Средний чек: ${avg.toLocaleString('ru-RU')} ₽</div>
+        </div>
+        <div style="font-weight:800; font-size:15px; color:var(--button-color); white-space:nowrap;">${item.sum.toLocaleString('ru-RU')} ₽</div>
+      `;
+      detailEl.classList.add('open');
+    }
+
+    function renderFinanceChartsAndTop(lessons, year, month, targetMonthPref, targetYear, isCurrentMonth, compCount, cancCount, schedCount, studentStats, subjectStats = {}) {
+      selectedStatBarIdx = null;
+      let bars = [];
+      let chartTitle = 'Разбивка по неделям';
+      const mShort = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+      const mFull = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+      if (financePeriod === 'weeks') {
+        bars = [
+          { label: '1–7', fullTitle: '1–7 числа месяца', sum: 0, count: 0 },
+          { label: '8–14', fullTitle: '8–14 числа месяца', sum: 0, count: 0 },
+          { label: '15–21', fullTitle: '15–21 числа месяца', sum: 0, count: 0 },
+          { label: '22–28', fullTitle: '22–28 числа месяца', sum: 0, count: 0 },
+          { label: '29+', fullTitle: '29–31 числа месяца', sum: 0, count: 0 }
+        ];
+        lessons.forEach(l => {
+          if (l.status === 'completed' && l.date.startsWith(targetMonthPref)) {
+            const idx = Math.min(4, Math.floor((Number(l.date.split('-')[2]) - 1) / 7));
+            bars[idx].sum += Number(l.price || 0);
+            bars[idx].count += 1;
+          }
+        });
+      } else if (financePeriod === 'months') {
+        chartTitle = `Месяцы ${targetYear} года`;
+        for (let m = 0; m < 12; m++) {
+          const pref = `${targetYear}-${String(m + 1).padStart(2, '0')}`;
+          const matched = lessons.filter(l => l.status === 'completed' && l.date.startsWith(pref));
+          const sum = matched.reduce((a, l) => a + Number(l.price || 0), 0);
+          bars.push({ label: mShort[m].slice(0, 1), fullTitle: `${mFull[m]} ${targetYear}`, sum, count: matched.length, compact: true });
+        }
+      } else {
+        chartTitle = 'Динамика по месяцам';
+        const curMonthPref = `${year}-${String(month + 1).padStart(2, '0')}`;
+        const allPrefs = lessons
+          .filter(l => l.date && l.date.length >= 7 && l.date.slice(0, 7) <= curMonthPref)
+          .map(l => l.date.slice(0, 7))
+          .sort();
+
+        const startPref = allPrefs.length > 0 ? allPrefs[0] : curMonthPref;
+        const [startY, startM] = startPref.split('-').map(Number);
+        const startDateObj = new Date(startY, startM - 1, 1);
+        const endDateObj = new Date(year, month, 1);
+        const spansMultipleYears = startDateObj.getFullYear() !== endDateObj.getFullYear();
+
+        const cursor = new Date(startDateObj);
+        while (cursor <= endDateObj) {
+          const cYear = cursor.getFullYear();
+          const cMonth = cursor.getMonth();
+          const pref = `${cYear}-${String(cMonth + 1).padStart(2, '0')}`;
+          const matched = lessons.filter(l => l.status === 'completed' && l.date.startsWith(pref));
+          const sum = matched.reduce((a, l) => a + Number(l.price || 0), 0);
+          const shortLbl = spansMultipleYears
+            ? `${mShort[cMonth]} '${String(cYear).slice(-2)}`
+            : mShort[cMonth];
+          bars.push({
+            label: shortLbl,
+            fullTitle: `${mFull[cMonth]} ${cYear}`,
+            sum,
+            count: matched.length
+          });
+          cursor.setMonth(cursor.getMonth() + 1);
+        }
+      }
+
+      cachedChartBars = bars;
       const maxBar = Math.max(...bars.map(b => b.sum), 1);
-      const totalTracked = compCount + cancCount + (financePeriod === 'current' ? schedCount : 0);
+      const showPlannedBar = financePeriod === 'weeks' && isCurrentMonth;
+      const totalTracked = compCount + cancCount + (showPlannedBar ? schedCount : 0);
       const compPct = totalTracked > 0 ? Math.round((compCount / totalTracked) * 100) : 0;
       const cancPct = totalTracked > 0 ? Math.round((cancCount / totalTracked) * 100) : 0;
       const schedPct = Math.max(0, 100 - compPct - cancPct);
+      const isCompactBars = financePeriod === 'months' && bars.length > 6;
+      const isScrollableBars = financePeriod === 'all' && bars.length > 6;
+      const hintText = isScrollableBars ? 'листайте и нажимайте' : 'нажмите на столбец';
 
       document.getElementById('fin-charts-box').innerHTML = `
-        <div class="card">
-          <div class="card-title" style="margin-bottom: 4px;">${chartTitle}</div>
-          <div class="stat-bars">
-            ${bars.map(b => {
-              const hPct = Math.round((b.sum / maxBar) * 100);
-              const shortVal = b.sum >= 1000 ? `${(b.sum / 1000).toFixed(1).replace('.0', '')}к` : (b.sum > 0 ? b.sum : '');
-              return `<div class="stat-bar-col"><div class="stat-bar-val">${shortVal}</div><div class="stat-bar-fill" style="height:${Math.max(4, hPct)}%; opacity:${b.sum > 0 ? 1 : 0.2};"></div><div class="stat-bar-lbl">${b.label}</div></div>`;
-            }).join('')}
+        <div class="fin-chart-subhead">
+          <span style="font-weight:700; color:var(--text-color);">${chartTitle}</span>
+          <span style="font-size:11px; color:var(--hint-color);">${hintText}</span>
+        </div>
+        <div id="fin-stat-bars-row" class="stat-bars${isScrollableBars ? ' is-scrollable' : ''}" style="${isCompactBars ? 'gap:3px;' : ''}">
+          ${bars.map((b, idx) => {
+            const hPct = Math.round((b.sum / maxBar) * 100);
+            const shortVal = isCompactBars
+              ? (b.sum >= 1000 ? `${Math.round(b.sum / 1000)}к` : (b.sum > 0 ? '•' : ''))
+              : (b.sum >= 1000 ? `${(b.sum / 1000).toFixed(1).replace('.0', '')}к` : (b.sum > 0 ? b.sum : '0'));
+            return `<div class="stat-bar-col" style="${isCompactBars ? 'padding:3px 0;' : ''}" onclick="selectStatBar(${idx})"><div class="stat-bar-val" style="${isCompactBars ? 'font-size:9px;' : ''}">${shortVal}</div><div class="stat-bar-track"><div class="stat-bar-fill" style="height:${b.sum > 0 ? Math.max(6, hPct) : 4}%; opacity:${b.sum > 0 ? 1 : 0.2};"></div></div><div class="stat-bar-lbl">${b.label}</div></div>`;
+          }).join('')}
+        </div>
+        <div id="stat-bar-detail" class="stat-detail-box"></div>
+        ${totalTracked > 0 ? `
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-color);">
+            <div class="status-track">
+              <div style="width:${compPct}%; background:var(--green);"></div>
+              ${showPlannedBar ? `<div style="width:${schedPct}%; background:var(--button-color);"></div>` : ''}
+              <div style="width:${cancPct}%; background:var(--red);"></div>
+            </div>
+            <div class="status-legend">
+              <span><i class="status-dot" style="background:var(--green);"></i>Проведено: ${compCount}</span>
+              ${showPlannedBar ? `<span><i class="status-dot" style="background:var(--button-color);"></i>В плане: ${schedCount}</span>` : ''}
+              <span><i class="status-dot" style="background:var(--red);"></i>Отмена/перенос: ${cancCount}</span>
+            </div>
           </div>
-          ${totalTracked > 0 ? `
-            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-color);">
-              <div class="status-track">
-                <div style="width:${compPct}%; background:var(--green);"></div>
-                ${financePeriod === 'current' ? `<div style="width:${schedPct}%; background:var(--button-color);"></div>` : ''}
-                <div style="width:${cancPct}%; background:var(--red);"></div>
+        ` : ''}
+      `;
+
+      if (isScrollableBars) {
+        const scrollRow = document.getElementById('fin-stat-bars-row');
+        if (scrollRow) {
+          requestAnimationFrame(() => {
+            scrollRow.scrollLeft = scrollRow.scrollWidth;
+          });
+        }
+      }
+
+      const subjList = Object.values(subjectStats).sort((a, b) => b.total - a.total);
+      const subjContainer = document.getElementById('fin-subjects-breakdown');
+      if (subjContainer) {
+        if (subjList.length > 0) {
+          const totalSubjSum = subjList.reduce((s, x) => s + x.total, 0) || 1;
+          const subjAccOpen = isFinanceAccordionOpen('subjects', false);
+          subjContainer.innerHTML = `
+            <div class="card fin-acc-card ${subjAccOpen ? 'open' : ''}" id="fin-acc-subjects">
+              <div class="fin-acc-header" onclick="toggleFinanceAccordion('subjects', false)">
+                <span class="card-title">Структура дохода по предметам</span>
+                <span class="fin-acc-chevron">▾</span>
               </div>
-              <div class="status-legend">
-                <span><i class="status-dot" style="background:var(--green);"></i>Проведено: ${compCount}</span>
-                ${financePeriod === 'current' ? `<span><i class="status-dot" style="background:var(--button-color);"></i>В плане: ${schedCount}</span>` : ''}
-                <span><i class="status-dot" style="background:var(--red);"></i>Отмена/перенос: ${cancCount}</span>
+              <div class="fin-acc-body">
+              ${subjList.map(item => {
+                const sharePct = Math.round((item.total / totalSubjSum) * 100);
+                return `
+                  <div class="top-student-row">
+                    <div class="top-student-head">
+                      <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур. • ${sharePct}%)</span></span>
+                      <span style="font-weight:700; font-variant-numeric:tabular-nums;">${item.total.toLocaleString('ru-RU')} ₽</span>
+                    </div>
+                    <div class="top-student-track"><div class="top-student-fill" style="width:${sharePct}%;"></div></div>
+                  </div>
+                `;
+              }).join('')}
               </div>
             </div>
-          ` : ''}
-        </div>
-      `;
+          `;
+        } else {
+          subjContainer.innerHTML = '';
+        }
+      }
 
       const topList = Object.values(studentStats).sort((a, b) => b.total - a.total).slice(0, 5);
       const topContainer = document.getElementById('fin-top-students');
       if (topList.length > 0) {
         const maxSt = Math.max(...topList.map(x => x.total), 1);
+        const topAccOpen = isFinanceAccordionOpen('top', false);
         topContainer.innerHTML = `
-          <div class="card">
-            <div class="card-title" style="margin-bottom: 10px;">Топ учеников за период</div>
+          <div class="card fin-acc-card ${topAccOpen ? 'open' : ''}" id="fin-acc-top">
+            <div class="fin-acc-header" onclick="toggleFinanceAccordion('top', false)">
+              <span class="card-title">Топ учеников за период</span>
+              <span class="fin-acc-chevron">▾</span>
+            </div>
+            <div class="fin-acc-body">
             ${topList.map(item => `
               <div class="top-student-row">
                 <div class="top-student-head">
@@ -7899,6 +9251,7 @@
                 <div class="top-student-track"><div class="top-student-fill" style="width:${Math.round((item.total / maxSt) * 100)}%;"></div></div>
               </div>
             `).join('')}
+            </div>
           </div>
         `;
       } else {
@@ -7948,6 +9301,14 @@
     function updatePlanUI() {
       const badge = document.getElementById('plan-badge');
       const toggleBtn = document.getElementById('toggle-pro-btn');
+      const csvBadge = document.getElementById('csv-pro-badge');
+      const serviceCard = document.getElementById('fin-acc-service');
+      if (serviceCard) {
+        serviceCard.classList.toggle('open', isFinanceAccordionOpen('service', false));
+      }
+      if (csvBadge) {
+        csvBadge.style.display = isPro ? 'none' : 'inline-flex';
+      }
       if (isPro) {
         badge.textContent = 'Тариф: PRO ★';
         badge.classList.add('pro');
@@ -7968,6 +9329,7 @@
       localStorage.setItem('tutor_is_pro', 'true');
       updatePlanUI();
       closeModal('modal-paywall');
+      renderFinance();
       showToast('Тариф PRO активирован!');
     }
 
@@ -7975,10 +9337,12 @@
       isPro = !isPro;
       localStorage.setItem('tutor_is_pro', String(isPro));
       updatePlanUI();
+      renderFinance();
       showToast(isPro ? 'Включен режим PRO' : 'Включен режим Free (лимит 3 ученика)');
     }
 
     async function renderAll() {
+      invalidateScheduleConflictCache();
       updatePlanUI();
       document.getElementById('extra-date').value = formatDateISO(selectedDate);
       await renderStudents();
