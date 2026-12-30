@@ -3881,6 +3881,11 @@
     let tg = null;
     function initTelegramWebApp() {
       try {
+        if (window.TelegramWebviewProxy && typeof window.TelegramWebviewProxy.postEvent === 'function') {
+          window.TelegramWebviewProxy.postEvent('web_app_ready', '');
+          window.TelegramWebviewProxy.postEvent('web_app_expand', '');
+          window.TelegramWebviewProxy.postEvent('web_app_setup_swipe_behavior', JSON.stringify({ allow_vertical_swipe: false }));
+        }
         tg = window.Telegram?.WebApp;
         if (tg) {
           tg.ready();
@@ -3888,15 +3893,13 @@
           if (typeof tg.disableVerticalSwipes === 'function') {
             tg.disableVerticalSwipes();
           }
-          if (window.TelegramWebviewProxy && typeof window.TelegramWebviewProxy.postEvent === 'function') {
-            window.TelegramWebviewProxy.postEvent('web_app_setup_swipe_behavior', JSON.stringify({ allow_vertical_swipe: false }));
-          }
           const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
           syncTelegramThemeColors(curTheme);
         }
       } catch (e) {}
     }
     initTelegramWebApp();
+    document.addEventListener('DOMContentLoaded', initTelegramWebApp);
     window.addEventListener('load', initTelegramWebApp);
 
     let isPro = localStorage.getItem('tutor_is_pro') === 'true';
