@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" id="meta-theme-color" content="#f7f6f2" />
   <title>Помощник репетитора — v2 (Часть 1)</title>
   <script>
     if (window.TelegramWebviewProxy || navigator.userAgent.includes('Telegram') || location.hash.includes('tgWebAppData') || location.search.includes('tgWebAppData')) {
@@ -10746,13 +10747,27 @@
       const bgHex = mode === 'dark' ? '#090d16' : '#f7f6f2';
       document.documentElement.classList.toggle('theme-dark', mode === 'dark');
       document.documentElement.style.backgroundColor = bgHex;
-      try {
-        const webapp = tg || window.Telegram?.WebApp;
-        if (webapp) {
-          if (typeof webapp.setBackgroundColor === 'function') webapp.setBackgroundColor(bgHex);
-          if (typeof webapp.setHeaderColor === 'function') webapp.setHeaderColor(bgHex);
-        }
-      } catch (e) {}
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', bgHex);
+
+      const applyNativeColors = () => {
+        try {
+          if (window.TelegramWebviewProxy && typeof window.TelegramWebviewProxy.postEvent === 'function') {
+            window.TelegramWebviewProxy.postEvent('web_app_set_header_color', JSON.stringify({ color: bgHex }));
+            window.TelegramWebviewProxy.postEvent('web_app_set_background_color', JSON.stringify({ color: bgHex }));
+          }
+          const webapp = tg || window.Telegram?.WebApp;
+          if (webapp) {
+            if (typeof webapp.setHeaderColor === 'function') webapp.setHeaderColor(bgHex);
+            if (typeof webapp.setBackgroundColor === 'function') webapp.setBackgroundColor(bgHex);
+            if (typeof webapp.setBottomBarColor === 'function') webapp.setBottomBarColor(bgHex);
+          }
+        } catch (e) {}
+      };
+
+      applyNativeColors();
+      setTimeout(applyNativeColors, 120);
+      setTimeout(applyNativeColors, 450);
     }
 
     function applyTheme(mode) {
