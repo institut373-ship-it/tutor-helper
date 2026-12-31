@@ -469,6 +469,12 @@
       border: 1px solid rgba(181, 56, 56, 0.16);
       color: var(--red);
     }
+    .btn-soft-accent {
+      background: var(--button-soft);
+      border: 1.5px solid var(--button-soft-border);
+      color: var(--button-color);
+      font-weight: 700;
+    }
 
     .btn-row {
       display: grid;
@@ -860,6 +866,200 @@
       background: var(--button-soft);
       color: var(--button-color);
       font-weight: 700;
+    }
+
+    .trial-lesson-toggle {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .trial-lesson-toggle.active {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .trial-lesson-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .trial-lesson-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      color: var(--button-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .trial-lesson-toggle.active .trial-lesson-icon {
+      background: var(--green-solid);
+      border-color: var(--green-solid);
+      color: #ffffff;
+    }
+
+    .trial-lesson-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-color);
+    }
+
+    .trial-lesson-sub {
+      font-size: 11.5px;
+      color: var(--hint-color);
+      margin-top: 1px;
+    }
+
+    .trial-lesson-toggle.active .trial-lesson-sub {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .trial-switch-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--border-color);
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease;
+    }
+
+    .trial-lesson-toggle.active .trial-switch-track {
+      background: var(--green-solid);
+    }
+
+    .trial-switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s ease;
+    }
+
+    .trial-lesson-toggle.active .trial-switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .price-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .price-input-wrap input {
+      width: 100%;
+    }
+
+    input.is-trial-locked {
+      opacity: 0.95;
+      background: var(--surface-soft) !important;
+      color: var(--green) !important;
+      font-weight: 800;
+      padding-right: 138px !important;
+    }
+
+    .trial-price-overlay {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .trial-price-struck {
+      color: var(--hint-color);
+      text-decoration: line-through;
+      font-weight: 600;
+    }
+
+    .trial-price-zero-pill {
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    .slot-profile-jump-card {
+      background: var(--button-soft);
+      border: 1.5px solid var(--button-soft-border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slot-profile-jump-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .slot-profile-jump-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .slot-profile-jump-sub {
+      font-size: 12px;
+      color: var(--hint-color);
+      margin-top: 2px;
+    }
+
+    .slot-profile-jump-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--button-soft-border);
+      background: var(--secondary-bg);
+      color: var(--button-color);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .slot-profile-jump-btn:active {
+      opacity: 0.78;
     }
 
     .group-member-card {
@@ -3411,7 +3611,10 @@
           <div class="form-group">
             <label>Стоимость 1 занятия (₽) *</label>
             <div class="subject-input-row">
-              <input type="number" id="st-price" placeholder="Напишите стоимость..." oninput="onActiveSubjectFieldChange()" />
+              <div class="price-input-wrap">
+                <input type="number" id="st-price" placeholder="Напишите стоимость..." oninput="onActiveSubjectFieldChange()" />
+                <span class="trial-price-overlay" id="trial-price-overlay" style="display:none;"></span>
+              </div>
               <button type="button" id="btn-save-price-tpl" class="btn-save-template" onclick="saveCurrentPriceAsTemplate()" title="Сохранить цену в шаблоны">+ В шаблон</button>
             </div>
             <div class="subject-tpl-dropdown" id="price-tpl-dropdown">
@@ -3468,7 +3671,7 @@
       </div>
 
       <button class="btn" onclick="saveStudent()">Сохранить ученика</button>
-      <button type="button" class="btn btn-outline" id="btn-save-student-and-schedule" style="margin-top:8px; display:none;" onclick="saveStudent(true)">Сохранить и поставить в расписание</button>
+      <button type="button" class="btn btn-soft-accent" id="btn-save-student-and-schedule" style="margin-top:8px; display:none;" onclick="saveStudent(true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg> Сохранить и поставить в расписание</button>
       <button class="btn btn-red" id="btn-delete-student" style="margin-top:8px; display:none;" onclick="deleteCurrentStudent()">Удалить ученика</button>
     </div>
   </div>
@@ -3492,6 +3695,7 @@
         <button class="modal-close" onclick="requestCloseLessonModal('slot')">✕</button>
       </div>
       <input type="hidden" id="edit-slot-ids" value="" />
+      <div id="slot-edit-profile-banner" class="slot-profile-jump-card" style="display:none;"></div>
       <div class="lesson-format-picker">
         <div class="lesson-format-hint">Выберите формат занятия</div>
         <input type="hidden" id="slot-lesson-format" value="individual" />
@@ -3535,6 +3739,22 @@
           <button type="button" class="lesson-format-btn" id="btn-extra-fmt-grp" onclick="setLessonModalFormat('extra', 'group')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Групповой</button>
         </div>
       </div>
+      <input type="hidden" id="extra-is-trial" value="false" />
+      <button type="button" class="trial-lesson-toggle" id="btn-extra-trial-toggle" onclick="toggleExtraTrialLesson()">
+        <span class="trial-lesson-left">
+          <span class="trial-lesson-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+              <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>
+            </svg>
+          </span>
+          <span>
+            <div class="trial-lesson-title">Пробный урок (бесплатный)</div>
+            <div class="trial-lesson-sub" id="extra-trial-sub">Стоимость 0 ₽, не списывается с баланса</div>
+          </span>
+        </span>
+        <span class="trial-switch-track"><span class="trial-switch-thumb"></span></span>
+      </button>
       <div id="extra-group-section" style="display:none;">
         <div id="extra-group-members"></div>
         <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="addGroupMemberRow('extra')">+ Добавить ученика</button>
@@ -3821,12 +4041,26 @@
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h3 id="group-students-modal-title">👥 Ученики группы</h3>
+          <h3 id="group-students-modal-title" style="display:flex; align-items:center; gap:7px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Ученики группы</h3>
           <div id="group-students-modal-sub" style="font-size:12px; color:var(--hint-color); margin-top:2px;"></div>
         </div>
         <button class="modal-close" onclick="closeModal('modal-group-students')">✕</button>
       </div>
       <div id="group-students-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Выбор ученика группы для связи или напоминания -->
+  <div id="modal-group-action-picker" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-group-action-picker')">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="group-action-picker-title">Выберите ученика</h3>
+          <div id="group-action-picker-sub" style="font-size:12px; color:var(--hint-color); margin-top:2px;"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-group-action-picker')">✕</button>
+      </div>
+      <div id="group-action-picker-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
 
@@ -4217,11 +4451,17 @@
         iconEl.innerHTML = resolveDialogSvg(icon);
         okBtn.className = danger ? 'btn btn-red' : 'btn';
 
+        const refreshHeaderTint = () => {
+          const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
+          syncTelegramThemeColors(curTheme);
+        };
+
         const cleanup = (result) => {
           modal.classList.remove('open');
           okBtn.onclick = null;
           cancelBtn.onclick = null;
           modal.onclick = null;
+          refreshHeaderTint();
           resolve(result);
         };
 
@@ -4232,6 +4472,7 @@
         };
 
         modal.classList.add('open');
+        refreshHeaderTint();
       });
     }
 
@@ -4279,10 +4520,14 @@
     function openModal(id) {
       document.getElementById(id).classList.add('open');
       document.querySelectorAll(`#${id} textarea`).forEach(ta => autoResizeTextarea(ta));
+      const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
+      syncTelegramThemeColors(curTheme);
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
+      const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
+      syncTelegramThemeColors(curTheme);
     }
 
     function getBalanceBadge(balance) {
@@ -4703,17 +4948,20 @@
                 }))
               }) : '';
 
+              const isTrialLesson = Boolean(item.isTrial) || (isGroupUnit && effectiveEntries.some(e => Boolean(e.item.isTrial)));
               const isOneTimeReschedule = Boolean(item.isOneTimeReschedule);
-              const isSingleExtra = !item.slotId && !item.isVirtual && !isOneTimeReschedule;
-              const extraTypePillHtml = isOneTimeReschedule
-                ? `<span class="status-pill status-yellow" style="font-size:11px; padding:2px 7px;">Разовый перенос</span>`
-                : (isSingleExtra
-                  ? `<span class="status-pill status-neutral" style="font-size:11px; padding:2px 7px;">Разовый урок</span>`
-                  : '');
+              const isSingleExtra = !item.slotId && !item.isVirtual && !isOneTimeReschedule && !isTrialLesson;
+              const extraTypePillHtml = isTrialLesson
+                ? `<span class="status-pill status-green" style="font-size:11px; padding:2px 7px;">Пробный • 0 ₽</span>`
+                : (isOneTimeReschedule
+                  ? `<span class="status-pill status-yellow" style="font-size:11px; padding:2px 7px;">Разовый перенос</span>`
+                  : (isSingleExtra
+                    ? `<span class="status-pill status-neutral" style="font-size:11px; padding:2px 7px;">Разовый урок</span>`
+                    : ''));
 
               const badgeHtml = isGroupUnit
                 ? `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;"><span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${svgIcon('users', 13)} ${activeEntries.length} уч.</span>${extraTypePillHtml}</div>`
-                : `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">${isGuest ? getBalanceBadge(0) : renderAgendaBalanceTopUpControl(st.id, subjInfo.id, Number(subjInfo.balance ?? 0), Number(subjInfo.price || 0))}${extraTypePillHtml}</div>`;
+                : `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">${isTrialLesson ? '' : (isGuest ? getBalanceBadge(0) : renderAgendaBalanceTopUpControl(st.id, subjInfo.id, Number(subjInfo.balance ?? 0), Number(subjInfo.price || 0)))}${extraTypePillHtml}</div>`;
 
               const hwText = effectiveEntries.find(e => (e.item.homework || '').trim())?.item.homework || '';
               const hwHtml = hwText
@@ -4784,14 +5032,14 @@
                   ? `cancelGroupLessons('${groupItemsJson}', '${iterISO}', this)`
                   : `cancelLesson('${item.id}', '${item.slotId || ''}', '${st.id}', '${item.time}', '${iterISO}', '${subjInfo.id}', this)`;
 
-                const contactItemHtml = (!isGuest && !isGroupUnit) ? `
-                  <button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); openStudentDirectContact('${st.id}')">${svgIcon('send', 14)} Связаться с учеником</button>
-                ` : '';
-                const remindItemHtml = (!isGuest && !isGroupUnit) ? `
-                  <button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); triggerLessonReminder('${st.id}', '${iterISO}', '${item.time}', '${subjInfo.id}')">${svgIcon('bell', 14)} Напомнить об уроке</button>
-                ` : '';
-                const hasAnyGroupDebtor = isGroupUnit && unit.entries.some(e => Number(e.subjInfo.balance ?? 0) <= 0);
-                const payButtonHtml = (!isGuest && !isGroupUnit && currentBal <= 0)
+                const contactItemHtml = isGroupUnit
+                  ? `<button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); openGroupActionPickerModal('${groupModalKey}', 'contact')">${svgIcon('send', 14)} Связаться с учениками</button>`
+                  : (!isGuest ? `<button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); openStudentDirectContact('${st.id}')">${svgIcon('send', 14)} Связаться с учеником</button>` : '');
+                const remindItemHtml = isGroupUnit
+                  ? `<button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); openGroupActionPickerModal('${groupModalKey}', 'remind')">${svgIcon('bell', 14)} Напомнить об уроке</button>`
+                  : (!isGuest ? `<button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); triggerLessonReminder('${st.id}', '${iterISO}', '${item.time}', '${subjInfo.id}')">${svgIcon('bell', 14)} Напомнить об уроке</button>` : '');
+                const hasAnyGroupDebtor = isGroupUnit && !isTrialLesson && unit.entries.some(e => !e.item.isTrial && Number(e.subjInfo.balance ?? 0) <= 0);
+                const payButtonHtml = (!isGuest && !isGroupUnit && !isTrialLesson && currentBal <= 0)
                   ? `
                     <div class="agenda-pay-subrow">
                       <button type="button" class="btn btn-sm btn-outline" onclick="triggerPaymentReminder('${st.id}', '${subjInfo.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
@@ -4825,9 +5073,11 @@
               const isGroup = isGroupUnit || subjInfo.format === 'group';
               const personIcon = isGroup ? svgIcon('users', 14) : svgIcon('user', 14);
               const formatPillHtml = '';
-              const effectivePrice = isGroupUnit
-                ? activeEntries.reduce((sum, e) => sum + Number(e.subjInfo.price || 0), 0)
-                : Number(subjInfo.price || 0);
+              const effectivePrice = isTrialLesson
+                ? 0
+                : (isGroupUnit
+                  ? activeEntries.reduce((sum, e) => sum + (e.item.isTrial ? 0 : Number(e.subjInfo.price || 0)), 0)
+                  : Number(subjInfo.price || 0));
               const formattedPrice = effectivePrice.toLocaleString('ru-RU');
 
               const studentBlockHtml = isGroupUnit
@@ -4928,7 +5178,7 @@
             ${menuOptions}
             <div style="height:1px; background:var(--border-color); margin:2px 4px;"></div>
             <button type="button" class="st-quick-option" style="color:var(--button-color); font-weight:700;" onclick="openCustomTopUpFromAgenda(event, '${studentId}', '${subjectId}')">
-              <span>Своё</span>
+              <span>Другое</span>
               <span>✎</span>
             </button>
           </div>
@@ -5102,7 +5352,7 @@
         const absenceBtnHtml = data.canToggleAbsence
           ? (isAbsent
             ? `<button type="button" class="btn btn-sm btn-outline" onclick="toggleGroupMemberAbsence('${m.lessonId}', '${m.slotId || ''}', '${m.studentId}', '${m.subjectId}', '${data.dateISO}', '${data.time}', false)">${svgIcon('undo', 14)} Вернуть на урок</button>`
-            : `<button type="button" class="btn btn-sm btn-red" onclick="toggleGroupMemberAbsence('${m.lessonId}', '${m.slotId || ''}', '${m.studentId}', '${m.subjectId}', '${data.dateISO}', '${data.time}', true)">${svgIcon('x', 14)} Отменить для ученика</button>`)
+            : `<button type="button" class="btn btn-sm btn-red" onclick="toggleGroupMemberAbsence('${m.lessonId}', '${m.slotId || ''}', '${m.studentId}', '${m.subjectId}', '${data.dateISO}', '${data.time}', true)">${svgIcon('x', 14)} Не придёт на занятие</button>`)
           : '';
 
         const buttons = [payBtnHtml, absenceBtnHtml].filter(Boolean);
@@ -5125,6 +5375,37 @@
       }).join('');
 
       openModal('modal-group-students');
+    }
+
+    function openGroupActionPickerModal(key, actionType) {
+      const data = groupModalRegistry[key];
+      if (!data) return;
+      const isRemind = actionType === 'remind';
+      document.getElementById('group-action-picker-title').textContent = isRemind
+        ? 'Напомнить об уроке'
+        : 'Связаться с учеником';
+      document.getElementById('group-action-picker-sub').textContent = data.title || '';
+
+      const activeMembers = (data.members || []).filter(m => !m.isAbsent && m.studentId && m.studentId !== '__guest__');
+      const listEl = document.getElementById('group-action-picker-list');
+
+      if (activeMembers.length === 0) {
+        listEl.innerHTML = `<div style="font-size:13px; color:var(--hint-color); text-align:center; padding:12px;">Нет активных учеников в группе</div>`;
+      } else {
+        listEl.innerHTML = activeMembers.map(m => {
+          const iconSvg = isRemind ? svgIcon('bell', 15) : svgIcon('send', 15);
+          const actionCall = isRemind
+            ? `closeModal('modal-group-action-picker'); triggerLessonReminder('${m.studentId}', '${data.dateISO}', '${data.time}', '${m.subjectId || ''}')`
+            : `closeModal('modal-group-action-picker'); openStudentDirectContact('${m.studentId}')`;
+          return `
+            <button type="button" class="btn btn-outline" style="justify-content:flex-start; background:var(--bg-color);" onclick="${actionCall}">
+              <span style="color:var(--button-color); display:inline-flex;">${iconSvg}</span>
+              <span>${escapeHtml(m.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+      openModal('modal-group-action-picker');
     }
 
     function openGroupCompleteModal(itemsJson, dateISO) {
@@ -5226,8 +5507,10 @@
       clearHighlight();
       if (!ok) return;
 
+      const allLessons = await dbGetAll('lessons');
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
+        const existingLesson = allLessons.find(l => l.id === it.lessonId);
         const finalId = it.lessonId.startsWith('virtual_') ? `les_${Date.now()}_${i}` : it.lessonId;
         await dbPut('lessons', {
           id: finalId,
@@ -5237,6 +5520,7 @@
           date: dateISO || formatDateISO(selectedDate),
           time: it.time,
           status: 'canceled',
+          isTrial: Boolean(existingLesson?.isTrial),
           price: 0
         });
       }
@@ -5308,12 +5592,15 @@
           const targetSubj = item.subjectId
             ? (subjList.find(s => s.id === item.subjectId) || subjList[0])
             : subjList[0];
+          const isMemberTrial = Boolean(existingLesson?.isTrial);
           let memberPrice = 0;
           let resolvedSubjId = item.subjectId || '';
           if (targetSubj) {
             resolvedSubjId = targetSubj.id;
-            targetSubj.balance = Number(targetSubj.balance || 0) - 1;
-            memberPrice = Number(targetSubj.price || 0);
+            if (!isMemberTrial) {
+              targetSubj.balance = Number(targetSubj.balance || 0) - 1;
+              memberPrice = Number(targetSubj.price || 0);
+            }
           }
           totalSum += memberPrice;
           st.subjects = subjList;
@@ -5331,6 +5618,7 @@
             date: activeLessonDateISO,
             time: item.time,
             status: 'completed',
+            isTrial: isMemberTrial,
             price: memberPrice,
             homework
           });
@@ -5360,10 +5648,13 @@
           ? (subjList.find(s => s.id === resolvedSubjId) || subjList[0])
           : subjList[0];
 
+        const isSingleTrial = Boolean(existingLesson?.isTrial);
         if (targetSubj) {
           resolvedSubjId = targetSubj.id;
-          targetSubj.balance = Number(targetSubj.balance || 0) - 1;
-          lessonPrice = Number(targetSubj.price || 0);
+          if (!isSingleTrial) {
+            targetSubj.balance = Number(targetSubj.balance || 0) - 1;
+            lessonPrice = Number(targetSubj.price || 0);
+          }
         }
 
         st.subjects = subjList;
@@ -5372,7 +5663,7 @@
 
         const subjName = targetSubj && targetSubj.subject ? ` (${targetSubj.subject})` : '';
         const rem = targetSubj ? Number(targetSubj.balance || 0) : st.balance;
-        showToast(`Проведено${subjName}! Остаток: ${rem} ур.`);
+        showToast(isSingleTrial ? `Пробный урок проведён${subjName} (0 ₽)` : `Проведено${subjName}! Остаток: ${rem} ур.`);
       }
 
       const finalId = lessonId.startsWith('virtual_') ? 'les_' + Date.now() : lessonId;
@@ -5386,6 +5677,7 @@
         date: activeLessonDateISO,
         time,
         status: 'completed',
+        isTrial: Boolean(existingLesson?.isTrial),
         price: lessonPrice,
         homework
       });
@@ -5410,7 +5702,7 @@
       });
       if (!ok) return;
 
-      if (lesson.status === 'completed') {
+      if (lesson.status === 'completed' && !lesson.isTrial) {
         const students = await dbGetAll('students');
         const st = students.find(s => s.id === lesson.studentId);
         if (st) {
@@ -5453,6 +5745,8 @@
       clearHighlight();
       if (!ok) return;
 
+      const allLessons = await dbGetAll('lessons');
+      const existingLesson = allLessons.find(l => l.id === lessonId);
       const finalId = lessonId.startsWith('virtual_') ? 'les_' + Date.now() : lessonId;
       await dbPut('lessons', {
         id: finalId,
@@ -5462,6 +5756,7 @@
         date: dateISO || formatDateISO(selectedDate),
         time,
         status: 'canceled',
+        isTrial: Boolean(existingLesson?.isTrial),
         price: 0
       });
       showToast('Урок отменен (баланс не списан)');
@@ -6022,7 +6317,11 @@
         return null;
       }
 
-      const invalidIdx = editorSubjects.findIndex(item => !Number(item.price));
+      const isExtraTrialActive = prefix === 'extra' && document.getElementById('extra-is-trial')?.value === 'true';
+      const invalidIdx = editorSubjects.findIndex(item => {
+        if (isExtraTrialActive) return item.price === '' || item.price === undefined || Number(item.price) < 0;
+        return !Number(item.price);
+      });
       if (invalidIdx !== -1) {
         if (invalidIdx !== activeSubjectIdx) {
           activeSubjectIdx = invalidIdx;
@@ -6109,7 +6408,8 @@
         showToast('Укажите название предмета');
         return null;
       }
-      if (!Number(subjTemplate.price)) {
+      const isGroupExtraTrial = prefix === 'extra' && document.getElementById('extra-is-trial')?.value === 'true';
+      if (!isGroupExtraTrial && !Number(subjTemplate.price)) {
         showToast('Укажите стоимость занятия');
         return null;
       }
@@ -6225,11 +6525,34 @@
 
     let forceConfirmCloseSlotModal = false;
 
+    async function jumpFromSlotEditorToStudent(studentId, subjectId = '') {
+      closeModal('modal-slot');
+      await editStudent(studentId);
+      if (subjectId && Array.isArray(editorSubjects)) {
+        const targetIdx = editorSubjects.findIndex(s => s.id === subjectId);
+        if (targetIdx > 0) {
+          switchSubjectTab(targetIdx);
+          initialStudentEditorSnapshot = getStudentEditorSnapshot();
+        }
+      }
+    }
+
+    async function jumpFromSlotEditorToGroupsTab() {
+      closeModal('modal-slot');
+      const studentsNavBtn = document.querySelectorAll('.bottom-nav .nav-item')[2];
+      if (studentsNavBtn) {
+        switchTab('students', 'Ученики', studentsNavBtn);
+      }
+      setStudentsFilter('groups');
+    }
+
     async function openSlotModal() {
       forceConfirmCloseSlotModal = false;
       invalidateScheduleConflictCache();
       editingSlotDurationOverride = null;
       document.getElementById('edit-slot-ids').value = '';
+      const profileBanner = document.getElementById('slot-edit-profile-banner');
+      if (profileBanner) profileBanner.style.display = 'none';
       document.getElementById('slot-modal-title').textContent = 'Регулярный урок';
       document.getElementById('btn-save-slot').textContent = 'Добавить в расписание';
       document.getElementById('btn-add-slot-day').style.display = 'inline-flex';
@@ -6266,6 +6589,9 @@
       document.getElementById('reschedule-scope-group').style.display = 'none';
       document.getElementById('extra-format-picker').style.display = 'block';
       document.getElementById('extra-student-group').style.display = 'block';
+      const trialToggleBtn = document.getElementById('btn-extra-trial-toggle');
+      if (trialToggleBtn) trialToggleBtn.style.display = 'flex';
+      setExtraTrialState(false, false);
       const grpBox = document.getElementById('extra-group-members');
       if (grpBox) grpBox.innerHTML = '';
       const students = await dbGetAll('students');
@@ -6308,8 +6634,9 @@
       document.getElementById('extra-format-picker').style.display = 'none';
       document.getElementById('extra-group-section').style.display = 'none';
       document.getElementById('extra-student-group').style.display = 'none';
-
-      setRescheduleScope(null);
+      const trialToggleBtn = document.getElementById('btn-extra-trial-toggle');
+      if (trialToggleBtn) trialToggleBtn.style.display = 'none';
+      setExtraTrialState(false, false);
       document.getElementById('reschedule-scope-group').style.display = slotId ? 'block' : 'none';
 
       await updateActiveDurationByStudent();
@@ -6469,6 +6796,8 @@
         return;
       }
 
+      const isTrialLesson = !oldLessonId && document.getElementById('extra-is-trial')?.value === 'true';
+
       if (!oldLessonId) {
         const lessonFmt = document.getElementById('extra-lesson-format')?.value || 'individual';
         if (lessonFmt === 'group') {
@@ -6483,11 +6812,12 @@
               date: newDate,
               time: newTime,
               status: 'scheduled',
+              isTrial: isTrialLesson,
               price: 0
             });
           }
           closeModal('modal-extra-lesson');
-          showToast(`Групповой урок добавлен (${groupMembers.length} уч.)`);
+          showToast(isTrialLesson ? `Пробный групповой урок добавлен (${groupMembers.length} уч.)` : `Групповой урок добавлен (${groupMembers.length} уч.)`);
           renderAll();
           return;
         }
@@ -6567,6 +6897,7 @@
           time: newTime,
           status: 'scheduled',
           isOneTimeReschedule: Boolean(oldLessonId),
+          isTrial: isTrialLesson,
           price: 0
         });
       }
@@ -6578,8 +6909,81 @@
       document.getElementById('extra-modal-title').textContent = 'Разовый урок';
 
       closeModal('modal-extra-lesson');
-      showToast(oldLessonId ? 'Урок перенесен' : 'Разовый урок добавлен');
+      showToast(oldLessonId ? 'Урок перенесен' : (isTrialLesson ? 'Пробный урок добавлен (0 ₽)' : 'Разовый урок добавлен'));
       renderAll();
+    }
+
+    let savedPriceBeforeTrial = '';
+
+    function updateTrialPriceOverlayDisplay() {
+      const overlayEl = document.getElementById('trial-price-overlay');
+      const isTrial = activeInlineEditorPrefix === 'extra' && document.getElementById('extra-is-trial')?.value === 'true';
+      if (!overlayEl) return;
+
+      if (isTrial && Number(savedPriceBeforeTrial || 0) > 0) {
+        const formattedOld = Number(savedPriceBeforeTrial).toLocaleString('ru-RU');
+        overlayEl.innerHTML = `<span class="trial-price-struck">${formattedOld} ₽</span><span class="trial-price-zero-pill">→ 0 ₽</span>`;
+        overlayEl.style.display = 'inline-flex';
+      } else if (isTrial) {
+        overlayEl.innerHTML = `<span class="trial-price-zero-pill">Бесплатно</span>`;
+        overlayEl.style.display = 'inline-flex';
+      } else {
+        overlayEl.style.display = 'none';
+        overlayEl.innerHTML = '';
+      }
+    }
+
+    function enforceTrialZeroPriceIfNeeded(incomingPrice = null) {
+      const isTrial = activeInlineEditorPrefix === 'extra' && document.getElementById('extra-is-trial')?.value === 'true';
+      const priceInput = document.getElementById('st-price');
+      if (!isTrial || !priceInput) {
+        updateTrialPriceOverlayDisplay();
+        return;
+      }
+      const candidate = incomingPrice !== null ? Number(incomingPrice) : Number(priceInput.value);
+      if (!Number.isNaN(candidate) && candidate > 0) {
+        savedPriceBeforeTrial = String(candidate);
+      }
+      priceInput.value = '0';
+      priceInput.readOnly = true;
+      priceInput.classList.add('is-trial-locked');
+      if (editorSubjects[activeSubjectIdx]) {
+        editorSubjects[activeSubjectIdx].price = 0;
+      }
+      updateTrialPriceOverlayDisplay();
+    }
+
+    function setExtraTrialState(isTrial, restorePrice = true) {
+      const hiddenEl = document.getElementById('extra-is-trial');
+      const btnEl = document.getElementById('btn-extra-trial-toggle');
+      const priceInput = document.getElementById('st-price');
+      if (hiddenEl) hiddenEl.value = isTrial ? 'true' : 'false';
+      if (btnEl) btnEl.classList.toggle('active', isTrial);
+
+      if (priceInput) {
+        if (isTrial) {
+          if (priceInput.value !== '' && Number(priceInput.value) > 0) {
+            savedPriceBeforeTrial = priceInput.value;
+          }
+          priceInput.value = '0';
+          priceInput.readOnly = true;
+          priceInput.classList.add('is-trial-locked');
+        } else {
+          priceInput.readOnly = false;
+          priceInput.classList.remove('is-trial-locked');
+          if (restorePrice && priceInput.value === '0') {
+            priceInput.value = savedPriceBeforeTrial || '';
+          }
+          savedPriceBeforeTrial = '';
+        }
+        updateTrialPriceOverlayDisplay();
+        onActiveSubjectFieldChange();
+      }
+    }
+
+    function toggleExtraTrialLesson() {
+      const cur = document.getElementById('extra-is-trial')?.value === 'true';
+      setExtraTrialState(!cur, true);
     }
 
     function onActiveSubjectFieldChange() {
@@ -6658,11 +7062,22 @@
       }
     }
 
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.custom-select') && !e.target.closest('.st-quick-add') && !e.target.closest('.subject-tpl-dropdown') && !e.target.closest('.fin-month-select-wrap') && !e.target.closest('.agenda-bal-topup-wrap')) {
+    function closeAllFloatingMenusOnOutsideTap(e) {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (!target.closest('.agenda-more-wrap')) {
+        closeAgendaMoreMenus();
+      }
+      if (!target.closest('.agenda-bal-topup-wrap')) {
+        document.querySelectorAll('.agenda-bal-topup-wrap.open').forEach(el => el.classList.remove('open'));
+      }
+      if (!target.closest('.custom-select') && !target.closest('.st-quick-add') && !target.closest('.subject-tpl-dropdown') && !target.closest('.fin-month-select-wrap') && !target.closest('.agenda-bal-topup-wrap')) {
         document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open, .fin-month-select-wrap.open').forEach(el => el.classList.remove('open'));
       }
-    });
+    }
+
+    document.addEventListener('click', closeAllFloatingMenusOnOutsideTap);
+    document.addEventListener('touchstart', closeAllFloatingMenusOnOutsideTap, { passive: true });
 
     // --- СВОИ ШАБЛОНЫ ПРЕДМЕТОВ И ВКЛАДКИ ПРЕДМЕТОВ УЧЕНИКА ---
     let editorSubjects = [];
@@ -6871,14 +7286,16 @@
       const preset = list[idx];
       if (!preset || !editorSubjects[activeSubjectIdx]) return;
 
+      const presetPriceNum = Number(preset.price || 0);
       editorSubjects[activeSubjectIdx] = {
         ...editorSubjects[activeSubjectIdx],
         subject: preset.subject,
         format: preset.format || 'individual',
-        price: Number(preset.price || 0),
+        price: presetPriceNum,
         duration: Number(preset.duration || 60)
       };
       loadActiveSubjectToForm();
+      enforceTrialZeroPriceIfNeeded(presetPriceNum);
       document.getElementById('preset-tpl-dropdown')?.classList.remove('open');
       if (activeInlineEditorPrefix === 'extra') {
         updateActiveDurationByStudent();
@@ -6968,7 +7385,9 @@
     function applyPriceTemplate(idx) {
       const list = getUserPriceTemplates();
       if (list[idx] === undefined) return;
-      document.getElementById('st-price').value = String(list[idx]);
+      const pickedPrice = Number(list[idx]);
+      document.getElementById('st-price').value = String(pickedPrice);
+      enforceTrialZeroPriceIfNeeded(pickedPrice);
       onActiveSubjectFieldChange();
       document.getElementById('price-tpl-dropdown')?.classList.remove('open');
     }
@@ -7062,6 +7481,7 @@
         subjNoteEl.value = item.note || '';
         autoResizeTextarea(subjNoteEl);
       }
+      enforceTrialZeroPriceIfNeeded(item.price);
       renderSubjectTabsBar();
       renderSubjectTemplatesBar();
       renderPriceTemplatesBar();
@@ -8228,6 +8648,13 @@
       topUpBalance(studentId, count, subjectId);
     }
 
+    async function openCustomTopUpFromStudentCard(event, key, studentId, subjectId) {
+      event.stopPropagation();
+      const box = document.getElementById(`quick-add-box-${key}`);
+      if (box) box.classList.remove('open');
+      await openCustomTopUpFromAgenda(event, studentId, subjectId);
+    }
+
     async function dispatchReminderToChannel(channel, text) {
       const val = (channel.value || '').trim();
       const hasText = Boolean(text && text.trim());
@@ -8997,14 +9424,20 @@
             ? `<div class="st-subject-next">ближ. дата: ${subjNextInfo.label}</div>`
             : '';
 
-          const countOptions = [1, 2, 3, 4, 5, 6, 7]
+          const countOptions = [1, 2, 3, 4]
             .map(n => `
               <button type="button" class="st-quick-option ${n === 1 ? 'selected' : ''}" data-val="${n}" onclick="selectQuickTopUpOption(event, '${itemKey}', ${n})">
                 <span>+${n} ур.</span>
                 <span class="opt-check">${n === 1 ? '✓' : ''}</span>
               </button>
             `)
-            .join('');
+            .join('') + `
+              <div style="height:1px; background:var(--border-color); margin:2px 4px;"></div>
+              <button type="button" class="st-quick-option" style="color:var(--button-color); font-weight:700;" onclick="openCustomTopUpFromStudentCard(event, '${itemKey}', '${st.id}', '${subjItem.id}')">
+                <span>Другое</span>
+                <span>✎</span>
+              </button>
+            `;
 
           const subjNoteHtml = subjItem.note
             ? `<div class="st-note-collapsible is-subject-note">${svgIcon('note', 12)}<span class="st-note-text">${escapeHtml(subjItem.note)}</span><button type="button" class="st-note-toggle-btn" style="display:none;" onclick="toggleStudentNoteExpand(event, this)">ещё ▾</button></div>`
@@ -9266,6 +9699,31 @@
       document.getElementById('slot-group-section').style.display = 'none';
       document.getElementById('slot-student-group').style.display = 'none';
 
+      const profileBanner = document.getElementById('slot-edit-profile-banner');
+      if (profileBanner && st) {
+        const isGroupSlot = targetSlots.length > 1 || subjInfo?.format === 'group';
+        const subjTitle = (subjInfo?.subject || '').trim() || 'Занятие';
+        const priceTxt = `${Number(subjInfo?.price || 0).toLocaleString('ru-RU')} ₽ • ${Number(subjInfo?.duration || 60)} мин`;
+        if (isGroupSlot) {
+          profileBanner.innerHTML = `
+            <div class="slot-profile-jump-info">
+              <div class="slot-profile-jump-name">${svgIcon('users', 14)} ${escapeHtml(subjTitle)} (${targetSlots.length} уч.)</div>
+              <div class="slot-profile-jump-sub">Состав группы, ставка и длительность</div>
+            </div>
+            <button type="button" class="slot-profile-jump-btn" onclick="jumpFromSlotEditorToGroupsTab()">К группам →</button>
+          `;
+        } else {
+          profileBanner.innerHTML = `
+            <div class="slot-profile-jump-info">
+              <div class="slot-profile-jump-name">${svgIcon('user', 14)} ${escapeHtml(st.name)}</div>
+              <div class="slot-profile-jump-sub">${escapeHtml(subjTitle)} • ${priceTxt}</div>
+            </div>
+            <button type="button" class="slot-profile-jump-btn" onclick="jumpFromSlotEditorToStudent('${st.id}', '${subjInfo?.id || ''}')">Профиль ученика →</button>
+          `;
+        }
+        profileBanner.style.display = 'flex';
+      }
+
       activeInlineEditorPrefix = null;
       const inlineMount = document.getElementById('slot-inline-editor-mount');
       if (inlineMount) inlineMount.innerHTML = '';
@@ -9504,12 +9962,26 @@
     }
 
     async function deleteSlot(id, triggerEl = null) {
+      const [slots, students] = await Promise.all([dbGetAll('slots'), dbGetAll('students')]);
+      const slot = slots.find(s => s.id === id);
+      const st = slot ? students.find(s => s.id === slot.studentId) : null;
+      const subjInfo = (st && slot) ? getStudentSubjectInfo(st, slot.subjectId || '') : null;
+
+      let detailsLine = 'Выбранный постоянный слот будет удалён из постоянного расписания.';
+      if (slot && st) {
+        const dayLabel = DAYS_FULL[Number(slot.dayOfWeek)] || '';
+        const endTime = getEndTime(slot.time, Number(subjInfo?.duration || 60));
+        const subjPart = (subjInfo?.subject || '').trim() ? ` (${subjInfo.subject.trim()})` : '';
+        detailsLine = `Урок ${dayLabel}, ${slot.time}–${endTime} • ${st.name}${subjPart} будет удалён из постоянного расписания.`;
+      }
+
       const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
       const ok = await showConfirmDialog({
         title: 'Удалить регулярный урок?',
-        message: 'Подсвеченный постоянный слот будет удалён из расписания.',
+        message: detailsLine,
         confirmText: 'Удалить',
-        icon: '🗓️'
+        iconHtml: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+        iconClass: 'confirm-icon-danger'
       });
       clearHighlight();
       if (!ok) return;
@@ -9528,12 +10000,26 @@
       let ids = [];
       try { ids = JSON.parse(idsJson); } catch (e) {}
       if (!ids.length) return;
+      const [slots, students] = await Promise.all([dbGetAll('slots'), dbGetAll('students')]);
+      const firstSlot = slots.find(s => ids.includes(s.id));
+      const firstSt = firstSlot ? students.find(s => s.id === firstSlot.studentId) : null;
+      const subjInfo = (firstSt && firstSlot) ? getStudentSubjectInfo(firstSt, firstSlot.subjectId || '') : null;
+
+      let detailsLine = `Регулярное занятие будет удалено из постоянного расписания для всей группы (${ids.length} уч.).`;
+      if (firstSlot) {
+        const dayLabel = DAYS_FULL[Number(firstSlot.dayOfWeek)] || '';
+        const endTime = getEndTime(firstSlot.time, Number(subjInfo?.duration || 60));
+        const subjName = (subjInfo?.subject || '').trim() || 'Групповой урок';
+        detailsLine = `Занятие ${dayLabel}, ${firstSlot.time}–${endTime} • ${subjName} (${ids.length} уч.) будет удалено из постоянного расписания.`;
+      }
+
       const clearHighlight = highlightAgendaCardTemporarily(triggerEl);
       const ok = await showConfirmDialog({
         title: 'Удалить групповой урок?',
-        message: `Подсвеченное регулярное занятие будет удалено для всей группы (${ids.length} уч.).`,
+        message: detailsLine,
         confirmText: 'Удалить',
-        icon: '👥'
+        iconHtml: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+        iconClass: 'confirm-icon-danger'
       });
       clearHighlight();
       if (!ok) return;
@@ -9629,15 +10115,17 @@
             if (!isGuest && !st) return null;
             const subjInfo = isGuest ? null : getStudentSubjectInfo(st, l.subjectId || '');
             const shortDate = l.date.split('-').reverse().slice(0, 2).join('.');
+            const isTrial = Boolean(l.isTrial);
             return {
               id: l.id,
               type: 'extra',
+              isTrial,
               dateLabel: shortDate,
               time: l.time,
               name: isGuest ? (l.guestName || 'Разовый ученик') : st.name,
               format: isGuest ? 'individual' : (subjInfo.format || 'individual'),
-              subjectName: isGuest ? 'Разовый урок' : (subjInfo.subject || '').trim(),
-              priceText: `${Number(isGuest ? (l.guestPrice || l.price || 0) : (subjInfo.price || 0)).toLocaleString('ru-RU')} ₽`,
+              subjectName: isGuest ? (isTrial ? 'Пробный урок' : 'Разовый урок') : (subjInfo.subject || '').trim(),
+              priceText: isTrial ? '0 ₽' : `${Number(isGuest ? (l.guestPrice || l.price || 0) : (subjInfo.price || 0)).toLocaleString('ru-RU')} ₽`,
               duration: isGuest ? 60 : Number(subjInfo.duration || 60)
             };
           })
@@ -9687,7 +10175,9 @@
                 ? `<span class="status-pill status-neutral" style="margin-left:4px; font-size:11px;">раз в ${s.repeatWeeks} нед.</span>`
                 : '';
               const badge = s.type === 'extra'
-                ? `<span class="status-pill status-yellow" style="margin-left:4px; font-size:11px;">Разовый (${s.dateLabel})</span>`
+                ? (s.isTrial
+                  ? `<span class="status-pill status-green" style="margin-left:4px; font-size:11px;">Пробный (${s.dateLabel})</span>`
+                  : `<span class="status-pill status-yellow" style="margin-left:4px; font-size:11px;">Разовый (${s.dateLabel})</span>`)
                 : freqBadge;
 
               const endTimeStr = getEndTime(s.time, s.duration);
@@ -10744,7 +11234,10 @@
     }
 
     function syncTelegramThemeColors(mode) {
-      const bgHex = mode === 'dark' ? '#090d16' : '#f7f6f2';
+      const hasOpenModal = Boolean(document.querySelector('.modal-backdrop.open'));
+      const bgHex = hasOpenModal
+        ? (mode === 'dark' ? '#04060b' : '#7b7a78')
+        : (mode === 'dark' ? '#090d16' : '#f7f6f2');
       document.documentElement.classList.toggle('theme-dark', mode === 'dark');
       document.documentElement.style.backgroundColor = bgHex;
       const metaTheme = document.getElementById('meta-theme-color');
