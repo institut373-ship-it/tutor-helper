@@ -28,7 +28,7 @@
       --button-text: #ffffff;
       --border-color: rgba(24, 24, 27, 0.09);
       --card-shadow: 0 2px 8px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.03);
-      --header-glass: rgba(255, 255, 255, 0.88);
+      --header-glass: rgba(247, 246, 242, 0.62);
       --green: #246a53;
       --green-solid: #2b7a60;
       --green-bg: rgba(36, 106, 83, 0.11);
@@ -51,7 +51,7 @@
       --button-text: #ffffff;
       --border-color: rgba(148, 163, 184, 0.13);
       --card-shadow: 0 6px 20px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      --header-glass: rgba(13, 19, 33, 0.84);
+      --header-glass: rgba(13, 19, 33, 0.6);
       --green: #34d399;
       --green-solid: #1f8a65;
       --green-bg: rgba(52, 211, 153, 0.13);
@@ -73,7 +73,7 @@
       --button-text: #ffffff;
       --border-color: rgba(24, 24, 27, 0.09);
       --card-shadow: 0 2px 8px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.03);
-      --header-glass: rgba(255, 255, 255, 0.88);
+      --header-glass: rgba(247, 246, 242, 0.62);
       --green: #246a53;
       --green-solid: #2b7a60;
       --green-bg: rgba(36, 106, 83, 0.11);
@@ -170,8 +170,8 @@
       top: 0;
       z-index: 10;
       background-color: var(--header-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: saturate(190%) blur(22px);
+      -webkit-backdrop-filter: saturate(190%) blur(22px);
       padding: 14px 16px;
       border-bottom: 1px solid var(--border-color);
       display: flex;
@@ -335,6 +335,18 @@
 
     .tab-view.active {
       display: block;
+      animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .card {
@@ -449,13 +461,75 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s, background-color 0.15s;
+      transform: translateZ(0) scale(1);
+      transition:
+        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.18s ease,
+        background-color 0.18s ease,
+        box-shadow 0.2s ease;
       background-color: var(--button-color);
       color: var(--button-text);
       width: 100%;
     }
 
-    .btn:active { opacity: 0.84; }
+    .btn:active {
+      transform: translateZ(0) scale(0.955);
+      opacity: 0.9;
+      transition-duration: 0.1s;
+    }
+
+    .filter-chip,
+    .fin-tab-btn,
+    .fin-tax-btn,
+    .lesson-format-btn,
+    .scope-btn,
+    .agenda-more-btn,
+    .date-bar > button,
+    .cal-nav button,
+    .cal-day,
+    .custom-select-trigger,
+    .btn-pick-template,
+    .st-quick-confirm,
+    .btn-view-group-students,
+    .slot-dur-chip,
+    .existing-subj-chip,
+    .subject-tab-btn,
+    .settings-icon-btn,
+    .header-settings-btn,
+    .modal-close,
+    .btn-return-today {
+      transition:
+        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.2s ease,
+        opacity 0.18s ease;
+    }
+
+    .filter-chip:active,
+    .fin-tab-btn:active,
+    .fin-tax-btn:active,
+    .lesson-format-btn:active,
+    .scope-btn:active,
+    .agenda-more-btn:active,
+    .date-bar > button:active,
+    .cal-nav button:active,
+    .cal-day:active,
+    .custom-select-trigger:active,
+    .btn-pick-template:active,
+    .st-quick-confirm:active,
+    .btn-view-group-students:active,
+    .slot-dur-chip:active,
+    .existing-subj-chip:active,
+    .subject-tab-btn:active,
+    .settings-icon-btn:active,
+    .header-settings-btn:active,
+    .modal-close:active,
+    .btn-return-today:active {
+      transform: scale(0.94);
+      transition-duration: 0.1s;
+    }
     .btn-sm { padding: 8px 10px; font-size: 13px; border-radius: 10px; }
     .btn-outline {
       background: var(--secondary-bg);
@@ -463,17 +537,46 @@
       color: var(--text-color);
       box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
     }
-    .btn-green { background: var(--green-solid); color: #ffffff; }
+    .btn:not(.btn-outline):not(.btn-green):not(.btn-red):not(.btn-soft-accent):not(.btn-amber) {
+      background: linear-gradient(135deg, #2c4c7e 0%, #3b63a1 100%);
+      box-shadow: 0 4px 12px rgba(44, 76, 126, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    body.theme-dark .btn:not(.btn-outline):not(.btn-green):not(.btn-red):not(.btn-soft-accent):not(.btn-amber) {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #246a53 0%, #2e8568 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(36, 106, 83, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    body.theme-dark .btn-green {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .agenda-bal-topup-btn.status-green { background: var(--green-bg); color: var(--green); }
+    .agenda-bal-topup-btn.status-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .agenda-bal-topup-btn.status-red { background: var(--red-bg); color: var(--red); }
+    .agenda-bal-topup-btn.status-neutral { background: var(--bg-color); color: var(--hint-color); border: 1px solid var(--border-color); }
     .btn-red {
       background: var(--red-bg);
-      border: 1px solid rgba(181, 56, 56, 0.16);
+      border: 1px solid rgba(181, 56, 56, 0.22);
       color: var(--red);
     }
     .btn-soft-accent {
       background: var(--button-soft);
-      border: 1.5px solid var(--button-soft-border);
+      border: 1px solid var(--button-soft-border);
       color: var(--button-color);
       font-weight: 700;
+    }
+    .btn-amber {
+      background: var(--yellow-bg);
+      border: 1px solid rgba(180, 120, 24, 0.26);
+      color: var(--yellow);
+      font-weight: 700;
+    }
+    body.theme-dark .btn-amber {
+      border-color: rgba(251, 191, 36, 0.28);
     }
 
     .btn-row {
@@ -546,99 +649,6 @@
     .btn-return-today:active {
       transform: scale(0.96);
       background: var(--button-soft);
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 430px;
-      height: 64px;
-      padding: 5px;
-      border-radius: 32px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.52) 100%);
-      backdrop-filter: saturate(190%) blur(22px);
-      -webkit-backdrop-filter: saturate(190%) blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      box-shadow:
-        0 14px 34px rgba(15, 23, 42, 0.12),
-        0 3px 10px rgba(15, 23, 42, 0.05),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-        inset 0 -1px 1px rgba(15, 23, 42, 0.04);
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      z-index: 20;
-    }
-
-    body.theme-dark .bottom-nav {
-      background: linear-gradient(180deg, rgba(24, 34, 56, 0.68) 0%, rgba(15, 23, 42, 0.56) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow:
-        0 16px 38px rgba(2, 6, 23, 0.72),
-        0 4px 12px rgba(2, 6, 23, 0.45),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.16),
-        inset 0 -1px 1px rgba(0, 0, 0, 0.35);
-    }
-
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .bottom-nav {
-        background: rgba(255, 255, 255, 0.96);
-      }
-      body.theme-dark .bottom-nav {
-        background: rgba(17, 24, 39, 0.96);
-      }
-    }
-
-    .nav-item {
-      width: 100%;
-      min-width: 0;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 26px;
-      color: var(--hint-color);
-      font-size: 11px;
-      font-weight: 600;
-      gap: 3px;
-      padding: 4px 2px;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.18s ease, transform 0.12s ease;
-    }
-
-    .nav-item:active {
-      transform: scale(0.94);
-    }
-
-    .nav-item span:last-child {
-      display: block;
-      width: 100%;
-      text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .nav-item.active {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.65) 100%);
-      border-color: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      color: var(--button-color);
-      font-weight: 700;
-    }
-
-    body.theme-dark .nav-item.active {
-      background: linear-gradient(180deg, rgba(79, 134, 247, 0.28) 0%, rgba(79, 134, 247, 0.16) 100%);
-      border-color: rgba(147, 197, 253, 0.26);
-      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      color: #93c5fd;
     }
 
     .nav-icon {
@@ -2350,14 +2360,25 @@
       justify-content: center;
     }
 
+    body.modal-open {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       z-index: 50;
       align-items: flex-end;
       justify-content: center;
+      overscroll-behavior: contain;
     }
 
     .modal-backdrop.open {
@@ -3651,6 +3672,131 @@
       margin-left: 5px;
       vertical-align: middle;
     }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 430px;
+      height: 64px;
+      padding: 5px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.28) 100%);
+      backdrop-filter: saturate(200%) blur(26px);
+      -webkit-backdrop-filter: saturate(200%) blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 14px 34px rgba(15, 23, 42, 0.10),
+        0 3px 10px rgba(15, 23, 42, 0.04),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.04);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      z-index: 20;
+    }
+
+    body.theme-dark .bottom-nav {
+      background: linear-gradient(180deg, rgba(24, 34, 56, 0.44) 0%, rgba(15, 23, 42, 0.32) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 16px 38px rgba(2, 6, 23, 0.68),
+        0 4px 12px rgba(2, 6, 23, 0.42),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.18),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .bottom-nav {
+        background: rgba(255, 255, 255, 0.96);
+      }
+      body.theme-dark .bottom-nav {
+        background: rgba(17, 24, 39, 0.96);
+      }
+    }
+
+    .nav-item {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      color: var(--hint-color);
+      font-size: 11px;
+      font-weight: 600;
+      gap: 3px;
+      padding: 4px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        color 0.18s ease,
+        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-item:active {
+      transform: scale(0.92);
+      transition-duration: 0.1s;
+    }
+
+    .nav-item span:last-child {
+      display: block;
+      width: 100%;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 4px 14px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+      color: var(--button-color);
+      font-weight: 700;
+    }
+
+    .nav-item.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+      transform: translateX(-120%);
+      animation: navPillSheen 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes navPillSheen {
+      to {
+        transform: translateX(120%);
+      }
+    }
+
+    body.theme-dark .nav-item.active {
+      background: linear-gradient(180deg, rgba(79, 134, 247, 0.26) 0%, rgba(79, 134, 247, 0.13) 100%);
+      border-color: rgba(147, 197, 253, 0.30);
+      box-shadow:
+        0 4px 14px rgba(2, 6, 23, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #93c5fd;
+    }
+
+    body.theme-dark .nav-item.active::after {
+      background: linear-gradient(115deg, transparent 20%, rgba(147, 197, 253, 0.28) 50%, transparent 80%);
+    }
   </style>
 </head>
 <body>
@@ -3676,7 +3822,7 @@
         </div>
         <button onclick="changeDate(7)">›</button>
       </div>
-      <button type="button" class="btn btn-outline" style="margin-bottom: 12px;" onclick="openCustomCalendar()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Открыть календарь</button>
+      <button type="button" class="btn btn-soft-accent" style="margin-bottom: 12px;" onclick="openCustomCalendar()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Открыть календарь</button>
       <div id="today-list"></div>
     </section>
 
@@ -3706,7 +3852,7 @@
     <section id="tab-schedule" class="tab-view">
       <div class="btn-row-2" style="margin-top:0; margin-bottom:14px;">
         <button class="btn btn-sm" onclick="openSlotModal()">+ Регулярный урок</button>
-        <button class="btn btn-sm btn-outline" onclick="openExtraModal()">+ Разовый урок</button>
+        <button class="btn btn-sm btn-soft-accent" onclick="openExtraModal()">+ Разовый урок</button>
       </div>
       <div id="schedule-list"></div>
     </section>
@@ -3939,7 +4085,7 @@
             <textarea id="st-subject-note" rows="1" oninput="autoResizeTextarea(this); onActiveSubjectFieldChange();"></textarea>
           </div>
 
-          <button type="button" id="btn-save-full-preset" class="btn btn-outline btn-sm" style="margin-top:8px; background:var(--secondary-bg);" onclick="saveFullSubjectPreset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Сохранить предмет в шаблон</button>
+          <button type="button" id="btn-save-full-preset" class="btn btn-soft-accent btn-sm" style="margin-top:8px;" onclick="saveFullSubjectPreset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Сохранить предмет в шаблон</button>
         </div>
       </div>
 
@@ -3999,7 +4145,7 @@
       <input type="hidden" id="slot-subject" value="" />
       <div id="slot-inline-editor-mount"></div>
       <div id="slot-days-container"></div>
-      <button type="button" id="btn-add-slot-day" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="addSlotDayEntry()">+ Добавить ещё день</button>
+      <button type="button" id="btn-add-slot-day" class="btn btn-soft-accent btn-sm" style="margin-bottom:12px;" onclick="addSlotDayEntry()">+ Добавить ещё день</button>
       <button class="btn" id="btn-save-slot" onclick="saveSlot()">Добавить в расписание</button>
     </div>
   </div>
@@ -4191,7 +4337,7 @@
           <div style="font-size:11px; font-weight:700; color:var(--hint-color); text-transform:uppercase; margin-bottom:5px;">Задано на прошлом занятии</div>
           <div id="hw-prev-text" style="font-size:14px; line-height:1.45; white-space:pre-wrap;"></div>
         </div>
-        <button type="button" id="btn-start-edit-hw" class="btn btn-outline" onclick="enableHomeworkEditMode()">✏️ Редактировать</button>
+        <button type="button" id="btn-start-edit-hw" class="btn btn-soft-accent" onclick="enableHomeworkEditMode()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Редактировать</button>
       </div>
 
       <!-- Режим редактирования Д/З -->
@@ -4200,7 +4346,7 @@
           <label id="hw-edit-label">Домашнее задание</label>
           <textarea id="hw-view-text" rows="3" oninput="autoResizeTextarea(this); onHomeworkEditInput();"></textarea>
         </div>
-        <button type="button" id="btn-send-edited-hw" class="btn btn-outline" style="display:none; margin-bottom:8px;" onclick="sendEditedHomeworkToStudent()">📤 Отправить Д/З ученику</button>
+        <button type="button" id="btn-send-edited-hw" class="btn btn-soft-accent" style="display:none; margin-bottom:8px;" onclick="sendEditedHomeworkToStudent()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Отправить Д/З ученику</button>
         <button type="button" class="btn" onclick="saveHomeworkFromViewModal()">Сохранить</button>
       </div>
     </div>
@@ -4437,6 +4583,27 @@
         }
       } catch (e) {}
     }
+    function triggerHaptic(type = 'light') {
+      try {
+        const hf = (tg || window.Telegram?.WebApp)?.HapticFeedback;
+        if (!hf) return;
+        if (type === 'selection' && typeof hf.selectionChanged === 'function') {
+          hf.selectionChanged();
+        } else if ((type === 'success' || type === 'warning' || type === 'error') && typeof hf.notificationOccurred === 'function') {
+          hf.notificationOccurred(type);
+        } else if (typeof hf.impactOccurred === 'function') {
+          hf.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target?.closest?.('.btn, .nav-item, .filter-chip, .fin-tab-btn, .fin-tax-btn, .lesson-format-btn, .scope-btn, .header-settings-btn, .cal-day');
+      if (target) {
+        triggerHaptic(target.classList.contains('nav-item') ? 'selection' : 'light');
+      }
+    }, { passive: true });
+
     initTelegramWebApp();
     document.addEventListener('DOMContentLoaded', initTelegramWebApp);
     window.addEventListener('load', initTelegramWebApp);
@@ -4709,6 +4876,7 @@
     }
 
     function showToast(msg) {
+      triggerHaptic('success');
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
@@ -4783,6 +4951,7 @@
 
     function collapseAllOpenPanelsOnTabSwitch() {
       document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+      syncBodyModalLock();
       closeAgendaMoreMenus();
       document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open, .fin-month-select-wrap.open, .agenda-bal-topup-wrap.open').forEach(el => el.classList.remove('open'));
       document.querySelectorAll('.fin-forecast-note.open, .stat-detail-box.open, .fin-acc-card.open').forEach(el => el.classList.remove('open'));
@@ -4822,10 +4991,28 @@
       el.style.height = `${Math.max(44, el.scrollHeight)}px`;
     }
 
+    let lockedBodyScrollY = 0;
+
+    function syncBodyModalLock() {
+      const hasOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+      if (hasOpen) {
+        if (!document.body.classList.contains('modal-open')) {
+          lockedBodyScrollY = window.scrollY || window.pageYOffset || 0;
+          document.body.style.top = `-${lockedBodyScrollY}px`;
+          document.body.classList.add('modal-open');
+        }
+      } else if (document.body.classList.contains('modal-open')) {
+        document.body.classList.remove('modal-open');
+        document.body.style.top = '';
+        window.scrollTo(0, lockedBodyScrollY);
+      }
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.add('open');
+      syncBodyModalLock();
       el.querySelectorAll('textarea').forEach(ta => autoResizeTextarea(ta));
       const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
       syncTelegramThemeColors(curTheme);
@@ -4843,6 +5030,7 @@
         activeProfileAccordionMode = null;
         mountSharedEditorTo('student');
       }
+      syncBodyModalLock();
       const curTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
       syncTelegramThemeColors(curTheme);
     }
@@ -5359,12 +5547,12 @@
                 const payButtonHtml = (!isGuest && !isGroupUnit && !isTrialLesson && currentBal <= 0)
                   ? `
                     <div class="agenda-pay-subrow">
-                      <button type="button" class="btn btn-sm btn-outline" onclick="triggerPaymentReminder('${st.id}', '${subjInfo.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
+                      <button type="button" class="btn btn-sm btn-amber" onclick="triggerPaymentReminder('${st.id}', '${subjInfo.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
                     </div>
                   `
                   : (hasAnyGroupDebtor ? `
                     <div class="agenda-pay-subrow">
-                      <button type="button" class="btn btn-sm btn-outline" onclick="openGroupStudentsModal('${groupModalKey}')">${svgIcon('card', 14)} Есть неоплаченные уроки</button>
+                      <button type="button" class="btn btn-sm btn-amber" onclick="openGroupStudentsModal('${groupModalKey}')">${svgIcon('card', 14)} Есть неоплаченные уроки</button>
                     </div>
                   ` : '');
 
@@ -5663,7 +5851,7 @@
 
         const needPayBtn = Boolean(data.dateISO) && hasBalanceInfo && m.balance <= 0;
         const payBtnHtml = needPayBtn
-          ? `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal('modal-group-students'); triggerPaymentReminder('${m.studentId}', '${m.subjectId}')">${svgIcon('bell', 14)} Напомнить об оплате</button>`
+          ? `<button type="button" class="btn btn-sm btn-amber" onclick="closeModal('modal-group-students'); triggerPaymentReminder('${m.studentId}', '${m.subjectId}')">${svgIcon('bell', 14)} Напомнить об оплате</button>`
           : '';
 
         const absenceBtnHtml = data.canToggleAbsence
@@ -7225,7 +7413,33 @@
       const trialToggleBtn = document.getElementById('btn-extra-trial-toggle');
       if (trialToggleBtn) trialToggleBtn.style.display = 'none';
       setExtraTrialState(false, false);
-      document.getElementById('reschedule-scope-group').style.display = slotId ? 'block' : 'none';
+
+      let resolvedSlotId = slotId || '';
+      if (!resolvedSlotId && lessonId && !String(lessonId).startsWith('virtual_')) {
+        const allLessons = await dbGetAll('lessons');
+        const foundLesson = allLessons.find(l => l.id === lessonId);
+        if (foundLesson && foundLesson.slotId) {
+          resolvedSlotId = foundLesson.slotId;
+          document.getElementById('reschedule-slot-id').value = resolvedSlotId;
+        }
+      }
+      if (!resolvedSlotId && studentId && studentId !== '__guest__') {
+        const allSlots = await dbGetAll('slots');
+        const matchingSlot = allSlots.find(s =>
+          s.studentId === studentId &&
+          (!activeLessonSubjectId || (s.subjectId || '') === activeLessonSubjectId) &&
+          s.time === time
+        ) || allSlots.find(s =>
+          s.studentId === studentId &&
+          (!activeLessonSubjectId || (s.subjectId || '') === activeLessonSubjectId)
+        );
+        if (matchingSlot) {
+          resolvedSlotId = matchingSlot.id;
+          document.getElementById('reschedule-slot-id').value = resolvedSlotId;
+        }
+      }
+      setRescheduleScope(null);
+      document.getElementById('reschedule-scope-group').style.display = 'block';
 
       await updateActiveDurationByStudent();
       updateExtraDateDisplay(activeLessonDateISO);
@@ -7423,7 +7637,7 @@
         return;
       }
 
-      if (oldLessonId && slotId && !rescheduleScope) {
+      if (oldLessonId && !rescheduleScope) {
         const sw = document.getElementById('reschedule-scope-switch');
         const err = document.getElementById('reschedule-scope-error');
         if (sw) sw.classList.add('is-error');
@@ -7432,22 +7646,36 @@
         return;
       }
 
-      if (oldLessonId && slotId && rescheduleScope === 'series') {
-        const slots = await dbGetAll('slots');
-        const targetSlot = slots.find(s => s.id === slotId);
-        if (targetSlot) {
-          const [ny, nm, nd] = newDate.split('-').map(Number);
-          const newDow = new Date(ny, nm - 1, nd).getDay();
-          targetSlot.dayOfWeek = newDow;
-          targetSlot.time = newTime;
-          await dbPut('slots', targetSlot);
-        }
+      if (oldLessonId && rescheduleScope === 'series') {
+        const [ny, nm, nd] = newDate.split('-').map(Number);
+        const newDow = new Date(ny, nm - 1, nd).getDay();
 
-        const allLessons = await dbGetAll('lessons');
-        for (const l of allLessons) {
-          if (l.slotId === slotId && l.date >= activeLessonDateISO && l.status !== 'completed') {
-            await dbDelete('lessons', l.id);
+        if (slotId) {
+          const slots = await dbGetAll('slots');
+          const targetSlot = slots.find(s => s.id === slotId);
+          if (targetSlot) {
+            targetSlot.dayOfWeek = newDow;
+            targetSlot.time = newTime;
+            await dbPut('slots', targetSlot);
           }
+
+          const allLessons = await dbGetAll('lessons');
+          for (const l of allLessons) {
+            if (l.slotId === slotId && l.date >= activeLessonDateISO && l.status !== 'completed') {
+              await dbDelete('lessons', l.id);
+            }
+          }
+        } else {
+          await dbDelete('lessons', oldLessonId);
+          await dbPut('slots', {
+            id: `sl_${Date.now()}`,
+            studentId,
+            subjectId,
+            dayOfWeek: newDow,
+            time: newTime,
+            repeatWeeks: 1,
+            startDate: newDate
+          });
         }
 
         closeModal('modal-extra-lesson');
@@ -9470,12 +9698,12 @@
       const listEl = document.getElementById('remind-picker-list');
       listEl.innerHTML = '';
       contacts.forEach(ch => {
-        const info = CONTACT_PLATFORMS[ch.type] || { label: 'Контакт', icon: '📩' };
+        const info = CONTACT_PLATFORMS[ch.type] || { label: 'Контакт', icon: svgIcon('send', 15) };
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn btn-outline';
+        btn.className = 'btn btn-soft-accent';
         btn.style.justifyContent = 'flex-start';
-        btn.textContent = `${info.icon} ${info.label}: ${ch.value}`;
+        btn.innerHTML = `<span style="display:inline-flex; flex-shrink:0;">${info.icon}</span><span>${escapeHtml(info.label)}: ${escapeHtml(ch.value)}</span>`;
         btn.onclick = async () => {
           closeModal('modal-remind-picker');
           await dispatchReminderToChannel(ch, text);
@@ -9513,12 +9741,12 @@
       const listEl = document.getElementById('remind-picker-list');
       listEl.innerHTML = '';
       contacts.forEach(ch => {
-        const info = CONTACT_PLATFORMS[ch.type] || { label: 'Контакт', icon: '📩' };
+        const info = CONTACT_PLATFORMS[ch.type] || { label: 'Контакт', icon: svgIcon('send', 15) };
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn btn-outline';
+        btn.className = 'btn btn-soft-accent';
         btn.style.justifyContent = 'flex-start';
-        btn.textContent = `${info.icon} ${info.label}: ${ch.value}`;
+        btn.innerHTML = `<span style="display:inline-flex; flex-shrink:0;">${info.icon}</span><span>${escapeHtml(info.label)}: ${escapeHtml(ch.value)}</span>`;
         btn.onclick = async () => {
           closeModal('modal-remind-picker');
           await dispatchReminderToChannel(ch, '');
@@ -9667,21 +9895,32 @@
       if (prevWithHw) {
         prevTextEl.textContent = prevWithHw.homework;
         prevTextEl.style.color = 'var(--text-color)';
-        if (editBtn) editBtn.style.display = 'inline-flex';
       } else {
         prevTextEl.textContent = 'На прошлом занятии домашнее задание не записывалось.';
         prevTextEl.style.color = 'var(--hint-color)';
-        if (editBtn) editBtn.style.display = 'none';
       }
+      if (editBtn) editBtn.style.display = 'inline-flex';
 
-      activeHomeworkModalCtx = prevWithHw ? {
-        targetLesson: prevWithHw,
+      const fallbackLesson = prevWithHw || lessons.find(l => l.id === lessonId) || {
+        id: lessonId.startsWith('virtual_') ? `les_${Date.now()}` : lessonId,
+        slotId: slotId || null,
         studentId,
         subjectId: subjectId || '',
-        initialText: (prevWithHw.homework || '').trim(),
+        date: dateISO,
+        time,
+        status: 'scheduled',
+        price: 0,
+        homework: ''
+      };
+
+      activeHomeworkModalCtx = {
+        targetLesson: fallbackLesson,
+        studentId,
+        subjectId: subjectId || '',
+        initialText: (fallbackLesson.homework || '').trim(),
         isEditing: false,
         sentEdited: false
-      } : null;
+      };
 
       document.getElementById('hw-readonly-section').style.display = 'block';
       document.getElementById('hw-edit-section').style.display = 'none';
@@ -10168,7 +10407,7 @@
         const debtFooterHtml = hasDebt(st)
           ? `
             <div class="st-card-footer">
-              <button type="button" class="btn btn-sm btn-outline" style="width:100%;" onclick="triggerPaymentReminder('${st.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
+              <button type="button" class="btn btn-sm btn-amber" style="width:100%;" onclick="triggerPaymentReminder('${st.id}')">${svgIcon('card', 14)} Напомнить об оплате</button>
             </div>
           `
           : '';
