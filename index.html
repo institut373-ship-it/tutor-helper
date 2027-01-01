@@ -1972,9 +1972,19 @@
       animation: tplSavedPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
+    .btn-save-template.is-unsaved-pop {
+      animation: tplUnsavedPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     @keyframes tplSavedPop {
       0% { transform: scale(0.93); }
       55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes tplUnsavedPop {
+      0% { transform: scale(0.94); }
+      55% { transform: scale(1.03); }
       100% { transform: scale(1); }
     }
 
@@ -4957,6 +4967,13 @@
     }
 
     const dbMemoryCache = {};
+    const dirtyTabsMap = { today: true, schedule: true, students: true, finance: true };
+
+    function markAllTabsDirty(exceptTab = null) {
+      Object.keys(dirtyTabsMap).forEach(k => {
+        if (k !== exceptTab) dirtyTabsMap[k] = true;
+      });
+    }
 
     function invalidateDbMemoryCache(storeName = null) {
       if (storeName) {
@@ -4964,6 +4981,7 @@
       } else {
         Object.keys(dbMemoryCache).forEach(k => delete dbMemoryCache[k]);
       }
+      markAllTabsDirty();
       invalidateScheduleConflictCache();
     }
 
@@ -5478,19 +5496,29 @@
       btnEl.classList.add('active');
       moveNavGlassPillToButton(btnEl, true);
 
-      requestAnimationFrame(() => {
-        if (tabId === 'today') {
-          renderToday();
-        } else if (tabId === 'schedule') {
-          renderSchedule();
-        } else if (tabId === 'students') {
-          renderStudents().then(() => updateFilterChipsOverflowState());
-        } else if (tabId === 'finance') {
+      if (tabId === 'finance') {
+        requestAnimationFrame(() => {
           const activeFinBtn = document.querySelector('#fin-tabs-bar .fin-tab-btn.active');
           if (activeFinBtn) moveFinanceGlassPillToButton(activeFinBtn);
-          renderFinance();
-        }
-      });
+        });
+      }
+
+      if (dirtyTabsMap[tabId]) {
+        dirtyTabsMap[tabId] = false;
+        requestAnimationFrame(() => {
+          if (tabId === 'today') {
+            renderToday();
+          } else if (tabId === 'schedule') {
+            renderSchedule();
+          } else if (tabId === 'students') {
+            renderStudents().then(() => updateFilterChipsOverflowState());
+          } else if (tabId === 'finance') {
+            renderFinance();
+          }
+        });
+      } else if (tabId === 'students') {
+        requestAnimationFrame(() => updateFilterChipsOverflowState());
+      }
     }
 
     document.addEventListener('DOMContentLoaded', initInteractiveBottomNav);
@@ -8444,6 +8472,7 @@
       const wasSaved = btn.classList.contains('is-saved');
       btn.classList.toggle('is-saved', isSaved);
       if (isSaved) {
+        btn.classList.remove('is-unsaved-pop');
         btn.innerHTML = `${svgIcon('check', 13)} <span>Выбрано</span>`;
         if (!wasSaved) {
           btn.style.animation = 'none';
@@ -8452,6 +8481,11 @@
         }
       } else {
         btn.textContent = '+ В шаблон';
+        if (wasSaved) {
+          btn.classList.remove('is-unsaved-pop');
+          void btn.offsetWidth;
+          btn.classList.add('is-unsaved-pop');
+        }
       }
       btn.disabled = isSaved;
     }
