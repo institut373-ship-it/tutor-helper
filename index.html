@@ -5455,11 +5455,17 @@
         delete nav.dataset.suppressClick;
       }
 
+      const prevTabId = lastActiveTabId;
       const prevIdx = TAB_INDEX_MAP[lastActiveTabId] ?? 0;
       const nextIdx = TAB_INDEX_MAP[tabId] ?? 0;
       const dirClass = nextIdx > prevIdx ? 'slide-from-right' : (nextIdx < prevIdx ? 'slide-from-left' : '');
       const titleDirClass = nextIdx > prevIdx ? 'title-slide-right' : (nextIdx < prevIdx ? 'title-slide-left' : '');
       lastActiveTabId = tabId;
+
+      if (prevTabId === 'finance' && tabId !== 'finance') {
+        resetFinanceToDefaultState();
+      }
+      window.scrollTo(0, 0);
 
       collapseAllOpenPanelsOnTabSwitch();
       document.querySelectorAll('.tab-view').forEach(el => {
@@ -11835,6 +11841,26 @@
     let financePeriod = 'weeks';
     let selectedFinanceMonthPref = '';
     let selectedFinanceYear = new Date().getFullYear();
+
+    function resetFinanceToDefaultState() {
+      const now = new Date();
+      financePeriod = 'weeks';
+      selectedFinanceMonthPref = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      selectedFinanceYear = now.getFullYear();
+      selectedStatBarByPeriod = { weeks: null, months: null, all: null };
+      selectedStatBarIdx = null;
+      activeFinanceBalanceTab = null;
+      localStorage.removeItem('tutor_fin_accordions');
+
+      document.querySelectorAll('#fin-tabs-bar .fin-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === 'weeks');
+      });
+      const finNavEl = document.getElementById('fin-month-nav');
+      if (finNavEl) finNavEl.style.display = 'flex';
+      const firstFinBtn = document.querySelector('#fin-tabs-bar .fin-tab-btn[data-period="weeks"]');
+      if (firstFinBtn) moveFinanceGlassPillToButton(firstFinBtn);
+      dirtyTabsMap.finance = true;
+    }
     let availableFinanceMonths = [];
     let availableFinanceYears = [];
     let financeTaxRate = Number(localStorage.getItem('tutor_tax_rate') || 0);
@@ -11975,8 +12001,14 @@
         openPaywall();
         return;
       }
+      if (financePeriod !== period) {
+        const now = new Date();
+        selectedFinanceMonthPref = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        selectedFinanceYear = now.getFullYear();
+        selectedStatBarByPeriod = { weeks: null, months: null, all: null };
+      }
       financePeriod = period;
-      selectedStatBarIdx = selectedStatBarByPeriod[period] ?? null;
+      selectedStatBarIdx = null;
       let targetBtn = null;
       document.querySelectorAll('#fin-tabs-bar .fin-tab-btn').forEach(btn => {
         const isAct = btn.dataset.period === period;
@@ -13100,9 +13132,18 @@
       initStaticModalSelects();
       initContainerSwipeGestures();
       initInteractiveFinanceTabs();
+      document.querySelectorAll('#fin-tabs-bar .fin-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === financePeriod);
+      });
+      const finNavEl = document.getElementById('fin-month-nav');
+      if (finNavEl) finNavEl.style.display = financePeriod === 'all' ? 'none' : 'flex';
       await initDB();
       await seedDemoData();
       await renderAll();
+      requestAnimationFrame(() => {
+        const activeFinBtn = document.querySelector('#fin-tabs-bar .fin-tab-btn.active');
+        if (activeFinBtn) moveFinanceGlassPillToButton(activeFinBtn);
+      });
     })();
   </script>
 </body>
