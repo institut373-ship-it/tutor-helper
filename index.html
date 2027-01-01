@@ -338,6 +338,14 @@
       animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .tab-view.active.slide-from-right {
+      animation: tabSlideFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tab-view.active.slide-from-left {
+      animation: tabSlideFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     @keyframes tabFadeIn {
       from {
         opacity: 0;
@@ -349,6 +357,60 @@
       }
     }
 
+    @keyframes tabSlideFromRight {
+      from {
+        opacity: 0;
+        transform: translate3d(26px, 0, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes tabSlideFromLeft {
+      from {
+        opacity: 0;
+        transform: translate3d(-26px, 0, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    #header-title.title-slide-right {
+      animation: titleSlideRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #header-title.title-slide-left {
+      animation: titleSlideLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes titleSlideRight {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes titleSlideLeft {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .card,
+    .grp-overview-card,
+    .stat-box {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .card:active,
+    .agenda-card:active,
+    .grp-overview-card:active,
+    .stat-box:active {
+      transform: scale(0.992);
+      transition-duration: 0.1s;
+    }
+
     .card {
       background-color: var(--secondary-bg);
       border-radius: var(--radius);
@@ -356,6 +418,24 @@
       margin-bottom: 12px;
       box-shadow: var(--card-shadow);
       border: 1px solid var(--border-color);
+    }
+
+    @keyframes swipeSlideNext {
+      from { opacity: 0.35; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes swipeSlidePrev {
+      from { opacity: 0.35; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .swipe-anim-next {
+      animation: swipeSlideNext 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swipe-anim-prev {
+      animation: swipeSlidePrev 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card-header {
@@ -3717,8 +3797,84 @@
       }
     }
 
+    .bottom-nav {
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .nav-glass-pill {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      width: calc((100% - 22px) / 4);
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.50) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 4px 14px rgba(15, 23, 42, 0.09),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+      pointer-events: none;
+      z-index: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.42s cubic-bezier(0.34, 1.48, 0.64, 1),
+        box-shadow 0.22s ease,
+        background 0.22s ease;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .nav-glass-pill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+
+    .nav-glass-pill.is-sheen::after {
+      animation: navPillSheen 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .nav-glass-pill.is-dragging {
+      transition: box-shadow 0.16s ease, background 0.16s ease;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.62) 100%);
+      box-shadow:
+        0 8px 22px rgba(15, 23, 42, 0.14),
+        inset 0 2px 1.5px rgba(255, 255, 255, 1);
+    }
+
+    body.theme-dark .nav-glass-pill {
+      background: linear-gradient(180deg, rgba(79, 134, 247, 0.30) 0%, rgba(79, 134, 247, 0.15) 100%);
+      border-color: rgba(147, 197, 253, 0.34);
+      box-shadow:
+        0 4px 16px rgba(2, 6, 23, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    body.theme-dark .nav-glass-pill.is-dragging {
+      background: linear-gradient(180deg, rgba(96, 165, 250, 0.40) 0%, rgba(79, 134, 247, 0.22) 100%);
+      box-shadow:
+        0 8px 24px rgba(2, 6, 23, 0.55),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.32);
+    }
+
+    body.theme-dark .nav-glass-pill::after {
+      background: linear-gradient(115deg, transparent 20%, rgba(147, 197, 253, 0.32) 50%, transparent 80%);
+    }
+
+    @keyframes navPillSheen {
+      to {
+        transform: translateX(120%);
+      }
+    }
+
     .nav-item {
       position: relative;
+      z-index: 2;
       width: 100%;
       min-width: 0;
       height: 100%;
@@ -3738,15 +3894,12 @@
       white-space: nowrap;
       overflow: hidden;
       transition:
-        background 0.25s ease,
-        border-color 0.25s ease,
-        box-shadow 0.25s ease,
         color 0.18s ease,
-        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .nav-item:active {
-      transform: scale(0.92);
+      transform: scale(0.93);
       transition-duration: 0.1s;
     }
 
@@ -3759,43 +3912,122 @@
     }
 
     .nav-item.active {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
-      border-color: rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 4px 14px rgba(15, 23, 42, 0.08),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
       color: var(--button-color);
       font-weight: 700;
     }
 
-    .nav-item.active::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
-      transform: translateX(-120%);
-      animation: navPillSheen 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes navPillSheen {
-      to {
-        transform: translateX(120%);
-      }
-    }
-
     body.theme-dark .nav-item.active {
-      background: linear-gradient(180deg, rgba(79, 134, 247, 0.26) 0%, rgba(79, 134, 247, 0.13) 100%);
-      border-color: rgba(147, 197, 253, 0.30);
-      box-shadow:
-        0 4px 14px rgba(2, 6, 23, 0.38),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
       color: #93c5fd;
     }
 
-    body.theme-dark .nav-item.active::after {
-      background: linear-gradient(115deg, transparent 20%, rgba(147, 197, 253, 0.28) 50%, transparent 80%);
+    /* Единый эталонный пружинистый отклик для всех кнопок, списков, фильтров и вкладок */
+    .btn,
+    .filter-chip,
+    .fin-tab-btn,
+    .fin-tax-btn,
+    .fin-month-arrow,
+    .fin-month-trigger,
+    .fin-bal-card.is-clickable,
+    .lesson-format-btn,
+    .trial-lesson-toggle,
+    .scope-btn,
+    .agenda-more-btn,
+    .agenda-more-item,
+    .agenda-bal-topup-btn,
+    .date-bar > button,
+    .date-picker-trigger,
+    .cal-nav button,
+    .cal-day,
+    .custom-select-trigger,
+    .custom-select-option,
+    .btn-pick-template,
+    .subject-tpl-item,
+    .btn-save-template,
+    .custom-duration-done-btn,
+    .custom-duration-tpl-btn,
+    .st-quick-confirm,
+    .st-contact-tag,
+    .contact-remove-btn,
+    .btn-view-group-students,
+    .slot-dur-chip,
+    .existing-subj-chip,
+    .subject-tab-btn,
+    .subject-tab-add,
+    .slot-subj-acc-header,
+    .lesson-profile-acc-head,
+    .settings-icon-btn,
+    .header-settings-btn,
+    .modal-close,
+    .btn-return-today {
+      transform: translateZ(0) scale(1);
+      transition:
+        transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.24s ease,
+        border-color 0.24s ease,
+        color 0.22s ease,
+        box-shadow 0.24s ease,
+        opacity 0.2s ease !important;
+      will-change: transform;
+    }
+
+    .btn:active,
+    .filter-chip:active,
+    .fin-tab-btn:active,
+    .fin-tax-btn:active,
+    .fin-month-arrow:active,
+    .fin-month-trigger:active,
+    .fin-bal-card.is-clickable:active,
+    .lesson-format-btn:active,
+    .trial-lesson-toggle:active,
+    .scope-btn:active,
+    .agenda-more-btn:active,
+    .agenda-bal-topup-btn:active,
+    .date-bar > button:active,
+    .date-picker-trigger:active,
+    .cal-nav button:active,
+    .cal-day:active,
+    .custom-select-trigger:active,
+    .btn-pick-template:active,
+    .btn-save-template:active,
+    .custom-duration-done-btn:active,
+    .custom-duration-tpl-btn:active,
+    .st-quick-confirm:active,
+    .st-contact-tag:active,
+    .contact-remove-btn:active,
+    .btn-view-group-students:active,
+    .slot-dur-chip:active,
+    .existing-subj-chip:active,
+    .subject-tab-btn:active,
+    .subject-tab-add:active,
+    .slot-subj-acc-header:active,
+    .lesson-profile-acc-head:active,
+    .settings-icon-btn:active,
+    .header-settings-btn:active,
+    .modal-close:active,
+    .btn-return-today:active {
+      transform: translateZ(0) scale(0.96) !important;
+      opacity: 0.92 !important;
+    }
+
+    .agenda-more-item:active,
+    .custom-select-option:active,
+    .subject-tpl-item:active {
+      transform: translateZ(0) scale(0.98) !important;
+    }
+
+    /* Не прожимаем всю карточку урока при нажатии на плашку баланса или любую кнопку внутри */
+    .agenda-card:has(button:active) {
+      transform: none !important;
+    }
+
+    /* Плавное появление меню кнопки «Ещё:» и пополнения баланса */
+    .agenda-more-wrap.open .agenda-more-menu {
+      animation: fadeDropUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeDropUp {
+      from { opacity: 0; transform: translateY(5px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
   </style>
 </head>
@@ -3927,8 +4159,9 @@
       <div id="fin-top-students"></div>
     </section>
   </div>
-  <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('today', 'Расписание', this)">
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></div>
+    <button class="nav-item active" data-tab="today" data-title="Расписание" onclick="switchTab('today', 'Расписание', this)">
       <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
       <span>Расписание</span>
     </button>
@@ -4598,9 +4831,10 @@
     }
 
     document.addEventListener('pointerdown', (e) => {
-      const target = e.target?.closest?.('.btn, .nav-item, .filter-chip, .fin-tab-btn, .fin-tax-btn, .lesson-format-btn, .scope-btn, .header-settings-btn, .cal-day');
+      const target = e.target?.closest?.('.btn, .nav-item, .filter-chip, .fin-tab-btn, .fin-tax-btn, .fin-month-arrow, .fin-month-trigger, .fin-bal-card.is-clickable, .lesson-format-btn, .trial-lesson-toggle, .scope-btn, .agenda-more-btn, .agenda-bal-topup-btn, .date-picker-trigger, .custom-select-trigger, .btn-pick-template, .btn-save-template, .subject-tab-btn, .header-settings-btn, .cal-day');
       if (target) {
-        triggerHaptic(target.classList.contains('nav-item') ? 'selection' : 'light');
+        const isSelection = target.classList.contains('nav-item') || target.classList.contains('filter-chip') || target.classList.contains('fin-tab-btn') || target.classList.contains('fin-tax-btn') || target.classList.contains('scope-btn');
+        triggerHaptic(isSelection ? 'selection' : 'light');
       }
     }, { passive: true });
 
@@ -4975,15 +5209,176 @@
       if (navEl) navEl.style.display = 'flex';
     }
 
+    let navPillDragState = null;
+
+    function moveNavGlassPillToButton(btnEl, withSheen = true) {
+      const nav = document.getElementById('bottom-nav');
+      const pill = document.getElementById('nav-glass-pill');
+      if (!nav || !pill || !btnEl) return;
+
+      const items = Array.from(nav.querySelectorAll('.nav-item'));
+      const idx = Math.max(0, items.indexOf(btnEl));
+      const navRect = nav.getBoundingClientRect();
+      const btnRect = btnEl.getBoundingClientRect();
+
+      if (navRect.width > 0 && btnRect.width > 0) {
+        const offsetX = btnRect.left - navRect.left - 5;
+        pill.style.width = `${btnRect.width}px`;
+        pill.style.transform = `translate3d(${offsetX}px, 0, 0) scale(1)`;
+      } else {
+        pill.style.transform = `translate3d(calc(${idx * 100}% + ${idx * 4}px), 0, 0) scale(1)`;
+      }
+
+      if (withSheen) {
+        pill.classList.remove('is-sheen');
+        void pill.offsetWidth;
+        pill.classList.add('is-sheen');
+      }
+    }
+
+    function initInteractiveBottomNav() {
+      const nav = document.getElementById('bottom-nav');
+      const pill = document.getElementById('nav-glass-pill');
+      if (!nav || !pill || nav.dataset.scrubBound) return;
+      nav.dataset.scrubBound = '1';
+
+      const items = Array.from(nav.querySelectorAll('.nav-item'));
+      const tabMeta = [
+        { id: 'today', title: 'Расписание' },
+        { id: 'schedule', title: 'Занятость' },
+        { id: 'students', title: 'Ученики' },
+        { id: 'finance', title: 'Финансы' }
+      ];
+
+      const getHoveredIndex = (clientX) => {
+        const navRect = nav.getBoundingClientRect();
+        const innerLeft = navRect.left + 5;
+        const innerWidth = Math.max(1, navRect.width - 10);
+        const rel = Math.max(0, Math.min(0.9999, (clientX - innerLeft) / innerWidth));
+        return Math.floor(rel * items.length);
+      };
+
+      const updateDragVisuals = (clientX) => {
+        const navRect = nav.getBoundingClientRect();
+        const firstBtn = items[0];
+        const btnWidth = firstBtn ? firstBtn.getBoundingClientRect().width : (navRect.width - 22) / 4;
+        const minX = 0;
+        const maxX = Math.max(0, navRect.width - 10 - btnWidth);
+        const rawX = clientX - navRect.left - 5 - btnWidth / 2;
+        const clampedX = Math.max(minX, Math.min(maxX, rawX));
+
+        pill.style.width = `${btnWidth}px`;
+        pill.style.transform = `translate3d(${clampedX}px, 0, 0) scale(1.06)`;
+
+        const hoverIdx = getHoveredIndex(clientX);
+        items.forEach((btn, i) => btn.classList.toggle('active', i === hoverIdx));
+        if (navPillDragState && navPillDragState.lastHoverIdx !== hoverIdx) {
+          navPillDragState.lastHoverIdx = hoverIdx;
+          triggerHaptic('selection');
+        }
+      };
+
+      nav.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const activeIdx = Math.max(0, items.findIndex(b => b.classList.contains('active')));
+        navPillDragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          isDragging: false,
+          lastHoverIdx: activeIdx
+        };
+      });
+
+      nav.addEventListener('pointermove', (e) => {
+        if (!navPillDragState || e.pointerId !== navPillDragState.pointerId) return;
+        const dx = Math.abs(e.clientX - navPillDragState.startX);
+        if (!navPillDragState.isDragging && dx > 7) {
+          navPillDragState.isDragging = true;
+          pill.classList.add('is-dragging');
+          try { nav.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (navPillDragState.isDragging) {
+          updateDragVisuals(e.clientX);
+        }
+      });
+
+      const finishNavDrag = (e) => {
+        if (!navPillDragState || e.pointerId !== navPillDragState.pointerId) return;
+        const wasDragging = navPillDragState.isDragging;
+        const targetIdx = navPillDragState.lastHoverIdx;
+        navPillDragState = null;
+
+        if (wasDragging) {
+          pill.classList.remove('is-dragging');
+          try { nav.releasePointerCapture(e.pointerId); } catch (err) {}
+          const targetBtn = items[targetIdx];
+          const meta = tabMeta[targetIdx];
+          if (targetBtn && meta) {
+            nav.dataset.suppressClick = '1';
+            setTimeout(() => { delete nav.dataset.suppressClick; }, 80);
+            switchTab(meta.id, meta.title, targetBtn);
+          }
+        }
+      };
+
+      nav.addEventListener('pointerup', finishNavDrag);
+      nav.addEventListener('pointercancel', finishNavDrag);
+      window.addEventListener('resize', () => {
+        const curBtn = nav.querySelector('.nav-item.active');
+        if (curBtn) moveNavGlassPillToButton(curBtn, false);
+      });
+
+      requestAnimationFrame(() => {
+        const curBtn = nav.querySelector('.nav-item.active');
+        if (curBtn) moveNavGlassPillToButton(curBtn, false);
+      });
+    }
+
+    const TAB_INDEX_MAP = { today: 0, schedule: 1, students: 2, finance: 3 };
+    let lastActiveTabId = 'today';
+
     function switchTab(tabId, title, btnEl) {
+      const nav = document.getElementById('bottom-nav');
+      if (nav && nav.dataset.suppressClick === '1' && !navPillDragState) {
+        delete nav.dataset.suppressClick;
+      }
+
+      const prevIdx = TAB_INDEX_MAP[lastActiveTabId] ?? 0;
+      const nextIdx = TAB_INDEX_MAP[tabId] ?? 0;
+      const dirClass = nextIdx > prevIdx ? 'slide-from-right' : (nextIdx < prevIdx ? 'slide-from-left' : '');
+      const titleDirClass = nextIdx > prevIdx ? 'title-slide-right' : (nextIdx < prevIdx ? 'title-slide-left' : '');
+      lastActiveTabId = tabId;
+
       collapseAllOpenPanelsOnTabSwitch();
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tabId).classList.add('active');
-      document.getElementById('header-title').textContent = title;
+      document.querySelectorAll('.tab-view').forEach(el => {
+        el.classList.remove('active', 'slide-from-right', 'slide-from-left');
+      });
+
+      const targetView = document.getElementById('tab-' + tabId);
+      if (targetView) {
+        void targetView.offsetWidth;
+        targetView.classList.add('active');
+        if (dirClass) targetView.classList.add(dirClass);
+      }
+
+      const titleEl = document.getElementById('header-title');
+      if (titleEl) {
+        titleEl.classList.remove('title-slide-right', 'title-slide-left');
+        titleEl.textContent = title;
+        if (titleDirClass) {
+          void titleEl.offsetWidth;
+          titleEl.classList.add(titleDirClass);
+        }
+      }
+
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
       btnEl.classList.add('active');
+      moveNavGlassPillToButton(btnEl, true);
       renderAll();
     }
+
+    document.addEventListener('DOMContentLoaded', initInteractiveBottomNav);
+    setTimeout(initInteractiveBottomNav, 0);
 
     function autoResizeTextarea(el) {
       if (!el) return;
@@ -12301,10 +12696,84 @@
       applyTheme(next);
     }
 
+    function initContainerSwipeGestures() {
+      const container = document.querySelector('.container');
+      if (!container || container.dataset.swipeBound) return;
+      container.dataset.swipeBound = '1';
+
+      const tabOrder = [
+        { id: 'today', title: 'Расписание' },
+        { id: 'schedule', title: 'Занятость' },
+        { id: 'students', title: 'Ученики' },
+        { id: 'finance', title: 'Финансы' }
+      ];
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let ignoreGesture = false;
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+          ignoreGesture = true;
+          return;
+        }
+        if (document.querySelector('.modal-backdrop.open')) {
+          ignoreGesture = true;
+          return;
+        }
+        const target = e.target;
+        if (target && target.closest && target.closest('input, textarea, select, .wheel-picker, .filter-chips, .subject-tabs-bar, .stat-bars.is-scrollable, .bottom-nav')) {
+          ignoreGesture = true;
+          return;
+        }
+        ignoreGesture = false;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      container.addEventListener('touchend', (e) => {
+        if (ignoreGesture || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+
+        const activeTabEl = document.querySelector('.tab-view.active');
+        const activeTabId = activeTabEl ? activeTabEl.id.replace('tab-', '') : 'today';
+        const swipeNext = dx < 0;
+
+        if (activeTabId === 'today') {
+          changeDate(swipeNext ? 7 : -7);
+          triggerHaptic('light');
+          const listEl = document.getElementById('today-list');
+          if (listEl) {
+            listEl.classList.remove('swipe-anim-next', 'swipe-anim-prev');
+            void listEl.offsetWidth;
+            listEl.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
+          }
+          return;
+        }
+
+        const curIdx = tabOrder.findIndex(t => t.id === activeTabId);
+        if (curIdx === -1) return;
+        const nextIdx = swipeNext ? curIdx + 1 : curIdx - 1;
+        if (nextIdx < 0 || nextIdx >= tabOrder.length) return;
+
+        const navBtns = document.querySelectorAll('#bottom-nav .nav-item');
+        const targetMeta = tabOrder[nextIdx];
+        const targetBtn = navBtns[nextIdx];
+        if (targetMeta && targetBtn) {
+          triggerHaptic('selection');
+          switchTab(targetMeta.id, targetMeta.title, targetBtn);
+        }
+      }, { passive: true });
+    }
+
     (async () => {
       const savedTheme = localStorage.getItem('tutor_theme') === 'dark' ? 'dark' : 'light';
       applyTheme(savedTheme);
       initStaticModalSelects();
+      initContainerSwipeGestures();
       await initDB();
       await seedDemoData();
       await renderAll();
