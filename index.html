@@ -2809,11 +2809,18 @@
 
     .toast.show { opacity: 1; }
 
+    #modal-calendar .modal {
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      overflow-x: hidden;
+    }
+
     .cal-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      user-select: none;
     }
 
     .cal-nav button {
@@ -5558,12 +5565,16 @@
       const el = document.getElementById(id);
       if (el) {
         el.classList.remove('open');
+        el.style.pointerEvents = '';
         if (document.activeElement && el.contains(document.activeElement)) {
           try { document.activeElement.blur(); } catch (e) {}
         }
       }
       if (id === 'modal-slot' || id === 'modal-extra-lesson') {
         activeProfileAccordionMode = null;
+        activeProfileAccContext = null;
+        activeGroupBatchItems = null;
+        document.getElementById('modal-unsaved')?.classList.remove('open');
         mountSharedEditorTo('student');
       }
       syncBodyModalLock();
@@ -7840,6 +7851,9 @@
     }
 
     async function openSlotModal() {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+        if (m.id !== 'modal-slot') m.classList.remove('open');
+      });
       forceConfirmCloseSlotModal = false;
       invalidateScheduleConflictCache();
       editingSlotDurationOverride = null;
@@ -13053,6 +13067,103 @@
       applyTheme(next);
     }
 
+    function initCalendarSwipeWithoutShake() {
+      const calModal = document.querySelector('#modal-calendar .modal');
+      if (!calModal || calModal.dataset.calSwipeBound) return;
+      calModal.dataset.calSwipeBound = '1';
+
+      let startX = 0;
+      let startY = 0;
+      let isHorizontal = false;
+
+      calModal.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isHorizontal = false;
+      }, { passive: true });
+
+      calModal.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        const dy = Math.abs(e.touches[0].clientY - startY);
+        if (dx > 10 && dx > dy * 1.2) {
+          isHorizontal = true;
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      calModal.addEventListener('touchend', async (e) => {
+        if (!isHorizontal || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) < 42) return;
+        const dir = dx < 0 ? 1 : -1;
+        await shiftCalendarMonth(dir);
+        triggerHaptic('light');
+        const gridEl = document.getElementById('cal-grid');
+        if (gridEl) {
+          gridEl.classList.remove('swipe-anim-next', 'swipe-anim-prev');
+          void gridEl.offsetWidth;
+          gridEl.classList.add(dir > 0 ? 'swipe-anim-next' : 'swipe-anim-prev');
+        }
+      }, { passive: true });
+    }
+
+    function initKeyboardSmartScroll() {
+      if (window.__kbSmartScrollBound) return;
+      window.__kbSmartScrollBound = true;
+
+      const alignInputAboveKeyboard = (el) => {
+        if (!el || typeof el.getBoundingClientRect !== 'function') return;
+        const vv = window.visualViewport;
+        const visibleHeight = vv ? vv.height : window.innerHeight;
+        const offsetTop = vv ? vv.offsetTop : 0;
+        const desiredBottom = offsetTop + visibleHeight - 16;
+        const rect = el.getBoundingClientRect();
+
+        const modalScrollParent = el.closest('.modal');
+        if (modalScrollParent) {
+          modalScrollParent.style.paddingBottom = `${Math.max(28, Math.round(window.innerHeight - visibleHeight + 24))}px`;
+          const delta = rect.bottom - desiredBottom;
+          if (Math.abs(delta) > 8) {
+            modalScrollParent.scrollBy({ top: delta, behavior: 'smooth' });
+          }
+        } else {
+          const delta = rect.bottom - desiredBottom;
+          if (delta > 8) {
+            window.scrollBy({ top: delta, behavior: 'smooth' });
+          }
+        }
+      };
+
+      document.addEventListener('focusin', (e) => {
+        const target = e.target;
+        if (!target || !target.matches || !target.matches('input:not([type="hidden"]):not([type="file"]), textarea')) return;
+        setTimeout(() => alignInputAboveKeyboard(target), 140);
+        setTimeout(() => alignInputAboveKeyboard(target), 340);
+      });
+
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (!active || !active.matches || !active.matches('input, textarea')) {
+            document.querySelectorAll('.modal').forEach(m => {
+              m.style.paddingBottom = '';
+            });
+          }
+        }, 120);
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          const active = document.activeElement;
+          if (active && active.matches && active.matches('input:not([type="hidden"]):not([type="file"]), textarea')) {
+            alignInputAboveKeyboard(active);
+          }
+        });
+      }
+    }
+
     function initContainerSwipeGestures() {
       const container = document.querySelector('.container');
       if (!container || container.dataset.swipeBound) return;
@@ -13079,13 +13190,14 @@
           return;
         }
         const target = e.target;
-        if (target && target.closest && target.closest('input, textarea, select, .wheel-picker, .filter-chips, .subject-tabs-bar, .stat-bars.is-scrollable, .bottom-nav')) {
+        if (target && target.closest && target.closest('input, textarea, select, .wheel-picker, .filter-chips, .subject-tabs-bar, .stat-bars.is-scrollable, .bottom-nav, .fin-tabs')) {
           ignoreGesture = true;
           return;
         }
         ignoreGesture = false;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
+        container._lastTouchTarget = target;
       }, { passive: true });
 
       container.addEventListener('touchend', (e) => {
@@ -13111,6 +13223,21 @@
           return;
         }
 
+        if (activeTabId === 'finance' && (financePeriod === 'weeks' || financePeriod === 'months')) {
+          const startedInHero = container._lastTouchTarget?.closest?.('.fin-hero-card, #fin-month-nav');
+          if (startedInHero) {
+            shiftFinancePeriod(swipeNext ? 1 : -1);
+            triggerHaptic('light');
+            const chartBox = document.getElementById('fin-charts-box');
+            if (chartBox) {
+              chartBox.classList.remove('swipe-anim-next', 'swipe-anim-prev');
+              void chartBox.offsetWidth;
+              chartBox.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
+            }
+            return;
+          }
+        }
+
         const curIdx = tabOrder.findIndex(t => t.id === activeTabId);
         if (curIdx === -1) return;
         const nextIdx = swipeNext ? curIdx + 1 : curIdx - 1;
@@ -13132,6 +13259,8 @@
       initStaticModalSelects();
       initContainerSwipeGestures();
       initInteractiveFinanceTabs();
+      initCalendarSwipeWithoutShake();
+      initKeyboardSmartScroll();
       document.querySelectorAll('#fin-tabs-bar .fin-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.period === financePeriod);
       });
