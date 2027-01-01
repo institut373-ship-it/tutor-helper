@@ -1896,14 +1896,55 @@
       flex-shrink: 0;
     }
 
+    .duration-dual-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .duration-current-box {
+      flex-shrink: 0;
+      min-width: 84px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-duration-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .custom-duration-done-btn {
       width: 100%;
-      margin-top: 8px;
-      padding: 9px 12px;
+      padding: 9px 10px;
       border-radius: 10px;
       border: none;
       background: var(--button-color);
       color: var(--button-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .custom-duration-tpl-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--button-soft-border);
+      background: var(--button-soft);
+      color: var(--button-color);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -3748,7 +3789,11 @@
           </div>
           <div class="form-group" id="st-balance-group">
             <label>Кол-во оплаченных уроков</label>
-            <input type="number" id="st-balance" value="0" oninput="onActiveSubjectFieldChange()" />
+            <input type="hidden" id="st-balance" value="0" />
+            <div class="custom-select" id="cs-st-balance"></div>
+            <div id="st-balance-custom-wrap" style="display:none; margin-top:8px;">
+              <input type="number" id="st-balance-custom-input" placeholder="Введите количество уроков..." oninput="onCustomBalanceFieldInput()" />
+            </div>
           </div>
         </div>
 
@@ -3812,12 +3857,12 @@
           <div class="form-group">
             <label>Длительность занятия</label>
             <input type="hidden" id="st-duration" value="60" />
-            <div class="subject-input-row">
+            <div class="duration-dual-row">
+              <div class="duration-current-box" id="st-duration-current-display">60 мин</div>
               <button type="button" class="custom-select-trigger" style="flex:1; min-width:0;" onclick="toggleCustomDurationWheelBox()">
-                <span class="custom-select-text" id="st-duration-custom-label">Свой вариант: 60 мин (1 ч)</span>
+                <span class="custom-select-text" id="st-duration-custom-label">Другое время</span>
                 <span class="custom-select-arrow">▾</span>
               </button>
-              <button type="button" id="btn-save-duration-tpl" class="btn-save-template" onclick="saveCurrentDurationAsTemplate()" title="Сохранить длительность в шаблоны">+ В шаблон</button>
             </div>
             <div class="custom-duration-box" id="custom-duration-box">
               <div class="custom-duration-banner">
@@ -3833,7 +3878,10 @@
                 <div class="wheel-unit-label">мин</div>
                 <div class="wheel-fade-bottom"></div>
               </div>
-              <button type="button" class="custom-duration-done-btn" onclick="confirmCustomDurationSelection()">✓ Готово</button>
+              <div class="custom-duration-actions">
+                <button type="button" class="custom-duration-done-btn" onclick="confirmCustomDurationSelection(false)">Применить</button>
+                <button type="button" class="custom-duration-tpl-btn" onclick="confirmCustomDurationSelection(true)">Применить + шаблон</button>
+              </div>
             </div>
             <div class="subject-tpl-dropdown" id="duration-tpl-dropdown">
               <button type="button" class="btn-pick-template" onclick="toggleDurationTemplateMenu(event)">
@@ -4383,6 +4431,7 @@
     }
 
     function dbGetAll(storeName) {
+      if (!db) return Promise.resolve(Array.of());
       return new Promise((resolve) => {
         const tx = db.transaction(storeName, 'readonly');
         const req = tx.objectStore(storeName).getAll();
@@ -5384,7 +5433,7 @@
         labelText = `Оплачено: ${bal} ур.`;
       }
 
-      const menuOptions = [1, 2, 3, 4].map(n => {
+      const menuOptions = [1, 2, 3, 4, 8].map(n => {
         const rubHint = pricePerLesson > 0 ? `<span style="font-size:11px; color:var(--hint-color);">${(n * pricePerLesson).toLocaleString('ru-RU')} ₽</span>` : '';
         return `
           <button type="button" class="st-quick-option" onclick="pickAgendaQuickTopUp(event, '${studentId}', '${subjectId}', ${n})">
@@ -7420,6 +7469,7 @@
       renderSubjectTabsBar();
       renderSubjectTemplatesBar();
       renderPriceTemplatesBar();
+      renderBalanceSelectPicker(Number(document.getElementById('st-balance')?.value || 0));
       if (activeInlineEditorPrefix === 'extra') {
         updateActiveDurationByStudent();
       } else if (activeInlineEditorPrefix === 'slot') {
@@ -7540,7 +7590,65 @@
       const btn = document.getElementById(btnId);
       if (!btn) return;
       btn.classList.toggle('is-saved', isSaved);
-      btn.textContent = isSaved ? 'Сохран.' : '+ В шаблон';
+      btn.textContent = isSaved ? 'Выбрано' : '+ В шаблон';
+      btn.disabled = isSaved;
+    }
+
+    function renderBalanceSelectPicker(balanceValue) {
+      const hiddenEl = document.getElementById('st-balance');
+      const csContainer = document.getElementById('cs-st-balance');
+      const customWrap = document.getElementById('st-balance-custom-wrap');
+      const customInput = document.getElementById('st-balance-custom-input');
+      if (!hiddenEl || !csContainer) return;
+
+      const numVal = Number(balanceValue ?? 0);
+      hiddenEl.value = String(numVal);
+
+      const pricePerLesson = Number(document.getElementById('st-price')?.value || 0);
+      const presets = Array.of(0, 1, 2, 3, 4, 8);
+      const isPreset = presets.includes(numVal);
+
+      const options = presets.map(n => {
+        const rubSuffix = (n > 0 && pricePerLesson > 0)
+          ? ` <span style="color:var(--hint-color); font-weight:500;">(${(n * pricePerLesson).toLocaleString('ru-RU')} ₽)</span>`
+          : '';
+        return {
+          value: String(n),
+          label: `${n} ур.${rubSuffix}`
+        };
+      });
+      options.push({ value: 'custom', label: '✎ Другое' });
+
+      const selectedKey = isPreset ? String(numVal) : 'custom';
+      if (customWrap) {
+        customWrap.style.display = isPreset ? 'none' : 'block';
+      }
+      if (!isPreset && customInput && document.activeElement !== customInput) {
+        customInput.value = String(numVal);
+      }
+
+      renderCustomSelect('cs-st-balance', null, options, selectedKey, (picked) => {
+        if (picked === 'custom') {
+          if (customWrap) customWrap.style.display = 'block';
+          if (customInput) {
+            customInput.value = isPreset ? '' : String(numVal);
+            customInput.focus();
+          }
+        } else {
+          if (customWrap) customWrap.style.display = 'none';
+          hiddenEl.value = String(Number(picked));
+          onActiveSubjectFieldChange();
+        }
+      });
+    }
+
+    function onCustomBalanceFieldInput() {
+      const customInput = document.getElementById('st-balance-custom-input');
+      const hiddenEl = document.getElementById('st-balance');
+      if (!customInput || !hiddenEl) return;
+      hiddenEl.value = customInput.value === '' ? '0' : String(Number(customInput.value));
+      syncActiveSubjectToArray();
+      renderSubjectTabsBar();
     }
 
     function updateSubjectTemplateButtonState() {
@@ -7871,6 +7979,7 @@
       renderSubjectTabsBar();
       renderSubjectTemplatesBar();
       renderPriceTemplatesBar();
+      renderBalanceSelectPicker(Number(document.getElementById('st-balance')?.value || 0));
       if (activeProfileAccordionMode) {
         updateLessonProfileAccordionHeader();
         if (activeProfileAccordionMode === 'slot') {
@@ -7914,7 +8023,7 @@
       document.getElementById('st-format').value = item.format || 'individual';
       document.getElementById('st-price').value = item.price !== '' && item.price !== undefined ? item.price : '';
       renderDurationPicker(String(item.duration || 60));
-      document.getElementById('st-balance').value = Number(item.balance ?? 0);
+      renderBalanceSelectPicker(Number(item.balance ?? 0));
       const subjNoteEl = document.getElementById('st-subject-note');
       if (subjNoteEl) {
         subjNoteEl.value = item.note || '';
@@ -8214,10 +8323,11 @@
 
     function setDurationWheelMinutes(totalMinutes) {
       initDurationWheel();
-      const safeTotal = Math.max(5, Math.min(415, Number(totalMinutes) || 60));
+      const rawNum = Number(totalMinutes);
+      const safeTotal = Number.isNaN(rawNum) ? 60 : Math.max(0, Math.min(415, rawNum));
       const h = Math.min(6, Math.floor(safeTotal / 60));
       const mIdx = Math.min(11, Math.round((safeTotal % 60) / 5));
-      const finalMinutes = Math.max(5, h * 60 + mIdx * 5);
+      const finalMinutes = h * 60 + mIdx * 5;
 
       document.getElementById('st-duration').value = String(finalMinutes);
       updateCustomDurationBanner(finalMinutes);
@@ -8238,11 +8348,10 @@
       hCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === hIdx));
       mCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === mIdx));
 
-      const total = Math.max(5, hIdx * 60 + mIdx * 5);
+      const total = hIdx * 60 + mIdx * 5;
       document.getElementById('st-duration').value = String(total);
       updateCustomDurationBanner(total);
       updateCustomDurationTriggerLabel(total);
-      updateDurationTemplateButtonState(total);
     }
 
     function updateCustomDurationBanner(totalMinutes) {
@@ -8282,13 +8391,15 @@
     let isCustomDurationExplicitlyPicked = false;
 
     function updateCustomDurationTriggerLabel(minsValue) {
+      const curBox = document.getElementById('st-duration-current-display');
       const lbl = document.getElementById('st-duration-custom-label');
-      if (!lbl) return;
-      const mins = Number(minsValue || 60);
-      if (isCustomDurationExplicitlyPicked && mins > 0) {
-        lbl.innerHTML = `${svgIcon('gear', 14)} ${formatDurationOptionLabel(mins, false)}`;
-      } else {
-        lbl.innerHTML = `${svgIcon('gear', 14)} Указать время`;
+      const rawVal = Number(minsValue);
+      const mins = Number.isNaN(rawVal) ? 60 : rawVal;
+      if (curBox) {
+        curBox.textContent = `${mins} мин`;
+      }
+      if (lbl) {
+        lbl.textContent = 'Другое время';
       }
     }
 
@@ -8298,12 +8409,12 @@
       const willOpen = !box.classList.contains('open');
       if (willOpen) {
         box.classList.add('open');
-        const cur = Number(document.getElementById('st-duration').value || 60);
+        const rawCur = Number(document.getElementById('st-duration').value);
+        const cur = Number.isNaN(rawCur) ? 60 : rawCur;
         setDurationWheelMinutes(cur);
         syncActiveSubjectToArray();
-        updateDurationTemplateButtonState(cur, true);
         if (activeInlineEditorPrefix === 'extra') updateActiveDurationByStudent();
-      else if (activeInlineEditorPrefix === 'slot') updateAllSlotEntryRanges();
+        else if (activeInlineEditorPrefix === 'slot') updateAllSlotEntryRanges();
       } else {
         box.classList.remove('open');
       }
@@ -8414,20 +8525,10 @@
       showToast('Шаблон времени удалён');
     }
 
-    function updateDurationTemplateButtonState(minsValue) {
-      const btn = document.getElementById('btn-save-duration-tpl');
-      if (!btn) return;
-      const strVal = String(minsValue || '60');
-      const isPreset = PRESET_DURATIONS.includes(strVal);
-      const userTemplates = getUserDurationTemplates();
-      const isSaved = userTemplates.includes(Number(strVal));
-
-      btn.style.display = 'inline-flex';
-      syncTemplateSaveButtonState('btn-save-duration-tpl', isPreset || isSaved);
-    }
+    function updateDurationTemplateButtonState() {}
 
     function renderDurationPicker(durationValue, keepWheelOpen = false) {
-      const strVal = String(durationValue || '60');
+      const strVal = durationValue !== undefined && durationValue !== '' ? String(durationValue) : '60';
       const box = document.getElementById('custom-duration-box');
       updateCustomDurationTriggerLabel(Number(strVal));
 
@@ -8438,19 +8539,39 @@
         if (box) box.classList.remove('open');
         document.getElementById('st-duration').value = strVal;
       }
-      updateDurationTemplateButtonState(strVal);
       renderDurationTemplatesMenu();
     }
 
-    function confirmCustomDurationSelection() {
+    function confirmCustomDurationSelection(saveToTemplates = false) {
       syncDurationFromWheel();
-      const mins = Number(document.getElementById('st-duration').value || 60);
+      const mins = Number(document.getElementById('st-duration').value || 0);
+      if (mins <= 0) {
+        showToast('Укажите длительность больше 0 мин');
+        return;
+      }
       isCustomDurationExplicitlyPicked = true;
       syncActiveSubjectToArray();
+
+      if (saveToTemplates) {
+        if (PRESET_DURATIONS.includes(String(mins))) {
+          showToast(`Длительность ${mins} мин применена (уже есть в шаблонах)`);
+        } else {
+          const list = getUserDurationTemplates();
+          if (!list.includes(mins)) {
+            list.push(mins);
+            setUserDurationTemplates(list);
+            showToast(`Применено и сохранено в шаблоны (${mins} мин)`);
+          } else {
+            showToast(`Длительность ${mins} мин применена (уже есть в шаблонах)`);
+          }
+        }
+      } else {
+        showToast(`Длительность: ${mins} мин`);
+      }
+
       renderDurationPicker(String(mins), false);
       if (activeInlineEditorPrefix === 'extra') updateActiveDurationByStudent();
       else if (activeInlineEditorPrefix === 'slot') updateAllSlotEntryRanges();
-      showToast(`Длительность: ${mins} мин`);
     }
 
     let slotDayEntryCounter = 0;
