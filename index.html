@@ -695,6 +695,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      min-height: 54px;
       background: var(--secondary-bg);
       padding: 10px 12px;
       border-radius: var(--radius);
@@ -4285,9 +4286,9 @@
       <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
       <span>Расписание</span>
     </button>
-    <button class="nav-item" onclick="switchTab('schedule', 'Занятость', this)">
-      <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-      <span>Занятость</span>
+    <button class="nav-item" onclick="switchTab('schedule', 'График', this)">
+      <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span>
+      <span>График</span>
     </button>
     <button class="nav-item" onclick="switchTab('students', 'Ученики', this)">
       <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
@@ -5379,7 +5380,7 @@
       const items = Array.from(nav.querySelectorAll('.nav-item'));
       const tabMeta = [
         { id: 'today', title: 'Расписание' },
-        { id: 'schedule', title: 'Занятость' },
+        { id: 'schedule', title: 'График' },
         { id: 'students', title: 'Ученики' },
         { id: 'finance', title: 'Финансы' }
       ];
@@ -13214,7 +13215,7 @@
 
       const tabOrder = [
         { id: 'today', title: 'Расписание' },
-        { id: 'schedule', title: 'Занятость' },
+        { id: 'schedule', title: 'График' },
         { id: 'students', title: 'Ученики' },
         { id: 'finance', title: 'Финансы' }
       ];
@@ -13258,10 +13259,6 @@
           const startedInDateBar = container._lastTouchTarget?.closest?.('.date-bar');
           if (startedInDateBar) {
             const listEl = document.getElementById('today-list');
-            const prevHeight = listEl ? listEl.offsetHeight : 0;
-            if (listEl && prevHeight > 0) {
-              listEl.style.minHeight = `${prevHeight}px`;
-            }
             selectedDate.setDate(selectedDate.getDate() + (swipeNext ? 7 : -7));
             triggerHaptic('light');
             renderToday().then(() => {
@@ -13269,7 +13266,6 @@
                 listEl.classList.remove('swipe-anim-next', 'swipe-anim-prev');
                 void listEl.offsetWidth;
                 listEl.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
-                setTimeout(() => { listEl.style.minHeight = ''; }, 280);
               }
             });
             return;
