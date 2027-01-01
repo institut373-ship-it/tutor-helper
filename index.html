@@ -1945,6 +1945,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       flex-shrink: 0;
       padding: 0 11px;
       border-radius: 10px;
@@ -1955,13 +1956,26 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      transition:
+        background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.24s ease,
+        border-color 0.28s ease,
+        box-shadow 0.28s ease,
+        transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .btn-save-template.is-saved {
-      border-color: rgba(36, 106, 83, 0.35);
+      border-color: rgba(36, 106, 83, 0.38);
       background: var(--green-bg);
       color: var(--green);
+      box-shadow: 0 2px 8px rgba(36, 106, 83, 0.12);
+      animation: tplSavedPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes tplSavedPop {
+      0% { transform: scale(0.93); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
     }
 
     .subject-tpl-dropdown {
@@ -4942,16 +4956,35 @@
       });
     }
 
+    const dbMemoryCache = {};
+
+    function invalidateDbMemoryCache(storeName = null) {
+      if (storeName) {
+        delete dbMemoryCache[storeName];
+      } else {
+        Object.keys(dbMemoryCache).forEach(k => delete dbMemoryCache[k]);
+      }
+      invalidateScheduleConflictCache();
+    }
+
     function dbGetAll(storeName) {
       if (!db) return Promise.resolve(Array.of());
+      if (Array.isArray(dbMemoryCache[storeName])) {
+        return Promise.resolve(dbMemoryCache[storeName].map(item => ({ ...item })));
+      }
       return new Promise((resolve) => {
         const tx = db.transaction(storeName, 'readonly');
         const req = tx.objectStore(storeName).getAll();
-        req.onsuccess = () => resolve(req.result || []);
+        req.onsuccess = () => {
+          const res = req.result || [];
+          dbMemoryCache[storeName] = res;
+          resolve(res.map(item => ({ ...item })));
+        };
       });
     }
 
     function dbPut(storeName, item) {
+      invalidateDbMemoryCache(storeName);
       return new Promise((resolve) => {
         const tx = db.transaction(storeName, 'readwrite');
         tx.objectStore(storeName).put(item);
@@ -4960,6 +4993,7 @@
     }
 
     function dbDelete(storeName, id) {
+      invalidateDbMemoryCache(storeName);
       return new Promise((resolve) => {
         const tx = db.transaction(storeName, 'readwrite');
         tx.objectStore(storeName).delete(id);
@@ -5444,19 +5478,19 @@
       btnEl.classList.add('active');
       moveNavGlassPillToButton(btnEl, true);
 
-      if (tabId === 'today') {
-        renderToday();
-      } else if (tabId === 'schedule') {
-        renderSchedule();
-      } else if (tabId === 'students') {
-        renderStudents().then(() => updateFilterChipsOverflowState());
-      } else if (tabId === 'finance') {
-        requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (tabId === 'today') {
+          renderToday();
+        } else if (tabId === 'schedule') {
+          renderSchedule();
+        } else if (tabId === 'students') {
+          renderStudents().then(() => updateFilterChipsOverflowState());
+        } else if (tabId === 'finance') {
           const activeFinBtn = document.querySelector('#fin-tabs-bar .fin-tab-btn.active');
           if (activeFinBtn) moveFinanceGlassPillToButton(activeFinBtn);
-        });
-        renderFinance();
-      }
+          renderFinance();
+        }
+      });
     }
 
     document.addEventListener('DOMContentLoaded', initInteractiveBottomNav);
@@ -8407,8 +8441,18 @@
     function syncTemplateSaveButtonState(btnId, isSaved) {
       const btn = document.getElementById(btnId);
       if (!btn) return;
+      const wasSaved = btn.classList.contains('is-saved');
       btn.classList.toggle('is-saved', isSaved);
-      btn.textContent = isSaved ? 'Выбрано' : '+ В шаблон';
+      if (isSaved) {
+        btn.innerHTML = `${svgIcon('check', 13)} <span>Выбрано</span>`;
+        if (!wasSaved) {
+          btn.style.animation = 'none';
+          void btn.offsetWidth;
+          btn.style.animation = '';
+        }
+      } else {
+        btn.textContent = '+ В шаблон';
+      }
       btn.disabled = isSaved;
     }
 
