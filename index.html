@@ -13077,6 +13077,7 @@
       let isHorizontal = false;
 
       calModal.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
         if (e.touches.length !== 1) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
@@ -13084,6 +13085,7 @@
       }, { passive: true });
 
       calModal.addEventListener('touchmove', (e) => {
+        e.stopPropagation();
         if (e.touches.length !== 1) return;
         const dx = Math.abs(e.touches[0].clientX - startX);
         const dy = Math.abs(e.touches[0].clientY - startY);
@@ -13094,6 +13096,7 @@
       }, { passive: false });
 
       calModal.addEventListener('touchend', async (e) => {
+        e.stopPropagation();
         if (!isHorizontal || !e.changedTouches || e.changedTouches.length !== 1) return;
         const dx = e.changedTouches[0].clientX - startX;
         if (Math.abs(dx) < 42) return;
@@ -13113,34 +13116,35 @@
       if (window.__kbSmartScrollBound) return;
       window.__kbSmartScrollBound = true;
 
-      const alignInputAboveKeyboard = (el) => {
-        if (!el || typeof el.getBoundingClientRect !== 'function') return;
+      const syncModalViewportHeight = () => {
         const vv = window.visualViewport;
-        const visibleHeight = vv ? vv.height : window.innerHeight;
-        const offsetTop = vv ? vv.offsetTop : 0;
-        const desiredBottom = offsetTop + visibleHeight - 16;
-        const rect = el.getBoundingClientRect();
-
-        const modalScrollParent = el.closest('.modal');
-        if (modalScrollParent) {
-          modalScrollParent.style.paddingBottom = `${Math.max(28, Math.round(window.innerHeight - visibleHeight + 24))}px`;
-          const delta = rect.bottom - desiredBottom;
-          if (Math.abs(delta) > 8) {
-            modalScrollParent.scrollBy({ top: delta, behavior: 'smooth' });
-          }
+        const openModalBox = document.querySelector('.modal-backdrop.open .modal');
+        if (!openModalBox) return;
+        if (vv && vv.height < window.innerHeight - 80) {
+          openModalBox.style.maxHeight = `${Math.max(220, Math.round(vv.height - 16))}px`;
         } else {
-          const delta = rect.bottom - desiredBottom;
-          if (delta > 8) {
-            window.scrollBy({ top: delta, behavior: 'smooth' });
-          }
+          openModalBox.style.maxHeight = '';
+        }
+      };
+
+      const ensureInputVisibleWithoutJump = (el) => {
+        if (!el || typeof el.getBoundingClientRect !== 'function') return;
+        syncModalViewportHeight();
+        const vv = window.visualViewport;
+        const visibleBottom = vv ? (vv.offsetTop + vv.height - 12) : (window.innerHeight - 12);
+        const visibleTop = vv ? (vv.offsetTop + 12) : 12;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom > visibleBottom || rect.top < visibleTop) {
+          try {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } catch (e) {}
         }
       };
 
       document.addEventListener('focusin', (e) => {
         const target = e.target;
         if (!target || !target.matches || !target.matches('input:not([type="hidden"]):not([type="file"]), textarea')) return;
-        setTimeout(() => alignInputAboveKeyboard(target), 140);
-        setTimeout(() => alignInputAboveKeyboard(target), 340);
+        setTimeout(() => ensureInputVisibleWithoutJump(target), 280);
       });
 
       document.addEventListener('focusout', () => {
@@ -13148,7 +13152,7 @@
           const active = document.activeElement;
           if (!active || !active.matches || !active.matches('input, textarea')) {
             document.querySelectorAll('.modal').forEach(m => {
-              m.style.paddingBottom = '';
+              m.style.maxHeight = '';
             });
           }
         }, 120);
@@ -13156,9 +13160,10 @@
 
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', () => {
+          syncModalViewportHeight();
           const active = document.activeElement;
           if (active && active.matches && active.matches('input:not([type="hidden"]):not([type="file"]), textarea')) {
-            alignInputAboveKeyboard(active);
+            ensureInputVisibleWithoutJump(active);
           }
         });
       }
@@ -13201,7 +13206,7 @@
       }, { passive: true });
 
       container.addEventListener('touchend', (e) => {
-        if (ignoreGesture || !e.changedTouches || e.changedTouches.length !== 1) return;
+        if (ignoreGesture || document.querySelector('.modal-backdrop.open') || !e.changedTouches || e.changedTouches.length !== 1) return;
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
 
@@ -13212,13 +13217,16 @@
         const swipeNext = dx < 0;
 
         if (activeTabId === 'today') {
-          changeDate(swipeNext ? 7 : -7);
-          triggerHaptic('light');
-          const listEl = document.getElementById('today-list');
-          if (listEl) {
-            listEl.classList.remove('swipe-anim-next', 'swipe-anim-prev');
-            void listEl.offsetWidth;
-            listEl.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
+          const startedInDateBar = container._lastTouchTarget?.closest?.('.date-bar');
+          if (startedInDateBar) {
+            changeDate(swipeNext ? 7 : -7);
+            triggerHaptic('light');
+            const listEl = document.getElementById('today-list');
+            if (listEl) {
+              listEl.classList.remove('swipe-anim-next', 'swipe-anim-prev');
+              void listEl.offsetWidth;
+              listEl.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
+            }
           }
           return;
         }
