@@ -172,7 +172,7 @@
       background-color: var(--header-glass);
       backdrop-filter: saturate(190%) blur(22px);
       -webkit-backdrop-filter: saturate(190%) blur(22px);
-      padding: 14px 16px;
+      padding: 9px 16px;
       border-bottom: 1px solid var(--border-color);
       display: flex;
       justify-content: space-between;
@@ -180,7 +180,7 @@
     }
 
     header h1 {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -222,17 +222,17 @@
 
     .header-settings-btn {
       position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       border: 1px solid var(--border-color);
-      background: var(--bg-color);
-      color: var(--text-color);
+      background: var(--secondary-bg);
+      color: var(--hint-color);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.12s ease;
+      transition: background-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
     }
 
     .header-settings-btn:active {
@@ -242,27 +242,27 @@
     }
 
     .header-settings-btn.is-pro {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border-color: rgba(217, 119, 6, 0.28);
-      color: #b45309;
-      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.08);
+      background: var(--button-soft);
+      border-color: var(--button-soft-border);
+      color: var(--button-color);
+      box-shadow: none;
     }
 
     .header-settings-btn.is-pro:active {
-      background: #fde68a;
-      color: #92400e;
+      background: var(--button-soft);
+      color: var(--button-color);
     }
 
     body.theme-dark .header-settings-btn.is-pro {
-      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-      border-color: rgba(253, 230, 138, 0.35);
-      color: #fde68a;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      background: var(--button-soft);
+      border-color: var(--button-soft-border);
+      color: var(--button-color);
+      box-shadow: none;
     }
 
     body.theme-dark .header-settings-btn.is-pro:active {
-      background: #1e293b;
-      color: #fde68a;
+      background: var(--button-soft);
+      color: var(--button-color);
     }
 
     .fin-hero-net.is-off {
@@ -503,13 +503,17 @@
       height: 18px;
       border-radius: 50%;
       background: currentColor;
-      font-size: 13px;
-      font-weight: 800;
-      line-height: 1;
+      line-height: 0;
+      font-size: 0;
+      flex-shrink: 0;
     }
 
-    .agenda-bal-plus-pill span {
+    .agenda-bal-plus-pill svg {
+      width: 12px;
+      height: 12px;
       color: var(--secondary-bg);
+      display: block;
+      margin: 0;
     }
 
     .agenda-bal-topup-menu {
@@ -2219,8 +2223,9 @@
     }
 
     .st-subject-actions .agenda-bal-topup-btn {
-      padding: 4px 9px;
-      border-radius: 999px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
     }
 
     .st-subject-actions .agenda-bal-topup-btn.status-green {
@@ -3186,7 +3191,7 @@
       padding: 3px;
       border-radius: 11px;
       margin-bottom: 10px;
-      touch-action: pan-y;
+      touch-action: none;
       user-select: none;
     }
 
@@ -4745,7 +4750,7 @@
           </div>
           <div class="form-group">
             <label>Новый пароль</label>
-            <input type="text" id="settings-new-password" placeholder="Минимум 4 символа" />
+            <input type="text" id="settings-new-password" placeholder="Мин. 8 символов (буквы и цифры)" />
           </div>
           <button type="button" class="btn btn-sm" onclick="saveUpdatedAccountCredentials()">Сохранить логин и пароль</button>
         </div>
@@ -5309,25 +5314,11 @@
       syncBodyModalLock();
       closeAgendaMoreMenus();
       document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open, .fin-month-select-wrap.open, .agenda-bal-topup-wrap.open').forEach(el => el.classList.remove('open'));
-      document.querySelectorAll('.fin-forecast-note.open, .stat-detail-box.open, .fin-acc-card.open').forEach(el => el.classList.remove('open'));
-      document.querySelectorAll('.stat-bar-col.active').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.fin-forecast-note.open').forEach(el => el.classList.remove('open'));
       document.querySelectorAll('.st-note-collapsible.expanded').forEach(el => el.classList.remove('expanded'));
       document.querySelectorAll('.agenda-card.is-danger-highlight').forEach(el => el.classList.remove('is-danger-highlight'));
 
-      localStorage.removeItem('tutor_fin_accordions');
-      activeFinanceBalanceTab = null;
-      selectedStatBarIdx = null;
       forceConfirmCloseSlotModal = false;
-
-      const now = new Date();
-      financePeriod = 'weeks';
-      selectedFinanceMonthPref = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      selectedFinanceYear = now.getFullYear();
-      document.querySelectorAll('.fin-tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.period === 'weeks');
-      });
-      const navEl = document.getElementById('fin-month-nav');
-      if (navEl) navEl.style.display = 'flex';
     }
 
     let navPillDragState = null;
@@ -5996,7 +5987,7 @@
               const isOneTimeReschedule = Boolean(item.isOneTimeReschedule);
               const isSingleExtra = !item.slotId && !item.isVirtual && !isOneTimeReschedule && !isTrialLesson;
               const extraTypePillHtml = isTrialLesson
-                ? `<span class="status-pill status-green" style="font-size:11px; padding:2px 7px;">Пробный • 0 ₽</span>`
+                ? `<span class="status-pill status-neutral" style="font-size:11px; padding:2px 7px;">Пробный</span>`
                 : (isOneTimeReschedule
                   ? `<span class="status-pill status-yellow" style="font-size:11px; padding:2px 7px;">Разовый перенос</span>`
                   : (isSingleExtra
@@ -6005,7 +5996,7 @@
 
               const badgeHtml = isGroupUnit
                 ? `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;"><span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${svgIcon('users', 13)} ${activeEntries.length} уч.</span>${extraTypePillHtml}</div>`
-                : `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">${isTrialLesson ? '' : (isGuest ? getBalanceBadge(0) : renderAgendaBalanceTopUpControl(st.id, subjInfo.id, Number(subjInfo.balance ?? 0), Number(subjInfo.price || 0)))}${extraTypePillHtml}</div>`;
+                : `<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">${isTrialLesson ? '<span class="status-pill status-green" style="padding:6px 11px; border-radius:10px; font-size:12.5px;">Бесплатно</span>' : (isGuest ? getBalanceBadge(0) : renderAgendaBalanceTopUpControl(st.id, subjInfo.id, Number(subjInfo.balance ?? 0), Number(subjInfo.price || 0)))}${extraTypePillHtml}</div>`;
 
               const hwText = effectiveEntries.find(e => (e.item.homework || '').trim())?.item.homework || '';
               const hwHtml = hwText
@@ -6216,7 +6207,7 @@
         <div class="agenda-bal-topup-wrap" onclick="event.stopPropagation()">
           <button type="button" class="status-pill ${pillClass} agenda-bal-topup-btn" onclick="toggleAgendaBalanceMenu(event, this)" title="Пополнить баланс уроков">
             <span>${labelText}</span>
-            <span class="agenda-bal-plus-pill"><span>+</span></span>
+            <span class="agenda-bal-plus-pill"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="8" y1="3.5" x2="8" y2="12.5"/><line x1="3.5" y1="8" x2="12.5" y2="8"/></svg></span>
           </button>
           <div class="agenda-bal-topup-menu">
             ${menuOptions}
@@ -11937,6 +11928,14 @@
         }
       });
 
+      bar.addEventListener('click', (e) => {
+        if (bar.dataset.suppressClick === '1') {
+          e.stopPropagation();
+          e.preventDefault();
+          delete bar.dataset.suppressClick;
+        }
+      }, true);
+
       const finishFinDrag = (e) => {
         if (!finPillDragState || e.pointerId !== finPillDragState.pointerId) return;
         const wasDragging = finPillDragState.isDragging;
@@ -11946,6 +11945,8 @@
         if (wasDragging) {
           pill.classList.remove('is-dragging');
           try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+          bar.dataset.suppressClick = '1';
+          setTimeout(() => { delete bar.dataset.suppressClick; }, 100);
           const targetPeriod = periods[targetIdx] || 'weeks';
           setFinancePeriod(targetPeriod);
         }
@@ -11975,6 +11976,7 @@
         return;
       }
       financePeriod = period;
+      selectedStatBarIdx = selectedStatBarByPeriod[period] ?? null;
       let targetBtn = null;
       document.querySelectorAll('#fin-tabs-bar .fin-tab-btn').forEach(btn => {
         const isAct = btn.dataset.period === period;
@@ -12046,6 +12048,8 @@
         openPaywall();
         return;
       }
+      selectedStatBarIdx = null;
+      selectedStatBarByPeriod.weeks = null;
       selectedFinanceMonthPref = pref;
       document.getElementById('fin-month-select-wrap')?.classList.remove('open');
       renderFinance();
@@ -12067,6 +12071,8 @@
         const curIdx = availableFinanceYears.indexOf(selectedFinanceYear);
         const nextIdx = curIdx + delta;
         if (nextIdx >= 0 && nextIdx < availableFinanceYears.length) {
+          selectedStatBarIdx = null;
+          selectedStatBarByPeriod.months = null;
           selectedFinanceYear = availableFinanceYears[nextIdx];
           renderFinance();
         }
@@ -12154,11 +12160,19 @@
       availableFinanceMonths = Array.from(monthSet).sort();
       availableFinanceYears = Array.from(yearSet).sort((a, b) => a - b);
 
-      if (!selectedFinanceMonthPref || !monthSet.has(selectedFinanceMonthPref)) {
+      if (!selectedFinanceMonthPref) {
         selectedFinanceMonthPref = currentMonthPrefix;
       }
-      if (!yearSet.has(selectedFinanceYear)) {
+      if (!monthSet.has(selectedFinanceMonthPref)) {
+        monthSet.add(selectedFinanceMonthPref);
+        availableFinanceMonths = Array.from(monthSet).sort();
+      }
+      if (!selectedFinanceYear) {
         selectedFinanceYear = year;
+      }
+      if (!yearSet.has(selectedFinanceYear)) {
+        yearSet.add(selectedFinanceYear);
+        availableFinanceYears = Array.from(yearSet).sort((a, b) => a - b);
       }
 
       const prevBtn = document.getElementById('fin-prev-month-btn');
@@ -12452,6 +12466,7 @@
     }
 
     let cachedChartBars = [];
+    let selectedStatBarByPeriod = { weeks: null, months: null, all: null };
     let selectedStatBarIdx = null;
     let cachedBaseBreakdown = null;
 
@@ -12539,6 +12554,7 @@
 
       if (selectedStatBarIdx === idx) {
         selectedStatBarIdx = null;
+        selectedStatBarByPeriod[financePeriod] = null;
         detailEl.classList.remove('open');
         document.querySelectorAll('.stat-bar-col').forEach(el => el.classList.remove('active'));
         if (cachedBaseBreakdown) {
@@ -12548,6 +12564,7 @@
       }
 
       selectedStatBarIdx = idx;
+      selectedStatBarByPeriod[financePeriod] = idx;
       document.querySelectorAll('.stat-bar-col').forEach((el, i) => {
         el.classList.toggle('active', i === idx);
       });
@@ -12569,7 +12586,7 @@
     }
 
     function renderFinanceChartsAndTop(lessons, year, month, targetMonthPref, targetYear, isCurrentMonth, compCount, cancCount, schedCount, studentStats, subjectStats = {}, basePeriodTitle = '', buildBreakdownFn = null) {
-      selectedStatBarIdx = null;
+      const prevSelectedBarIdx = selectedStatBarByPeriod[financePeriod] ?? null;
       cachedBaseBreakdown = { studentStats, subjectStats, basePeriodTitle };
       let bars = [];
       let chartTitle = 'Разбивка по неделям';
@@ -12704,7 +12721,13 @@
         }
       }
 
-      renderFinanceBreakdownCards(studentStats, subjectStats, basePeriodTitle);
+      if (prevSelectedBarIdx !== null && bars[prevSelectedBarIdx]) {
+        selectedStatBarIdx = null;
+        selectStatBar(prevSelectedBarIdx);
+      } else {
+        selectedStatBarIdx = null;
+        renderFinanceBreakdownCards(studentStats, subjectStats, basePeriodTitle);
+      }
     }
 
     async function exportBackup() {
@@ -12828,8 +12851,12 @@
       }
       localStorage.setItem('tutor_account_login', newLogin);
       if (newPass) {
-        if (newPass.length < 4) {
-          showToast('Пароль должен быть не короче 4 символов');
+        if (newPass.length < 8) {
+          showToast('Пароль должен быть не короче 8 символов');
+          return;
+        }
+        if (!/[A-Za-zА-Яа-яЁё]/.test(newPass) || !/\d/.test(newPass)) {
+          showToast('Пароль должен содержать и буквы, и цифры');
           return;
         }
         localStorage.setItem('tutor_account_password', newPass);
@@ -12941,6 +12968,7 @@
           console.error('Render error in', fn.name, err);
         }
       }
+      Object.keys(dirtyTabsMap).forEach(k => { dirtyTabsMap[k] = false; });
     }
 
     function syncTelegramThemeColors(mode) {
