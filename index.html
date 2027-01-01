@@ -553,16 +553,20 @@
       bottom: calc(14px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 32px);
+      width: calc(100% - 28px);
       max-width: 430px;
       height: 64px;
-      padding: 5px 6px;
-      border-radius: 26px;
-      background-color: var(--header-glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-color);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+      padding: 5px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.52) 100%);
+      backdrop-filter: saturate(190%) blur(22px);
+      -webkit-backdrop-filter: saturate(190%) blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow:
+        0 14px 34px rgba(15, 23, 42, 0.12),
+        0 3px 10px rgba(15, 23, 42, 0.05),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.04);
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
@@ -570,7 +574,22 @@
     }
 
     body.theme-dark .bottom-nav {
-      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, rgba(24, 34, 56, 0.68) 0%, rgba(15, 23, 42, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 16px 38px rgba(2, 6, 23, 0.72),
+        0 4px 12px rgba(2, 6, 23, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.16),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .bottom-nav {
+        background: rgba(255, 255, 255, 0.96);
+      }
+      body.theme-dark .bottom-nav {
+        background: rgba(17, 24, 39, 0.96);
+      }
     }
 
     .nav-item {
@@ -582,8 +601,8 @@
       align-items: center;
       justify-content: center;
       background: transparent;
-      border: none;
-      border-radius: 20px;
+      border: 1px solid transparent;
+      border-radius: 26px;
       color: var(--hint-color);
       font-size: 11px;
       font-weight: 600;
@@ -592,11 +611,11 @@
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
-      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.18s ease, transform 0.12s ease;
     }
 
     .nav-item:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .nav-item span:last-child {
@@ -608,9 +627,18 @@
     }
 
     .nav-item.active {
-      background: var(--button-soft);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.65) 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       color: var(--button-color);
       font-weight: 700;
+    }
+
+    body.theme-dark .nav-item.active {
+      background: linear-gradient(180deg, rgba(79, 134, 247, 0.28) 0%, rgba(79, 134, 247, 0.16) 100%);
+      border-color: rgba(147, 197, 253, 0.26);
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: #93c5fd;
     }
 
     .nav-icon {
@@ -1928,25 +1956,39 @@
 
     .custom-duration-done-btn {
       width: 100%;
-      padding: 9px 10px;
+      min-height: 40px;
+      padding: 8px 10px;
       border-radius: 10px;
       border: none;
       background: var(--button-color);
       color: var(--button-text);
       font-size: 13px;
       font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       cursor: pointer;
     }
 
     .custom-duration-tpl-btn {
       width: 100%;
-      padding: 9px 10px;
+      min-height: 40px;
+      padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid var(--button-soft-border);
       background: var(--button-soft);
       color: var(--button-color);
       font-size: 13px;
       font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      column-gap: 4px;
+      text-align: center;
       cursor: pointer;
     }
 
@@ -3860,7 +3902,7 @@
             <div class="duration-dual-row">
               <div class="duration-current-box" id="st-duration-current-display">60 мин</div>
               <button type="button" class="custom-select-trigger" style="flex:1; min-width:0;" onclick="toggleCustomDurationWheelBox()">
-                <span class="custom-select-text" id="st-duration-custom-label">Другое время</span>
+                <span class="custom-select-text" id="st-duration-custom-label" style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Указать другое время</span>
                 <span class="custom-select-arrow">▾</span>
               </button>
             </div>
@@ -3880,7 +3922,7 @@
               </div>
               <div class="custom-duration-actions">
                 <button type="button" class="custom-duration-done-btn" onclick="confirmCustomDurationSelection(false)">Применить</button>
-                <button type="button" class="custom-duration-tpl-btn" onclick="confirmCustomDurationSelection(true)">Применить + шаблон</button>
+                <button type="button" class="custom-duration-tpl-btn" onclick="confirmCustomDurationSelection(true)"><span style="white-space:nowrap;">Применить +</span> <span style="white-space:nowrap;">в шаблон</span></button>
               </div>
             </div>
             <div class="subject-tpl-dropdown" id="duration-tpl-dropdown">
@@ -6534,10 +6576,15 @@
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label>Кол-во оплаченных уроков</label>
-          <input type="number" class="grp-member-balance" value="0" />
+          <input type="hidden" id="val-bal-${uid}" class="grp-member-balance" value="0" />
+          <div class="custom-select" id="cs-bal-${uid}"></div>
+          <div id="custom-bal-wrap-${uid}" style="display:none; margin-top:8px;">
+            <input type="number" id="custom-bal-inp-${uid}" placeholder="Введите количество уроков..." oninput="onGroupMemberCustomBalanceInput('${uid}')" />
+          </div>
         </div>
       `;
       container.appendChild(card);
+      renderGroupMemberBalancePicker(uid, 0);
 
       const usedIds = new Set(
         Array.from(container.querySelectorAll('.grp-member-student-id'))
@@ -6572,6 +6619,72 @@
       const el = document.getElementById(uid);
       if (el) el.remove();
       refreshGroupMemberHeaders(prefix);
+    }
+
+    function renderGroupMemberBalancePicker(uid, balanceVal = 0) {
+      const hiddenEl = document.getElementById(`val-bal-${uid}`);
+      const csContainer = document.getElementById(`cs-bal-${uid}`);
+      const customWrap = document.getElementById(`custom-bal-wrap-${uid}`);
+      const customInput = document.getElementById(`custom-bal-inp-${uid}`);
+      if (!hiddenEl || !csContainer) return;
+
+      const numVal = Number(balanceVal ?? 0);
+      hiddenEl.value = String(numVal);
+
+      const pricePerLesson = Number(document.getElementById('st-price')?.value || 0);
+      const presets = Array.of(0, 1, 2, 3, 4, 8);
+      const isPreset = presets.includes(numVal);
+
+      const options = presets.map(n => {
+        const rubSuffix = (n > 0 && pricePerLesson > 0)
+          ? ` <span style="color:var(--hint-color); font-weight:500;">(${(n * pricePerLesson).toLocaleString('ru-RU')} ₽)</span>`
+          : '';
+        return { value: String(n), label: `${n} ур.${rubSuffix}` };
+      });
+      options.push({ value: 'custom', label: `${svgIcon('edit', 14)} Другое` });
+
+      const selectedKey = isPreset ? String(numVal) : 'custom';
+      if (customWrap) customWrap.style.display = isPreset ? 'none' : 'block';
+      if (!isPreset && customInput && document.activeElement !== customInput) {
+        customInput.value = String(numVal);
+      }
+
+      renderCustomSelect(`cs-bal-${uid}`, null, options, selectedKey, (picked) => {
+        if (picked === 'custom') {
+          if (customWrap) customWrap.style.display = 'block';
+          if (customInput) {
+            customInput.value = isPreset ? '' : String(numVal);
+            customInput.focus();
+          }
+        } else {
+          if (customWrap) customWrap.style.display = 'none';
+          hiddenEl.value = String(Number(picked));
+          renderGroupMemberBalancePicker(uid, Number(picked));
+        }
+      });
+    }
+
+    function onGroupMemberCustomBalanceInput(uid) {
+      const customInput = document.getElementById(`custom-bal-inp-${uid}`);
+      const hiddenEl = document.getElementById(`val-bal-${uid}`);
+      if (!customInput || !hiddenEl) return;
+      if (customInput.value === '') {
+        hiddenEl.value = '0';
+        return;
+      }
+      const typedVal = Number(customInput.value);
+      hiddenEl.value = String(typedVal);
+      const presets = Array.of(0, 1, 2, 3, 4, 8);
+      if (presets.includes(typedVal)) {
+        renderGroupMemberBalancePicker(uid, typedVal);
+      }
+    }
+
+    function refreshAllGroupMemberBalancePickers() {
+      document.querySelectorAll('.group-member-card').forEach(card => {
+        const curBal = Number(card.querySelector('.grp-member-balance')?.value || 0);
+        renderGroupMemberBalancePicker(card.id, curBal);
+      });
     }
 
     function refreshGroupMemberHeaders(prefix) {
@@ -7750,13 +7863,46 @@
       }
     }
 
+    function updateFullSubjectPresetButtonState() {
+      const btn = document.getElementById('btn-save-full-preset');
+      if (!btn) return;
+      const subjName = (document.getElementById('st-subject')?.value || '').trim().toLowerCase();
+      const priceVal = Number(document.getElementById('st-price')?.value || 0);
+      const durVal = Number(document.getElementById('st-duration')?.value || 60);
+      const fmtVal = document.getElementById('st-format')?.value || 'individual';
+      const noteVal = (document.getElementById('st-subject-note')?.value || '').trim();
+
+      const presets = getFullSubjectPresets();
+      const isMatched = Boolean(subjName) && priceVal > 0 && presets.some(p =>
+        (p.subject || '').trim().toLowerCase() === subjName &&
+        (p.format || 'individual') === fmtVal &&
+        Number(p.price || 0) === priceVal &&
+        Number(p.duration || 60) === durVal &&
+        (p.note || '').trim() === noteVal
+      );
+
+      btn.disabled = isMatched;
+      if (isMatched) {
+        btn.style.background = 'var(--green-bg)';
+        btn.style.borderColor = 'rgba(36, 106, 83, 0.35)';
+        btn.style.color = 'var(--green)';
+        btn.textContent = 'Предмет уже в шаблонах';
+      } else {
+        btn.style.background = 'var(--secondary-bg)';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        btn.innerHTML = `${svgIcon('save', 14)} Сохранить предмет в шаблон`;
+      }
+    }
+
     function renderFullSubjectPresetsMenu() {
+      updateFullSubjectPresetButtonState();
       const menu = document.getElementById('preset-tpl-menu');
       if (!menu) return;
       const presets = getFullSubjectPresets();
 
       if (presets.length === 0) {
-        menu.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--hint-color); text-align:center;">Пока нет сохранённых шаблонов предмета.<br>Заполните поля ниже и нажмите «💾 Сохранить предмет в шаблон».</div>`;
+        menu.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--hint-color); text-align:center;">Пока нет сохранённых шаблонов предмета.<br>Заполните поля ниже и нажмите «${svgIcon('save', 13)} Сохранить предмет в шаблон».</div>`;
         return;
       }
 
@@ -7764,11 +7910,12 @@
         const fmtIcon = p.format === 'group' ? svgIcon('users', 14) : svgIcon('user', 14);
         const priceTxt = Number(p.price || 0).toLocaleString('ru-RU');
         const durTxt = Number(p.duration || 60);
+        const notePreview = (p.note || '').trim() ? ` • ${escapeHtml(p.note.trim())}` : '';
         return `
           <div class="subject-tpl-item" onclick="applyFullSubjectPreset(${idx})">
             <div style="min-width:0; flex:1;">
               <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:flex; align-items:center; gap:6px;"><span style="color:var(--button-color); display:inline-flex;">${fmtIcon}</span><span>${escapeHtml(p.subject)}</span></div>
-              <div style="font-size:11px; color:var(--hint-color);">${priceTxt} ₽ • ${durTxt} мин</div>
+              <div style="font-size:11px; color:var(--hint-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${priceTxt} ₽ • ${durTxt} мин${notePreview}</div>
             </div>
             <button type="button" class="subject-tpl-del" onclick="deleteFullSubjectPreset(event, ${idx})" title="Удалить шаблон">✕</button>
           </div>
@@ -7787,6 +7934,7 @@
       const priceVal = Number(cur?.price || 0);
       const durVal = Number(cur?.duration || 60);
       const fmtVal = cur?.format || 'individual';
+      const noteVal = (cur?.note || '').trim();
 
       if (!subjName) {
         showToast('Введите название предмета');
@@ -7799,7 +7947,7 @@
 
       const list = getFullSubjectPresets();
       const existingIdx = list.findIndex(
-        p => p.subject.toLowerCase() === subjName.toLowerCase() && p.format === fmtVal && Number(p.price) === priceVal && Number(p.duration) === durVal
+        p => p.subject.toLowerCase() === subjName.toLowerCase() && p.format === fmtVal && Number(p.price) === priceVal && Number(p.duration) === durVal && (p.note || '').trim() === noteVal
       );
       if (existingIdx !== -1) {
         showToast('Такой шаблон предмета уже сохранён');
@@ -7810,7 +7958,8 @@
         subject: subjName,
         format: fmtVal,
         price: priceVal,
-        duration: durVal
+        duration: durVal,
+        note: noteVal
       });
       setFullSubjectPresets(list);
       renderFullSubjectPresetsMenu();
@@ -7829,7 +7978,8 @@
         subject: preset.subject,
         format: preset.format || 'individual',
         price: presetPriceNum,
-        duration: Number(preset.duration || 60)
+        duration: Number(preset.duration || 60),
+        note: preset.note || ''
       };
       loadActiveSubjectToForm();
       enforceTrialZeroPriceIfNeeded(presetPriceNum);
@@ -7979,7 +8129,9 @@
       renderSubjectTabsBar();
       renderSubjectTemplatesBar();
       renderPriceTemplatesBar();
+      updateFullSubjectPresetButtonState();
       renderBalanceSelectPicker(Number(document.getElementById('st-balance')?.value || 0));
+      refreshAllGroupMemberBalancePickers();
       if (activeProfileAccordionMode) {
         updateLessonProfileAccordionHeader();
         if (activeProfileAccordionMode === 'slot') {
@@ -8033,6 +8185,7 @@
       renderSubjectTabsBar();
       renderSubjectTemplatesBar();
       renderPriceTemplatesBar();
+      updateFullSubjectPresetButtonState();
     }
 
     function switchSubjectTab(idx) {
@@ -8291,6 +8444,7 @@
 
     // --- СВОЙ ВАРИАНТ ДЛИТЕЛЬНОСТИ (БАРАБАН ЧАСЫ / МИНУТЫ) ---
     let durationWheelInitialized = false;
+    let wheelPreviewDurationMins = 60;
     const PRESET_DURATIONS = ['30', '45', '60', '90', '120'];
 
     function initDurationWheel() {
@@ -8329,7 +8483,7 @@
       const mIdx = Math.min(11, Math.round((safeTotal % 60) / 5));
       const finalMinutes = h * 60 + mIdx * 5;
 
-      document.getElementById('st-duration').value = String(finalMinutes);
+      wheelPreviewDurationMins = finalMinutes;
       updateCustomDurationBanner(finalMinutes);
 
       requestAnimationFrame(() => {
@@ -8349,9 +8503,8 @@
       mCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === mIdx));
 
       const total = hIdx * 60 + mIdx * 5;
-      document.getElementById('st-duration').value = String(total);
+      wheelPreviewDurationMins = total;
       updateCustomDurationBanner(total);
-      updateCustomDurationTriggerLabel(total);
     }
 
     function updateCustomDurationBanner(totalMinutes) {
@@ -8382,7 +8535,8 @@
       const mins = Number(totalMinutes || 60);
       const h = Math.floor(mins / 60);
       const m = mins % 60;
-      const prefix = withStar ? '⭐ ' : '';
+      const clockSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-1.5px; color:var(--button-color); flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ';
+      const prefix = withStar ? clockSvg : '';
       if (h === 0) return `${prefix}${mins} мин`;
       if (m === 0) return `${prefix}${mins} мин (${h} ч)`;
       return `${prefix}${mins} мин (${h} ч ${m} мин)`;
@@ -8399,7 +8553,7 @@
         curBox.textContent = `${mins} мин`;
       }
       if (lbl) {
-        lbl.textContent = 'Другое время';
+        lbl.innerHTML = `${svgIcon('clock', 14)} Указать другое время`;
       }
     }
 
@@ -8412,9 +8566,6 @@
         const rawCur = Number(document.getElementById('st-duration').value);
         const cur = Number.isNaN(rawCur) ? 60 : rawCur;
         setDurationWheelMinutes(cur);
-        syncActiveSubjectToArray();
-        if (activeInlineEditorPrefix === 'extra') updateActiveDurationByStudent();
-        else if (activeInlineEditorPrefix === 'slot') updateAllSlotEntryRanges();
       } else {
         box.classList.remove('open');
       }
@@ -8544,11 +8695,12 @@
 
     function confirmCustomDurationSelection(saveToTemplates = false) {
       syncDurationFromWheel();
-      const mins = Number(document.getElementById('st-duration').value || 0);
+      const mins = Number(wheelPreviewDurationMins || 0);
       if (mins <= 0) {
         showToast('Укажите длительность больше 0 мин');
         return;
       }
+      document.getElementById('st-duration').value = String(mins);
       isCustomDurationExplicitlyPicked = true;
       syncActiveSubjectToArray();
 
@@ -9901,9 +10053,8 @@
                   ${mContactsHtml}
                   ${mNoteHtml}
                 </div>
-                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-top:2px;">
-                  ${getBalanceBadge(bal)}
-                  <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 8px; font-size:12px;" onclick="topUpBalance('${mSt.id}', 1, '${mSubj.id}')" title="Пополнить +1 урок">+1</button>
+                <div style="display:flex; align-items:center; flex-shrink:0; margin-top:2px;">
+                  ${renderAgendaBalanceTopUpControl(mSt.id, mSubj.id, bal, Number(mSubj.price || 0))}
                 </div>
               </div>
             `;
@@ -10190,7 +10341,9 @@
           });
         }
         if (newFields) newFields.style.display = 'none';
-        if (balInput && mSubj) balInput.value = String(Number(mSubj.balance ?? 0));
+        if (balInput && mSubj) {
+          renderGroupMemberBalancePicker(lastCard.id, Number(mSubj.balance ?? 0));
+        }
       }
 
       const scheduleCombos = new Map();
@@ -11386,42 +11539,54 @@
       const subjList = Object.values(subjectStats).sort((a, b) => b.total - a.total);
       const subjContainer = document.getElementById('fin-subjects-breakdown');
       if (subjContainer) {
-        if (subjList.length > 0) {
-          const totalSubjSum = subjList.reduce((s, x) => s + x.total, 0) || 1;
-          const subjAccOpen = isFinanceAccordionOpen('subjects', false);
-          subjContainer.innerHTML = `
-            <div class="card fin-acc-card ${subjAccOpen ? 'open' : ''}" id="fin-acc-subjects">
-              <div class="fin-acc-header" onclick="toggleFinanceAccordion('subjects', false)">
-                <span class="card-title">Структура дохода по предметам${tagHtml}<button type="button" class="fin-help-btn" onclick="toggleBreakdownHelpNote(event, 'fin-subjects-help-note')" title="Как выбрать другой период?">?</button></span>
-                <span class="fin-acc-chevron">▾</span>
-              </div>
-              <div class="fin-forecast-note" id="fin-subjects-help-note">${periodHelpText}</div>
-              <div class="fin-acc-body">
-              ${subjList.map(item => {
-                const sharePct = Math.round((item.total / totalSubjSum) * 100);
-                return `
-                  <div class="top-student-row">
-                    <div class="top-student-head">
-                      <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур. • ${sharePct}%)</span></span>
-                      <span style="font-weight:700; font-variant-numeric:tabular-nums;">${item.total.toLocaleString('ru-RU')} ₽</span>
-                    </div>
-                    <div class="top-student-track"><div class="top-student-fill" style="width:${sharePct}%;"></div></div>
+        const totalSubjSum = subjList.reduce((s, x) => s + x.total, 0) || 1;
+        const subjAccOpen = isFinanceAccordionOpen('subjects', false);
+        const subjBodyHtml = subjList.length > 0
+          ? subjList.map(item => {
+              const sharePct = Math.round((item.total / totalSubjSum) * 100);
+              return `
+                <div class="top-student-row">
+                  <div class="top-student-head">
+                    <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур. • ${sharePct}%)</span></span>
+                    <span style="font-weight:700; font-variant-numeric:tabular-nums;">${item.total.toLocaleString('ru-RU')} ₽</span>
                   </div>
-                `;
-              }).join('')}
-              </div>
+                  <div class="top-student-track"><div class="top-student-fill" style="width:${sharePct}%;"></div></div>
+                </div>
+              `;
+            }).join('')
+          : `<div style="font-size:13px; color:var(--hint-color);">За выбранный период проведённых уроков пока нет</div>`;
+
+        subjContainer.innerHTML = `
+          <div class="card fin-acc-card ${subjAccOpen ? 'open' : ''}" id="fin-acc-subjects">
+            <div class="fin-acc-header" onclick="toggleFinanceAccordion('subjects', false)">
+              <span class="card-title">Структура дохода по предметам${tagHtml}<button type="button" class="fin-help-btn" onclick="toggleBreakdownHelpNote(event, 'fin-subjects-help-note')" title="Как выбрать другой период?">?</button></span>
+              <span class="fin-acc-chevron">▾</span>
             </div>
-          `;
-        } else {
-          subjContainer.innerHTML = '';
-        }
+            <div class="fin-forecast-note" id="fin-subjects-help-note">${periodHelpText}</div>
+            <div class="fin-acc-body">
+              ${subjBodyHtml}
+            </div>
+          </div>
+        `;
       }
 
       const topList = Object.values(studentStats).sort((a, b) => b.total - a.total).slice(0, 5);
       const topContainer = document.getElementById('fin-top-students');
-      if (topList.length > 0) {
+      if (topContainer) {
         const maxSt = Math.max(...topList.map(x => x.total), 1);
         const topAccOpen = isFinanceAccordionOpen('top', false);
+        const topBodyHtml = topList.length > 0
+          ? topList.map(item => `
+              <div class="top-student-row">
+                <div class="top-student-head">
+                  <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур.)</span></span>
+                  <span style="font-weight:700;">${item.total.toLocaleString('ru-RU')} ₽</span>
+                </div>
+                <div class="top-student-track"><div class="top-student-fill" style="width:${Math.round((item.total / maxSt) * 100)}%;"></div></div>
+              </div>
+            `).join('')
+          : `<div style="font-size:13px; color:var(--hint-color);">За выбранный период проведённых уроков пока нет</div>`;
+
         topContainer.innerHTML = `
           <div class="card fin-acc-card ${topAccOpen ? 'open' : ''}" id="fin-acc-top">
             <div class="fin-acc-header" onclick="toggleFinanceAccordion('top', false)">
@@ -11430,20 +11595,10 @@
             </div>
             <div class="fin-forecast-note" id="fin-top-help-note">${periodHelpText}</div>
             <div class="fin-acc-body">
-            ${topList.map(item => `
-              <div class="top-student-row">
-                <div class="top-student-head">
-                  <span><b>${escapeHtml(item.name)}</b> <span style="color:var(--hint-color);">(${item.count} ур.)</span></span>
-                  <span style="font-weight:700;">${item.total.toLocaleString('ru-RU')} ₽</span>
-                </div>
-                <div class="top-student-track"><div class="top-student-fill" style="width:${Math.round((item.total / maxSt) * 100)}%;"></div></div>
-              </div>
-            `).join('')}
+              ${topBodyHtml}
             </div>
           </div>
         `;
-      } else {
-        topContainer.innerHTML = '';
       }
     }
 
