@@ -169,19 +169,30 @@
       position: sticky;
       top: 0;
       z-index: 10;
+      height: 52px;
+      min-height: 52px;
+      max-height: 52px;
       background-color: var(--header-glass);
       backdrop-filter: saturate(190%) blur(22px);
       -webkit-backdrop-filter: saturate(190%) blur(22px);
-      padding: 9px 16px;
+      padding: 0 16px;
       border-bottom: 1px solid var(--border-color);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
     }
 
     header h1 {
       font-size: 18px;
       font-weight: 700;
+      line-height: 22px;
+      height: 22px;
+      margin: 0;
+      display: flex;
+      align-items: center;
       letter-spacing: -0.02em;
     }
 
@@ -3859,20 +3870,24 @@
       position: fixed;
       bottom: calc(14px + env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      isolation: isolate;
+      contain: layout paint;
       width: calc(100% - 28px);
       max-width: 430px;
       height: 64px;
       padding: 5px;
       border-radius: 32px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.28) 100%);
-      backdrop-filter: saturate(200%) blur(26px);
-      -webkit-backdrop-filter: saturate(200%) blur(26px);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: linear-gradient(180deg, rgba(248, 248, 246, 0.80) 0%, rgba(244, 243, 239, 0.72) 100%);
+      backdrop-filter: saturate(170%) blur(20px);
+      -webkit-backdrop-filter: saturate(170%) blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
         0 14px 34px rgba(15, 23, 42, 0.10),
         0 3px 10px rgba(15, 23, 42, 0.04),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
         inset 0 -1px 1px rgba(15, 23, 42, 0.04);
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3881,8 +3896,8 @@
     }
 
     body.theme-dark .bottom-nav {
-      background: linear-gradient(180deg, rgba(24, 34, 56, 0.44) 0%, rgba(15, 23, 42, 0.32) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(19, 28, 46, 0.82) 0%, rgba(13, 20, 35, 0.76) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       box-shadow:
         0 16px 38px rgba(2, 6, 23, 0.68),
         0 4px 12px rgba(2, 6, 23, 0.42),
@@ -13116,56 +13131,79 @@
       if (window.__kbSmartScrollBound) return;
       window.__kbSmartScrollBound = true;
 
-      const syncModalViewportHeight = () => {
-        const vv = window.visualViewport;
-        const openModalBox = document.querySelector('.modal-backdrop.open .modal');
-        if (!openModalBox) return;
-        if (vv && vv.height < window.innerHeight - 80) {
-          openModalBox.style.maxHeight = `${Math.max(220, Math.round(vv.height - 16))}px`;
-        } else {
-          openModalBox.style.maxHeight = '';
+      const lockDocumentShift = () => {
+        if (document.body.classList.contains('modal-open')) {
+          if (window.scrollY !== 0 || window.pageYOffset !== 0) {
+            window.scrollTo(0, 0);
+          }
+          document.documentElement.scrollTop = 0;
         }
       };
 
-      const ensureInputVisibleWithoutJump = (el) => {
-        if (!el || typeof el.getBoundingClientRect !== 'function') return;
-        syncModalViewportHeight();
+      const positionInputOverKeyboard = (el) => {
+        lockDocumentShift();
         const vv = window.visualViewport;
-        const visibleBottom = vv ? (vv.offsetTop + vv.height - 12) : (window.innerHeight - 12);
-        const visibleTop = vv ? (vv.offsetTop + 12) : 12;
+        const openBackdrop = document.querySelector('.modal-backdrop.open');
+        const openModalBox = openBackdrop?.querySelector('.modal');
+        if (!openBackdrop || !openModalBox) return;
+
+        const kbActive = vv && vv.height < window.innerHeight - 90;
+        if (kbActive) {
+          openBackdrop.style.height = `${Math.round(vv.height)}px`;
+          openBackdrop.style.top = `${Math.round(vv.offsetTop)}px`;
+          openBackdrop.style.bottom = 'auto';
+          openModalBox.style.maxHeight = `${Math.max(210, Math.round(vv.height - 12))}px`;
+        } else {
+          openBackdrop.style.height = '';
+          openBackdrop.style.top = '';
+          openBackdrop.style.bottom = '';
+          openModalBox.style.maxHeight = '';
+        }
+
+        if (!el || typeof el.getBoundingClientRect !== 'function') return;
         const rect = el.getBoundingClientRect();
-        if (rect.bottom > visibleBottom || rect.top < visibleTop) {
-          try {
-            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } catch (e) {}
+        const safeTop = (vv ? vv.offsetTop : 0) + 18;
+        const safeBottom = (vv ? (vv.offsetTop + vv.height) : window.innerHeight) - 18;
+
+        if (rect.bottom > safeBottom) {
+          openModalBox.scrollTop += (rect.bottom - safeBottom);
+        } else if (rect.top < safeTop) {
+          openModalBox.scrollTop -= (safeTop - rect.top);
         }
       };
 
       document.addEventListener('focusin', (e) => {
         const target = e.target;
         if (!target || !target.matches || !target.matches('input:not([type="hidden"]):not([type="file"]), textarea')) return;
-        setTimeout(() => ensureInputVisibleWithoutJump(target), 280);
+        requestAnimationFrame(() => positionInputOverKeyboard(target));
+        setTimeout(() => positionInputOverKeyboard(target), 320);
       });
 
       document.addEventListener('focusout', () => {
         setTimeout(() => {
           const active = document.activeElement;
-          if (!active || !active.matches || !active.matches('input, textarea')) {
+          if (!active || !active.matches || !active.matches('input:not([type="hidden"]):not([type="file"]), textarea')) {
+            document.querySelectorAll('.modal-backdrop').forEach(bd => {
+              bd.style.height = '';
+              bd.style.top = '';
+              bd.style.bottom = '';
+            });
             document.querySelectorAll('.modal').forEach(m => {
               m.style.maxHeight = '';
             });
+            lockDocumentShift();
           }
         }, 120);
       });
 
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', () => {
-          syncModalViewportHeight();
           const active = document.activeElement;
-          if (active && active.matches && active.matches('input:not([type="hidden"]):not([type="file"]), textarea')) {
-            ensureInputVisibleWithoutJump(active);
-          }
+          positionInputOverKeyboard(
+            active && active.matches && active.matches('input:not([type="hidden"]):not([type="file"]), textarea') ? active : null
+          );
         });
+        window.visualViewport.addEventListener('scroll', lockDocumentShift);
       }
     }
 
@@ -13219,16 +13257,23 @@
         if (activeTabId === 'today') {
           const startedInDateBar = container._lastTouchTarget?.closest?.('.date-bar');
           if (startedInDateBar) {
-            changeDate(swipeNext ? 7 : -7);
-            triggerHaptic('light');
             const listEl = document.getElementById('today-list');
-            if (listEl) {
-              listEl.classList.remove('swipe-anim-next', 'swipe-anim-prev');
-              void listEl.offsetWidth;
-              listEl.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
+            const prevHeight = listEl ? listEl.offsetHeight : 0;
+            if (listEl && prevHeight > 0) {
+              listEl.style.minHeight = `${prevHeight}px`;
             }
+            selectedDate.setDate(selectedDate.getDate() + (swipeNext ? 7 : -7));
+            triggerHaptic('light');
+            renderToday().then(() => {
+              if (listEl) {
+                listEl.classList.remove('swipe-anim-next', 'swipe-anim-prev');
+                void listEl.offsetWidth;
+                listEl.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
+                setTimeout(() => { listEl.style.minHeight = ''; }, 280);
+              }
+            });
+            return;
           }
-          return;
         }
 
         if (activeTabId === 'finance' && (financePeriod === 'weeks' || financePeriod === 'months')) {
