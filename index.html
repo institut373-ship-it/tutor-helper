@@ -480,7 +480,10 @@
     .agenda-bal-topup-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
       cursor: pointer;
       border: none;
       font-family: inherit;
@@ -496,11 +499,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       background: currentColor;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       line-height: 1;
     }
@@ -830,11 +833,41 @@
       display: none;
     }
 
+    .filter-chips-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
     .filter-chips {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 2px 4px;
+      width: 100%;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chips-wrap.has-overflow-right .filter-chips {
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    }
+
+    .filter-chips-wrap.has-overflow-left .filter-chips {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 100%);
+    }
+
+    .filter-chips-wrap.has-overflow-left.has-overflow-right .filter-chips {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 calc(100% - 28px), transparent 100%);
     }
 
     .filter-chip {
@@ -847,13 +880,14 @@
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s;
+      flex-shrink: 0;
     }
 
     .filter-chip.active {
       background: var(--button-color);
       color: var(--button-text);
       border-color: var(--button-color);
+      box-shadow: 0 2px 8px rgba(44, 76, 126, 0.22);
       font-weight: 600;
     }
 
@@ -3119,6 +3153,7 @@
 
     /* Статистика на вкладке Финансы */
     .fin-tabs {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 4px;
@@ -3127,24 +3162,55 @@
       padding: 3px;
       border-radius: 11px;
       margin-bottom: 10px;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .fin-glass-pill {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      height: calc(100% - 6px);
+      width: calc((100% - 14px) / 3);
+      border-radius: 8px;
+      background: var(--secondary-bg);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09), 0 1px 2px rgba(15, 23, 42, 0.04);
+      pointer-events: none;
+      z-index: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.4s cubic-bezier(0.34, 1.48, 0.64, 1),
+        box-shadow 0.2s ease;
+      will-change: transform;
+    }
+
+    .fin-glass-pill.is-dragging {
+      transition: box-shadow 0.15s ease;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.15);
+    }
+
+    body.theme-dark .fin-glass-pill {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 2px 8px rgba(2, 6, 23, 0.45);
     }
 
     .fin-tab-btn {
+      position: relative;
+      z-index: 2;
       border: none;
-      background: transparent;
+      background: transparent !important;
+      box-shadow: none !important;
       color: var(--hint-color);
       padding: 6px 4px;
       border-radius: 8px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.15s;
     }
 
     .fin-tab-btn.active {
-      background: var(--secondary-bg);
       color: var(--text-color);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
     .fin-month-nav {
@@ -4070,11 +4136,13 @@
             <button type="button" id="students-search-clear" class="students-search-clear" onclick="clearStudentsSearch()">✕</button>
           </div>
         </div>
-        <div class="filter-chips" id="students-filter-chips">
-          <button type="button" class="filter-chip active" data-filter="all" onclick="setStudentsFilter('all')">Все</button>
-          <button type="button" class="filter-chip" data-filter="groups" onclick="setStudentsFilter('groups')">Группы</button>
-          <button type="button" class="filter-chip" data-filter="debtors" onclick="setStudentsFilter('debtors')">Должники</button>
-          <button type="button" class="filter-chip" data-filter="no_lessons" onclick="setStudentsFilter('no_lessons')">Без уроков</button>
+        <div class="filter-chips-wrap" id="students-filter-chips-wrap">
+          <div class="filter-chips" id="students-filter-chips" onscroll="updateFilterChipsOverflowState()">
+            <button type="button" class="filter-chip active" data-filter="all" onclick="setStudentsFilter('all')">Все</button>
+            <button type="button" class="filter-chip" data-filter="groups" onclick="setStudentsFilter('groups')">Группы</button>
+            <button type="button" class="filter-chip" data-filter="debtors" onclick="setStudentsFilter('debtors')">Должники</button>
+            <button type="button" class="filter-chip" data-filter="no_lessons" onclick="setStudentsFilter('no_lessons')">Без уроков</button>
+          </div>
         </div>
       </div>
       <div id="students-list"></div>
@@ -4092,7 +4160,8 @@
     <!-- ВКЛАДКА 4: ФИНАНСЫ И БЭКАП -->
     <section id="tab-finance" class="tab-view">
       <div class="fin-hero-card">
-        <div class="fin-tabs">
+        <div class="fin-tabs" id="fin-tabs-bar">
+          <div class="fin-glass-pill" id="fin-glass-pill" aria-hidden="true"></div>
           <button type="button" class="fin-tab-btn active" data-period="weeks" onclick="setFinancePeriod('weeks')">Месяц</button>
           <button type="button" class="fin-tab-btn" data-period="months" onclick="setFinancePeriod('months')">Год</button>
           <button type="button" class="fin-tab-btn" data-period="all" onclick="setFinancePeriod('all')">Всё время</button>
@@ -5374,7 +5443,20 @@
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
       btnEl.classList.add('active');
       moveNavGlassPillToButton(btnEl, true);
-      renderAll();
+
+      if (tabId === 'today') {
+        renderToday();
+      } else if (tabId === 'schedule') {
+        renderSchedule();
+      } else if (tabId === 'students') {
+        renderStudents().then(() => updateFilterChipsOverflowState());
+      } else if (tabId === 'finance') {
+        requestAnimationFrame(() => {
+          const activeFinBtn = document.querySelector('#fin-tabs-bar .fin-tab-btn.active');
+          if (activeFinBtn) moveFinanceGlassPillToButton(activeFinBtn);
+        });
+        renderFinance();
+      }
     }
 
     document.addEventListener('DOMContentLoaded', initInteractiveBottomNav);
@@ -9727,11 +9809,31 @@
       renderStudents();
     }
 
+    function updateFilterChipsOverflowState() {
+      const wrap = document.getElementById('students-filter-chips-wrap');
+      const scroller = document.getElementById('students-filter-chips');
+      if (!wrap || !scroller) return;
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      if (maxScroll <= 4) {
+        wrap.classList.remove('has-overflow-left', 'has-overflow-right');
+        return;
+      }
+      wrap.classList.toggle('has-overflow-left', scroller.scrollLeft > 6);
+      wrap.classList.toggle('has-overflow-right', scroller.scrollLeft < maxScroll - 6);
+    }
+
     function setStudentsFilter(mode) {
       studentsFilterMode = mode;
+      const scroller = document.getElementById('students-filter-chips');
       document.querySelectorAll('#students-filter-chips .filter-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === mode);
+        const isActive = btn.dataset.filter === mode;
+        btn.classList.toggle('active', isActive);
+        if (isActive && scroller) {
+          const targetLeft = btn.offsetLeft - (scroller.clientWidth - btn.offsetWidth) / 2;
+          scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
       });
+      setTimeout(updateFilterChipsOverflowState, 260);
       renderStudents();
     }
 
@@ -10629,12 +10731,18 @@
       const noLessonsCount = students.filter(hasNoLessons).length;
       const chipsEl = document.getElementById('students-filter-chips');
       if (chipsEl) {
-        chipsEl.innerHTML = `
-          <button type="button" class="filter-chip ${studentsFilterMode === 'all' ? 'active' : ''}" data-filter="all" onclick="setStudentsFilter('all')">Все (${students.length})</button>
-          <button type="button" class="filter-chip ${studentsFilterMode === 'groups' ? 'active' : ''}" data-filter="groups" onclick="setStudentsFilter('groups')">Группы (${groupList.length})</button>
-          <button type="button" class="filter-chip ${studentsFilterMode === 'debtors' ? 'active' : ''}" data-filter="debtors" onclick="setStudentsFilter('debtors')">Должники (${debtorsCount})</button>
-          <button type="button" class="filter-chip ${studentsFilterMode === 'no_lessons' ? 'active' : ''}" data-filter="no_lessons" onclick="setStudentsFilter('no_lessons')">Без уроков (${noLessonsCount})</button>
-        `;
+        const labelsMap = {
+          all: `Все (${students.length})`,
+          groups: `Группы (${groupList.length})`,
+          debtors: `Должники (${debtorsCount})`,
+          no_lessons: `Без уроков (${noLessonsCount})`
+        };
+        chipsEl.querySelectorAll('.filter-chip').forEach(btn => {
+          const key = btn.dataset.filter;
+          if (labelsMap[key]) btn.textContent = labelsMap[key];
+          btn.classList.toggle('active', key === studentsFilterMode);
+        });
+        requestAnimationFrame(() => updateFilterChipsOverflowState());
       }
 
       if (studentsFilterMode === 'groups') {
@@ -11676,15 +11784,126 @@
       return rounded.toFixed(2).replace(/\.?0+$/, '');
     }
 
+    let finPillDragState = null;
+
+    function moveFinanceGlassPillToButton(btnEl) {
+      const bar = document.getElementById('fin-tabs-bar');
+      const pill = document.getElementById('fin-glass-pill');
+      if (!bar || !pill || !btnEl) return;
+
+      const items = Array.from(bar.querySelectorAll('.fin-tab-btn'));
+      const idx = Math.max(0, items.indexOf(btnEl));
+      const barRect = bar.getBoundingClientRect();
+      const btnRect = btnEl.getBoundingClientRect();
+
+      if (barRect.width > 0 && btnRect.width > 0) {
+        const offsetX = btnRect.left - barRect.left - 3;
+        pill.style.width = `${btnRect.width}px`;
+        pill.style.transform = `translate3d(${offsetX}px, 0, 0) scale(1)`;
+      } else {
+        pill.style.transform = `translate3d(calc(${idx * 100}% + ${idx * 4}px), 0, 0) scale(1)`;
+      }
+    }
+
+    function initInteractiveFinanceTabs() {
+      const bar = document.getElementById('fin-tabs-bar');
+      const pill = document.getElementById('fin-glass-pill');
+      if (!bar || !pill || bar.dataset.scrubBound) return;
+      bar.dataset.scrubBound = '1';
+
+      const items = Array.from(bar.querySelectorAll('.fin-tab-btn'));
+      const periods = ['weeks', 'months', 'all'];
+
+      const getHoveredIdx = (clientX) => {
+        const rect = bar.getBoundingClientRect();
+        const innerLeft = rect.left + 3;
+        const innerW = Math.max(1, rect.width - 6);
+        const rel = Math.max(0, Math.min(0.9999, (clientX - innerLeft) / innerW));
+        return Math.floor(rel * items.length);
+      };
+
+      bar.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const activeIdx = Math.max(0, items.findIndex(b => b.classList.contains('active')));
+        finPillDragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          isDragging: false,
+          lastIdx: activeIdx
+        };
+      });
+
+      bar.addEventListener('pointermove', (e) => {
+        if (!finPillDragState || e.pointerId !== finPillDragState.pointerId) return;
+        if (!finPillDragState.isDragging && Math.abs(e.clientX - finPillDragState.startX) > 6) {
+          finPillDragState.isDragging = true;
+          pill.classList.add('is-dragging');
+          try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (finPillDragState.isDragging) {
+          const rect = bar.getBoundingClientRect();
+          const btnW = items[0]?.getBoundingClientRect().width || (rect.width - 14) / 3;
+          const maxX = Math.max(0, rect.width - 6 - btnW);
+          const rawX = e.clientX - rect.left - 3 - btnW / 2;
+          const clampedX = Math.max(0, Math.min(maxX, rawX));
+
+          pill.style.width = `${btnW}px`;
+          pill.style.transform = `translate3d(${clampedX}px, 0, 0) scale(1.04)`;
+
+          const hoverIdx = getHoveredIdx(e.clientX);
+          items.forEach((b, i) => b.classList.toggle('active', i === hoverIdx));
+          if (finPillDragState.lastIdx !== hoverIdx) {
+            finPillDragState.lastIdx = hoverIdx;
+            triggerHaptic('selection');
+          }
+        }
+      });
+
+      const finishFinDrag = (e) => {
+        if (!finPillDragState || e.pointerId !== finPillDragState.pointerId) return;
+        const wasDragging = finPillDragState.isDragging;
+        const targetIdx = finPillDragState.lastIdx;
+        finPillDragState = null;
+
+        if (wasDragging) {
+          pill.classList.remove('is-dragging');
+          try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+          const targetPeriod = periods[targetIdx] || 'weeks';
+          setFinancePeriod(targetPeriod);
+        }
+      };
+
+      bar.addEventListener('pointerup', finishFinDrag);
+      bar.addEventListener('pointercancel', finishFinDrag);
+      window.addEventListener('resize', () => {
+        const curBtn = bar.querySelector('.fin-tab-btn.active');
+        if (curBtn) moveFinanceGlassPillToButton(curBtn);
+      });
+
+      requestAnimationFrame(() => {
+        const curBtn = bar.querySelector('.fin-tab-btn.active');
+        if (curBtn) moveFinanceGlassPillToButton(curBtn);
+      });
+    }
+
     function setFinancePeriod(period) {
       if (period === 'months' && !isPro) {
+        const prevBtn = document.querySelector(`#fin-tabs-bar .fin-tab-btn[data-period="${financePeriod}"]`);
+        document.querySelectorAll('#fin-tabs-bar .fin-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.period === financePeriod);
+        });
+        if (prevBtn) moveFinanceGlassPillToButton(prevBtn);
         openPaywall();
         return;
       }
       financePeriod = period;
-      document.querySelectorAll('.fin-tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.period === period);
+      let targetBtn = null;
+      document.querySelectorAll('#fin-tabs-bar .fin-tab-btn').forEach(btn => {
+        const isAct = btn.dataset.period === period;
+        btn.classList.toggle('active', isAct);
+        if (isAct) targetBtn = btn;
       });
+      if (targetBtn) moveFinanceGlassPillToButton(targetBtn);
       const navEl = document.getElementById('fin-month-nav');
       if (navEl) navEl.style.display = period === 'all' ? 'none' : 'flex';
       renderFinance();
@@ -12774,6 +12993,7 @@
       applyTheme(savedTheme);
       initStaticModalSelects();
       initContainerSwipeGestures();
+      initInteractiveFinanceTabs();
       await initDB();
       await seedDemoData();
       await renderAll();
