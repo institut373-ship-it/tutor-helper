@@ -762,6 +762,25 @@
       width: 100%;
     }
 
+    #students-filter-chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      overflow: visible;
+      padding: 0;
+    }
+
+    #students-filter-chips .filter-chip {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 13px;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .filter-chips,
     .subject-tabs-bar,
     .stat-bars.is-scrollable {

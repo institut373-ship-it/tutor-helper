@@ -40,6 +40,10 @@
     const customSelectRegistry = {};
     let editorSubjects = [];
     let activeSubjectIdx = 0;
+    let groupEditorMembers = [];
+    let activeGroupMemberIdx = 0;
+    let editingGroupId = null;
+    let pendingGroupScheduleSetup = null;
     let isSettingsPasswordVisible = false;
     let initialStudentEditorSnapshot = '';
     let activeUnsavedContext = 'student';

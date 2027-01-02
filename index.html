@@ -44,7 +44,10 @@
 
     <!-- ВКЛАДКА 2: УЧЕНИКИ -->
     <section id="tab-students" class="tab-view">
-      <button class="btn" style="margin-bottom: 12px;" onclick="handleAddStudentClick()">+ Добавить ученика</button>
+      <div class="btn-row-2" style="margin-top:0; margin-bottom:12px;">
+        <button class="btn btn-sm" onclick="handleAddStudentClick()">+ Ученик</button>
+        <button class="btn btn-sm btn-soft-accent" onclick="handleAddGroupClick()">+ Группа</button>
+      </div>
       <div class="students-toolbar">
         <div class="students-search-wrap">
           <span class="search-icon-prefix"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
@@ -330,14 +333,104 @@
       </div>
       <div style="font-size:13px; color:var(--hint-color); margin-bottom:14px;">Выберите формат расписания для выбранного предмета ученика:</div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" class="btn" onclick="confirmScheduleTypeChoice('regular')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          <span>Регулярный урок</span>
-        </button>
-        <button type="button" class="btn btn-soft-accent" onclick="confirmScheduleTypeChoice('extra')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>Разовый урок</span>
-        </button>
+        <button type="button" class="btn" onclick="confirmScheduleTypeChoice('regular')">Регулярный урок</button>
+        <button type="button" class="btn btn-soft-accent" onclick="confirmScheduleTypeChoice('extra')">Разовый урок</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Редактор группы -->
+  <div id="modal-group" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-group')">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="group-modal-title">Новая группа</h3>
+          <div style="font-size:12px; color:var(--hint-color); margin-top:2px;">Состав участников, предмет и стоимость</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-group')">✕</button>
+      </div>
+      <input type="hidden" id="grp-id" value="" />
+
+      <!-- Вкладки участников группы -->
+      <div class="editor-section">
+        <div class="editor-section-title" style="justify-content:space-between;">
+          <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Ученики группы</span>
+          <button type="button" id="btn-remove-group-member-tab" class="btn btn-sm btn-red" style="width:auto; padding:3px 8px; font-size:11px; display:none;" onclick="removeActiveGroupMemberTab()">Удалить ученика</button>
+        </div>
+
+        <div class="subject-tabs-bar" id="group-members-tabs-bar"></div>
+
+        <div class="form-group">
+          <label>Выбрать из существующих учеников или вписать нового</label>
+          <input type="hidden" id="grp-member-existing-id" value="" />
+          <div class="custom-select" id="cs-grp-member-existing"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Имя ученика *</label>
+          <textarea id="grp-member-name" class="auto-expand-input" rows="1" placeholder="Например: Артём Смирнов" oninput="autoResizeTextarea(this); onGroupMemberFieldChange();"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Способ связи (можно несколько)</label>
+          <div id="grp-member-contacts-container"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-top:4px; background:var(--secondary-bg);" onclick="addGroupMemberContactRow()">+ Добавить способ связи</button>
+        </div>
+
+        <div class="form-group">
+          <label>Заметка по ученику</label>
+          <textarea id="grp-member-note" rows="1" placeholder="Например: уровень, особенности" oninput="autoResizeTextarea(this); onGroupMemberFieldChange();"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Кол-во оплаченных уроков</label>
+          <input type="number" id="grp-member-balance" value="0" oninput="onGroupMemberFieldChange()" />
+        </div>
+      </div>
+
+      <!-- Блок: Предметы группы -->
+      <div class="editor-section editor-section-subjects">
+        <div class="editor-section-title">
+          <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Предметы группы</span>
+        </div>
+
+        <div class="form-group">
+          <label>Название предмета *</label>
+          <textarea id="grp-subject" rows="1" placeholder="Например: Английский язык (B1)" oninput="autoResizeTextarea(this)"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Стоимость 1 занятия с ученика (₽) *</label>
+          <input type="number" id="grp-price" placeholder="Напишите стоимость..." />
+        </div>
+
+        <div class="form-group">
+          <label>Длительность занятия (мин)</label>
+          <input type="number" id="grp-duration" value="60" min="15" max="360" />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Заметка по предмету группы</label>
+          <textarea id="grp-subject-note" rows="1" placeholder="Например: программа, учебник" oninput="autoResizeTextarea(this)"></textarea>
+        </div>
+      </div>
+
+      <button type="button" class="btn" onclick="saveGroupEditor(false)">Сохранить группу</button>
+      <button type="button" class="btn btn-soft-accent" style="margin-top:8px;" onclick="promptGroupScheduleType()">Сохранить и поставить в расписание</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Выбор типа урока для группы -->
+  <div id="modal-group-schedule-type" class="modal-backdrop confirm-backdrop" onclick="if(event.target===this) closeModal('modal-group-schedule-type')">
+    <div class="confirm-dialog" style="text-align:left;">
+      <div class="modal-header" style="margin-bottom:8px;">
+        <h3 style="font-size:17px;">Какой урок поставить для группы?</h3>
+        <button class="modal-close" onclick="closeModal('modal-group-schedule-type')">✕</button>
+      </div>
+      <div style="font-size:13px; color:var(--hint-color); margin-bottom:14px;">Формат занятия автоматически установится как «Групповой»:</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn" onclick="confirmGroupScheduleTypeChoice('regular')">Регулярный урок</button>
+        <button type="button" class="btn btn-soft-accent" onclick="confirmGroupScheduleTypeChoice('extra')">Разовый урок</button>
       </div>
     </div>
   </div>
@@ -381,7 +474,11 @@
       </div>
       <div id="slot-group-section" style="display:none;">
         <div id="slot-group-members"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="addGroupMemberRow('slot')">+ Добавить ученика</button>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:8px;" onclick="addGroupMemberRow('slot')">+ Добавить ученика</button>
+        <div class="subject-tpl-dropdown" id="slot-saved-group-dropdown" style="margin-top:0; margin-bottom:12px;">
+          <button type="button" class="btn btn-soft-accent btn-sm" onclick="toggleSavedGroupPickerMenu(event, 'slot')">Выбрать уже заполненную группу ▾</button>
+          <div class="subject-tpl-menu" id="slot-saved-group-menu"></div>
+        </div>
       </div>
       <div class="form-group" id="slot-student-group">
         <label>Ученик</label>
@@ -442,7 +539,11 @@
       </button>
       <div id="extra-group-section" style="display:none;">
         <div id="extra-group-members"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="addGroupMemberRow('extra')">+ Добавить ученика</button>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:8px;" onclick="addGroupMemberRow('extra')">+ Добавить ученика</button>
+        <div class="subject-tpl-dropdown" id="extra-saved-group-dropdown" style="margin-top:0; margin-bottom:12px;">
+          <button type="button" class="btn btn-soft-accent btn-sm" onclick="toggleSavedGroupPickerMenu(event, 'extra')">Выбрать уже заполненную группу ▾</button>
+          <div class="subject-tpl-menu" id="extra-saved-group-menu"></div>
+        </div>
       </div>
       <div class="form-group" id="extra-student-group">
         <label>Ученик</label>

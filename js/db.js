@@ -31,7 +31,7 @@
 
     function initDB() {
       return new Promise((resolve, reject) => {
-        const request = indexedDB.open('TutorAssistantDB', 1);
+        const request = indexedDB.open('TutorAssistantDB', 2);
         request.onupgradeneeded = (e) => {
           const database = e.target.result;
           if (!database.objectStoreNames.contains('students')) {
@@ -42,6 +42,9 @@
           }
           if (!database.objectStoreNames.contains('lessons')) {
             database.createObjectStore('lessons', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('groups')) {
+            database.createObjectStore('groups', { keyPath: 'id' });
           }
         };
         request.onsuccess = (e) => {
@@ -277,11 +280,12 @@
         danger: false
       });
     }
-        async function exportBackup() {
+    async function exportBackup() {
       const data = {
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         students: await dbGetAll('students'),
+        groups: await dbGetAll('groups'),
         slots: await dbGetAll('slots'),
         lessons: await dbGetAll('lessons')
       };
@@ -295,49 +299,43 @@
       showToast('Файл бэкапа скачан');
     }
 
-function dbClearStore(storeName) {
-  invalidateDbMemoryCache(storeName);
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    tx.objectStore(storeName).clear();
-    tx.oncomplete = () => resolve();
-    tx.onerror = (e) => reject(e);
-  });
-}
-
-function dbClearStore(storeName) {
-  invalidateDbMemoryCache(storeName);
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    tx.objectStore(storeName).clear();
-    tx.oncomplete = () => resolve();
-    tx.onerror = (e) => reject(e);
-  });
-}
-
-function importBackup(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (!Array.isArray(data.students) || !Array.isArray(data.slots) || !Array.isArray(data.lessons)) {
-        throw new Error('Неверный формат');
-      }
-      await dbClearStore('students');
-      await dbClearStore('slots');
-      await dbClearStore('lessons');
-      for (const s of data.students) await dbPut('students', s);
-      for (const sl of data.slots) await dbPut('slots', sl);
-      for (const l of data.lessons) await dbPut('lessons', l);
-      showToast('База успешно восстановлена!');
-      if (typeof renderAll === 'function') await renderAll();
-    } catch (err) {
-      showToast('Ошибка чтения файла бэкапа');
-    } finally {
-      event.target.value = '';
+    function dbClearStore(storeName) {
+      invalidateDbMemoryCache(storeName);
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e);
+      });
     }
-  };
-  reader.readAsText(file);
-}
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.students) || !Array.isArray(data.slots) || !Array.isArray(data.lessons)) {
+            throw new Error('Неверный формат');
+          }
+          await dbClearStore('students');
+          await dbClearStore('groups');
+          await dbClearStore('slots');
+          await dbClearStore('lessons');
+          for (const s of data.students) await dbPut('students', s);
+          if (Array.isArray(data.groups)) {
+            for (const g of data.groups) await dbPut('groups', g);
+          }
+          for (const sl of data.slots) await dbPut('slots', sl);
+          for (const l of data.lessons) await dbPut('lessons', l);
+          showToast('База успешно восстановлена!');
+          if (typeof renderAll === 'function') await renderAll();
+        } catch (err) {
+          showToast('Ошибка чтения файла бэкапа');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }

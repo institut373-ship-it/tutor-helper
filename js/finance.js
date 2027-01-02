@@ -853,20 +853,22 @@
       const hintText = isScrollableBars ? 'листайте и нажимайте' : 'нажмите на столбец';
 
       document.getElementById('fin-charts-box').innerHTML = `
-        <div class="fin-chart-subhead">
-          <span style="font-weight:700; color:var(--text-color);">${chartTitle}</span>
-          <span style="font-size:11px; color:var(--hint-color);">${hintText}</span>
+        <div class="fin-chart-swipe-zone">
+          <div class="fin-chart-subhead">
+            <span style="font-weight:700; color:var(--text-color);">${chartTitle}</span>
+            <span style="font-size:11px; color:var(--hint-color);">${hintText}</span>
+          </div>
+          <div id="fin-stat-bars-row" class="stat-bars${isScrollableBars ? ' is-scrollable' : ''}" style="${isCompactBars ? 'gap:3px;' : ''}">
+            ${bars.map((b, idx) => {
+              const hPct = Math.round((b.sum / maxBar) * 100);
+              const shortVal = isCompactBars
+                ? (b.sum >= 1000 ? `${Math.round(b.sum / 1000)}к` : (b.sum > 0 ? '•' : ''))
+                : (b.sum >= 1000 ? `${(b.sum / 1000).toFixed(1).replace('.0', '')}к` : (b.sum > 0 ? b.sum : '0'));
+              return `<div class="stat-bar-col" style="${isCompactBars ? 'padding:3px 0;' : ''}" onclick="selectStatBar(${idx})"><div class="stat-bar-val" style="${isCompactBars ? 'font-size:9px;' : ''}">${shortVal}</div><div class="stat-bar-track"><div class="stat-bar-fill" style="height:${b.sum > 0 ? Math.max(6, hPct) : 4}%; opacity:${b.sum > 0 ? 1 : 0.2};"></div></div><div class="stat-bar-lbl">${b.label}</div></div>`;
+            }).join('')}
+          </div>
+          <div id="stat-bar-detail" class="stat-detail-box"></div>
         </div>
-        <div id="fin-stat-bars-row" class="stat-bars${isScrollableBars ? ' is-scrollable' : ''}" style="${isCompactBars ? 'gap:3px;' : ''}">
-          ${bars.map((b, idx) => {
-            const hPct = Math.round((b.sum / maxBar) * 100);
-            const shortVal = isCompactBars
-              ? (b.sum >= 1000 ? `${Math.round(b.sum / 1000)}к` : (b.sum > 0 ? '•' : ''))
-              : (b.sum >= 1000 ? `${(b.sum / 1000).toFixed(1).replace('.0', '')}к` : (b.sum > 0 ? b.sum : '0'));
-            return `<div class="stat-bar-col" style="${isCompactBars ? 'padding:3px 0;' : ''}" onclick="selectStatBar(${idx})"><div class="stat-bar-val" style="${isCompactBars ? 'font-size:9px;' : ''}">${shortVal}</div><div class="stat-bar-track"><div class="stat-bar-fill" style="height:${b.sum > 0 ? Math.max(6, hPct) : 4}%; opacity:${b.sum > 0 ? 1 : 0.2};"></div></div><div class="stat-bar-lbl">${b.label}</div></div>`;
-          }).join('')}
-        </div>
-        <div id="stat-bar-detail" class="stat-detail-box"></div>
         ${totalTracked > 0 ? `
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-color);">
             <div class="status-track">

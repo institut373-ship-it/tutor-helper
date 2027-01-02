@@ -418,6 +418,111 @@
       });
     }
 
+    async function toggleSavedGroupPickerMenu(event, prefix) {
+      event.stopPropagation();
+      const dropdown = document.getElementById(`${prefix}-saved-group-dropdown`);
+      const menu = document.getElementById(`${prefix}-saved-group-menu`);
+      if (!dropdown || !menu) return;
+
+      const wasOpen = dropdown.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (wasOpen) return;
+
+      const groups = await dbGetAll('groups');
+      if (groups.length === 0) {
+        menu.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--hint-color); text-align:center;">Пока нет сохранённых групп.<br>Создайте группу через «+ Группа» во вкладке Ученики.</div>`;
+      } else {
+        menu.innerHTML = groups.map(grp => {
+          const names = (grp.members || []).map(m => m.name).filter(Boolean).join(', ');
+          return `
+            <div class="subject-tpl-item" onclick="applySavedGroupToLessonModal('${prefix}', '${grp.id}')">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(grp.subject || 'Группа')} (${(grp.members || []).length} уч.)</div>
+                <div style="font-size:11px; color:var(--hint-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(names)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      dropdown.classList.add('open');
+    }
+
+    async function applySavedGroupToLessonModal(prefix, groupId) {
+      document.getElementById(`${prefix}-saved-group-dropdown`)?.classList.remove('open');
+      const [groups, students] = await Promise.all([dbGetAll('groups'), dbGetAll('students')]);
+      const grp = groups.find(g => g.id === groupId);
+      if (!grp) return;
+
+      isCustomDurationExplicitlyPicked = true;
+      editorSubjects = [{
+        id: 'subj_' + Date.now(),
+        subject: grp.subject || '',
+        format: 'group',
+        price: Number(grp.price || 0),
+        duration: Number(grp.duration || 60),
+        balance: 0,
+        note: grp.note || ''
+      }];
+      activeSubjectIdx = 0;
+      loadActiveSubjectToForm();
+      enforceTrialZeroPriceIfNeeded(Number(grp.price || 0));
+
+      const container = document.getElementById(`${prefix}-group-members`);
+      if (!container) return;
+
+      const existingIds = new Set(
+        Array.from(container.querySelectorAll('.grp-member-student-id'))
+          .map(el => el.value)
+          .filter(v => v && v !== '__new_student__')
+      );
+
+      Array.from(container.children).forEach(card => {
+        const val = card.querySelector('.grp-member-student-id')?.value;
+        const newName = (card.querySelector('.grp-member-new-name')?.value || '').trim();
+        if (val === '__new_student__' && !newName) {
+          card.remove();
+        }
+      });
+
+      const newStudentOptionHtml = `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--button-color); font-weight:700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Новый ученик</span>`;
+      const options = [
+        { value: '__new_student__', label: newStudentOptionHtml },
+        ...students.map(s => ({ value: s.id, label: s.name }))
+      ];
+
+      for (const m of (grp.members || [])) {
+        if (!m.studentId || existingIds.has(m.studentId)) continue;
+        const st = students.find(s => s.id === m.studentId);
+        if (!st) continue;
+        const subj = getStudentSubjectInfo(st, m.subjectId || '');
+
+        await addGroupMemberRow(prefix);
+        const lastCard = container.lastElementChild;
+        if (!lastCard) continue;
+
+        const hiddenInput = lastCard.querySelector('.grp-member-student-id');
+        const csWrap = lastCard.querySelector('.custom-select');
+        const newFields = lastCard.querySelector('.group-member-new-fields');
+        if (hiddenInput && csWrap) {
+          renderCustomSelect(csWrap.id, hiddenInput.id, options, st.id, (pickedVal) => {
+            if (newFields) newFields.style.display = pickedVal === '__new_student__' ? 'block' : 'none';
+          });
+        }
+        if (newFields) newFields.style.display = 'none';
+        renderGroupMemberBalancePicker(lastCard.id, Number(subj?.balance ?? m.balance ?? 0));
+        existingIds.add(st.id);
+      }
+
+      refreshGroupMemberHeaders(prefix);
+      if (prefix === 'extra') {
+        activeRescheduleDuration = Number(grp.duration || 60);
+        updateTimeRangeBanner();
+      } else if (prefix === 'slot') {
+        updateAllSlotEntryRanges();
+      }
+      showToast(`Добавлена группа «${grp.subject}»`);
+    }
+
     async function persistInlineLessonStudent(prefix) {
       const pickedVal = document.getElementById(`${prefix}-student`).value;
       syncActiveSubjectToArray();
@@ -831,6 +936,18 @@
         st.duration = Number(primary.duration || 60);
       }
       await dbPut('students', st);
+    }
+
+    async function openSlotModalWithGroup(grp) {
+      await openSlotModal();
+      await setLessonModalFormat('slot', 'group');
+      await applySavedGroupToLessonModal('slot', grp.id);
+    }
+
+    async function openExtraModalWithGroup(grp) {
+      await openExtraModal();
+      await setLessonModalFormat('extra', 'group');
+      await applySavedGroupToLessonModal('extra', grp.id);
     }
 
     async function openSlotModal() {

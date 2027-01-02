@@ -673,8 +673,8 @@
         }
 
         if (activeTabId === 'finance') {
-          const startedInMonthNav = container._lastTouchTarget?.closest?.('#fin-month-nav');
-          if (startedInMonthNav && (financePeriod === 'weeks' || financePeriod === 'months')) {
+          const startedInPeriodZone = container._lastTouchTarget?.closest?.('#fin-month-nav, .fin-chart-swipe-zone');
+          if (startedInPeriodZone && (financePeriod === 'weeks' || financePeriod === 'months')) {
             shiftFinancePeriod(swipeNext ? 1 : -1);
             triggerHaptic('light');
             const chartBox = document.getElementById('fin-charts-box');

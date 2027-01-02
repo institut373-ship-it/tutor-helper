@@ -1713,8 +1713,9 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
     }
 
     async function renderStudents() {
-      const [students, slots, lessons] = await Promise.all([
+      const [students, groups, slots, lessons] = await Promise.all([
         dbGetAll('students'),
+        dbGetAll('groups'),
         dbGetAll('slots'),
         dbGetAll('lessons')
       ]);
@@ -1857,13 +1858,14 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
       const hasNoLessons = (s) => getUnscheduledSubjects(s).length > 0;
       const hasDebt = (s) => normalizeStudentSubjects(s).some(sub => Number(sub.balance ?? 0) < 0);
 
+      const totalGroupsBadgeCount = groups.length + groupList.length;
       const debtorsCount = students.filter(hasDebt).length;
       const noLessonsCount = students.filter(hasNoLessons).length;
       const chipsEl = document.getElementById('students-filter-chips');
       if (chipsEl) {
         const labelsMap = {
           all: `Ученики (${students.length})`,
-          groups: `Группы (${groupList.length})`,
+          groups: `Группы (${totalGroupsBadgeCount})`,
           debtors: `Должники (${debtorsCount})`,
           no_lessons: `Без графика (${noLessonsCount})`
         };
@@ -1877,26 +1879,89 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
 
       if (studentsFilterMode === 'groups') {
         const countBadgeEl = document.getElementById('students-search-count');
+        let filteredSavedGroups = groups;
         let filteredGroups = groupList;
         if (studentsSearchQuery) {
+          filteredSavedGroups = groups.filter(g => {
+            const names = (g.members || []).map(m => m.name || '').join(' ');
+            return `${g.subject || ''} ${names}`.toLowerCase().includes(studentsSearchQuery);
+          });
           filteredGroups = groupList.filter(g => {
             const names = g.members.map(m => m.student.name).join(' ');
             return `${g.subjectName} ${names}`.toLowerCase().includes(studentsSearchQuery);
           });
           if (countBadgeEl) {
-            countBadgeEl.textContent = String(filteredGroups.length);
+            countBadgeEl.textContent = String(filteredSavedGroups.length + filteredGroups.length);
             countBadgeEl.style.display = 'inline-block';
           }
         } else if (countBadgeEl) {
           countBadgeEl.style.display = 'none';
         }
 
-        if (filteredGroups.length === 0) {
+        if (filteredSavedGroups.length === 0 && filteredGroups.length === 0) {
           listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--hint-color);">Активных мини-групп не найдено</div>`;
           return;
         }
 
-        listEl.innerHTML = filteredGroups.map(grp => {
+        const savedGroupsHtml = filteredSavedGroups.map(grp => {
+          const membersList = Array.isArray(grp.members) ? grp.members : [];
+          const grpSlots = slots.filter(s => membersList.some(m => m.studentId === s.studentId && (m.subjectId || '') === (s.subjectId || '')));
+          const uniqueScheds = [];
+          grpSlots.forEach(sl => {
+            const lbl = `${shortDays[sl.dayOfWeek]} ${sl.time}–${getEndTime(sl.time, grp.duration || 60)}`;
+            if (!uniqueScheds.includes(lbl)) uniqueScheds.push(lbl);
+          });
+          const schedText = uniqueScheds.length > 0 ? uniqueScheds.join(' • ') : 'График не назначен';
+          const lessonTotalRub = membersList.reduce((sum, m) => sum + Number(m.price || grp.price || 0), 0);
+
+          const membersHtml = membersList.map(m => {
+            const liveSt = studentMap[m.studentId];
+            const liveSubj = liveSt ? getStudentSubjectInfo(liveSt, m.subjectId || '') : null;
+            const bal = liveSubj ? Number(liveSubj.balance ?? 0) : Number(m.balance ?? 0);
+            const priceFormatted = Number(m.price || grp.price || 0).toLocaleString('ru-RU');
+            const mContacts = liveSt ? normalizeStudentContacts(liveSt) : [];
+            const mContactsHtml = mContacts.length > 0
+              ? `<div class="st-contacts-tags" style="margin-top:4px;">${mContacts.map((c, cIdx) => `<button type="button" class="st-contact-tag" onclick="event.stopPropagation(); openStudentDirectContact('${liveSt.id}', ${cIdx})" title="Связаться">${escapeHtml(c.value)}</button>`).join('')}</div>`
+              : '';
+            return `
+              <div class="grp-overview-member" style="align-items:flex-start;">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:14px; display:flex; align-items:center; gap:5px; cursor:pointer;" onclick="${liveSt ? `editStudent('${liveSt.id}')` : ''}">${svgIcon('user', 14)} ${escapeHtml(m.name || 'Ученик')}</div>
+                  <div style="font-size:12px; color:var(--hint-color);">${priceFormatted} ₽ / занятие</div>
+                  ${mContactsHtml}
+                </div>
+                ${liveSt && liveSubj ? `<div style="display:flex; align-items:center; flex-shrink:0; margin-top:2px;">${renderAgendaBalanceTopUpControl(liveSt.id, liveSubj.id, bal, Number(m.price || grp.price || 0))}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="grp-overview-card">
+              <div class="grp-overview-head">
+                <div>
+                  <div class="card-title" style="cursor:pointer;" onclick="editGroup('${grp.id}')">${svgIcon('users', 16)} ${escapeHtml(grp.subject || 'Группа')}</div>
+                  <div class="card-subtitle">Доход за урок: <b>${lessonTotalRub.toLocaleString('ru-RU')} ₽</b> • ${Number(grp.duration || 60)} мин</div>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
+                  <span class="status-pill" style="background:var(--button-soft); color:var(--button-color);">${membersList.length} уч.</span>
+                  <div class="agenda-more-wrap">
+                    <button type="button" class="agenda-more-btn" style="padding:5px 11px; font-size:12.5px;" onclick="toggleAgendaMoreMenu(event, this)">Ещё:</button>
+                    <div class="agenda-more-menu" style="bottom:auto; top:calc(100% + 6px); min-width:155px;">
+                      <button type="button" class="agenda-more-item" onclick="closeAgendaMoreMenus(); editGroup('${grp.id}')">${svgIcon('edit', 14)} Изменить</button>
+                      <button type="button" class="agenda-more-item danger" onclick="closeAgendaMoreMenus(); deleteGroupById('${grp.id}')">${svgIcon('trash', 14)} Удалить</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="grp-overview-sched">${svgIcon('clock', 13)} ${escapeHtml(schedText)}</div>
+              ${grp.note ? `<div style="font-size:12px; color:var(--hint-color); margin-bottom:8px;">Заметка: ${escapeHtml(grp.note)}</div>` : ''}
+              <div>${membersHtml}</div>
+              <button type="button" class="btn btn-soft-accent btn-sm" style="margin-top:8px;" onclick="scheduleSavedGroup('${grp.id}')">Поставить в расписание</button>
+            </div>
+          `;
+        }).join('');
+
+        listEl.innerHTML = savedGroupsHtml + filteredGroups.map(grp => {
           const getDayRank = (d) => (Number(d) === 0 ? 7 : Number(d));
           const sortedScheds = [...grp.schedules].sort((a, b) => getDayRank(a.dayOfWeek) - getDayRank(b.dayOfWeek) || a.time.localeCompare(b.time));
           const schedStr = sortedScheds.map(sc => `${shortDays[sc.dayOfWeek]} ${sc.time}–${sc.endTime}`).join(' • ');
@@ -2116,3 +2181,400 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
     window.addEventListener('resize', () => {
       refreshCollapsibleNotesVisibility();
     });
+
+    // --- РЕДАКТОР И УПРАВЛЕНИЕ ГРУППАМИ ---
+    function createEmptyGroupMember() {
+      return {
+        studentId: '',
+        subjectId: '',
+        name: '',
+        contacts: [{ type: 'tg', value: '' }],
+        note: '',
+        balance: 0
+      };
+    }
+
+    function renderGroupMemberContacts(contactsList) {
+      const container = document.getElementById('grp-member-contacts-container');
+      if (!container) return;
+      container.innerHTML = '';
+      const list = Array.isArray(contactsList) && contactsList.length > 0
+        ? contactsList
+        : [{ type: 'tg', value: '' }];
+
+      const platformOptions = Object.entries(CONTACT_PLATFORMS).map(([key, info]) => ({
+        value: key,
+        label: `${info.icon} ${info.label}`
+      }));
+
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'contact-row';
+        const csId = `cs-grp-contact-${Date.now()}-${idx}`;
+        const hiddenId = `val-grp-contact-${Date.now()}-${idx}`;
+        const ph = (CONTACT_PLATFORMS[item.type] || CONTACT_PLATFORMS.tg).placeholder;
+        const delBtn = list.length > 1
+          ? `<button type="button" class="contact-remove-btn" onclick="removeGroupMemberContactRow(${idx})" title="Удалить">✕</button>`
+          : '';
+        row.innerHTML = `
+          <div class="contact-row-top">
+            <input type="hidden" id="${hiddenId}" class="grp-contact-type-val" value="${item.type || 'tg'}" />
+            <div class="custom-select" id="${csId}"></div>
+            ${delBtn}
+          </div>
+          <input type="text" class="contact-value-input grp-contact-val-input" value="${escapeHtml(item.value || '')}" placeholder="${ph}" oninput="syncActiveGroupMemberToArray()" />
+        `;
+        container.appendChild(row);
+        renderCustomSelect(csId, hiddenId, platformOptions, item.type || 'tg', (newType) => {
+          const info = CONTACT_PLATFORMS[newType] || CONTACT_PLATFORMS.tg;
+          const inp = row.querySelector('.grp-contact-val-input');
+          if (inp) inp.placeholder = info.placeholder;
+          syncActiveGroupMemberToArray();
+        });
+      });
+    }
+
+    function addGroupMemberContactRow() {
+      syncActiveGroupMemberToArray();
+      const member = groupEditorMembers[activeGroupMemberIdx];
+      if (!member) return;
+      member.contacts.push({ type: 'tg', value: '' });
+      renderGroupMemberContacts(member.contacts);
+    }
+
+    function removeGroupMemberContactRow(idx) {
+      syncActiveGroupMemberToArray();
+      const member = groupEditorMembers[activeGroupMemberIdx];
+      if (!member || member.contacts.length <= 1) return;
+      member.contacts.splice(idx, 1);
+      renderGroupMemberContacts(member.contacts);
+    }
+
+    function syncActiveGroupMemberToArray() {
+      const member = groupEditorMembers[activeGroupMemberIdx];
+      if (!member) return;
+      const existingIdEl = document.getElementById('grp-member-existing-id');
+      const nameEl = document.getElementById('grp-member-name');
+      const noteEl = document.getElementById('grp-member-note');
+      const balEl = document.getElementById('grp-member-balance');
+
+      const contactRows = document.querySelectorAll('#grp-member-contacts-container .contact-row');
+      const parsedContacts = [];
+      contactRows.forEach(row => {
+        const typeInp = row.querySelector('.grp-contact-type-val');
+        const valInp = row.querySelector('.grp-contact-val-input');
+        parsedContacts.push({
+          type: typeInp ? typeInp.value : 'tg',
+          value: valInp ? valInp.value.trim() : ''
+        });
+      });
+
+      groupEditorMembers[activeGroupMemberIdx] = {
+        ...member,
+        studentId: existingIdEl ? existingIdEl.value : '',
+        name: nameEl ? nameEl.value.trim() : '',
+        contacts: parsedContacts.length > 0 ? parsedContacts : [{ type: 'tg', value: '' }],
+        note: noteEl ? noteEl.value.trim() : '',
+        balance: balEl && balEl.value !== '' ? Number(balEl.value) : 0
+      };
+      renderGroupMemberTabs();
+    }
+
+    function onGroupMemberFieldChange() {
+      syncActiveGroupMemberToArray();
+    }
+
+    function renderGroupMemberTabs() {
+      const bar = document.getElementById('group-members-tabs-bar');
+      if (!bar) return;
+      const tabsHtml = groupEditorMembers.map((m, idx) => {
+        const label = (m.name || '').trim() || `Ученик ${idx + 1}`;
+        const activeClass = idx === activeGroupMemberIdx ? 'active' : '';
+        return `<button type="button" class="subject-tab-btn ${activeClass}" onclick="switchGroupMemberTab(${idx})">${escapeHtml(label)}</button>`;
+      }).join('');
+      bar.innerHTML = `${tabsHtml}<button type="button" class="subject-tab-add" onclick="addGroupMemberTab()">+ Ученик</button>`;
+
+      const delBtn = document.getElementById('btn-remove-group-member-tab');
+      if (delBtn) {
+        delBtn.style.display = groupEditorMembers.length > 1 ? 'inline-flex' : 'none';
+      }
+    }
+
+    async function loadActiveGroupMemberToForm() {
+      const member = groupEditorMembers[activeGroupMemberIdx];
+      if (!member) return;
+
+      const students = await dbGetAll('students');
+      const studentOptions = [
+        { value: '', label: 'Новый ученик (создать карточку)' },
+        ...students.map(s => ({ value: s.id, label: s.name }))
+      ];
+
+      renderCustomSelect('cs-grp-member-existing', 'grp-member-existing-id', studentOptions, member.studentId || '', async (pickedId) => {
+        if (!pickedId) {
+          groupEditorMembers[activeGroupMemberIdx].studentId = '';
+          groupEditorMembers[activeGroupMemberIdx].subjectId = '';
+          renderGroupMemberTabs();
+          return;
+        }
+        const st = students.find(s => s.id === pickedId);
+        if (!st) return;
+        const contacts = normalizeStudentContacts(st);
+        const subj = getStudentSubjectInfo(st, '');
+        groupEditorMembers[activeGroupMemberIdx] = {
+          ...groupEditorMembers[activeGroupMemberIdx],
+          studentId: st.id,
+          name: st.name || '',
+          contacts: contacts.length > 0 ? contacts : [{ type: 'tg', value: '' }],
+          note: st.note || '',
+          balance: Number(subj?.balance ?? st.balance ?? 0)
+        };
+        await loadActiveGroupMemberToForm();
+      });
+
+      const nameEl = document.getElementById('grp-member-name');
+      const noteEl = document.getElementById('grp-member-note');
+      const balEl = document.getElementById('grp-member-balance');
+
+      if (nameEl) {
+        nameEl.value = member.name || '';
+        autoResizeTextarea(nameEl);
+      }
+      if (noteEl) {
+        noteEl.value = member.note || '';
+        autoResizeTextarea(noteEl);
+      }
+      if (balEl) balEl.value = member.balance ?? 0;
+
+      renderGroupMemberContacts(member.contacts);
+      renderGroupMemberTabs();
+    }
+
+    async function switchGroupMemberTab(idx) {
+      if (idx === activeGroupMemberIdx || !groupEditorMembers[idx]) return;
+      syncActiveGroupMemberToArray();
+      activeGroupMemberIdx = idx;
+      await loadActiveGroupMemberToForm();
+    }
+
+    async function addGroupMemberTab() {
+      syncActiveGroupMemberToArray();
+      groupEditorMembers.push(createEmptyGroupMember());
+      activeGroupMemberIdx = groupEditorMembers.length - 1;
+      await loadActiveGroupMemberToForm();
+    }
+
+    async function removeActiveGroupMemberTab() {
+      if (groupEditorMembers.length <= 1) return;
+      groupEditorMembers.splice(activeGroupMemberIdx, 1);
+      activeGroupMemberIdx = Math.max(0, activeGroupMemberIdx - 1);
+      await loadActiveGroupMemberToForm();
+      showToast('Ученик убран из группы');
+    }
+
+    async function handleAddGroupClick() {
+      editingGroupId = null;
+      document.getElementById('grp-id').value = '';
+      document.getElementById('group-modal-title').textContent = 'Новая группа';
+      document.getElementById('grp-subject').value = '';
+      document.getElementById('grp-price').value = '';
+      document.getElementById('grp-duration').value = '60';
+      document.getElementById('grp-subject-note').value = '';
+
+      groupEditorMembers = [createEmptyGroupMember(), createEmptyGroupMember()];
+      activeGroupMemberIdx = 0;
+      await loadActiveGroupMemberToForm();
+      openModal('modal-group');
+    }
+
+    async function editGroup(groupId) {
+      const [groups, students] = await Promise.all([
+        dbGetAll('groups'),
+        dbGetAll('students')
+      ]);
+      const grp = groups.find(g => g.id === groupId);
+      if (!grp) return;
+
+      editingGroupId = grp.id;
+      document.getElementById('grp-id').value = grp.id;
+      document.getElementById('group-modal-title').textContent = 'Редактировать группу';
+      document.getElementById('grp-subject').value = grp.subject || '';
+      document.getElementById('grp-price').value = grp.price || '';
+      document.getElementById('grp-duration').value = grp.duration || 60;
+      document.getElementById('grp-subject-note').value = grp.note || '';
+
+      groupEditorMembers = (grp.members || []).map(m => {
+        const liveSt = students.find(s => s.id === m.studentId);
+        const liveSubj = liveSt ? getStudentSubjectInfo(liveSt, m.subjectId || '') : null;
+        return {
+          studentId: m.studentId || '',
+          subjectId: m.subjectId || '',
+          name: liveSt ? liveSt.name : (m.name || ''),
+          contacts: liveSt ? normalizeStudentContacts(liveSt) : (m.contacts || [{ type: 'tg', value: '' }]),
+          note: liveSt ? (liveSt.note || '') : (m.note || ''),
+          balance: liveSubj ? Number(liveSubj.balance ?? 0) : Number(m.balance ?? 0)
+        };
+      });
+
+      if (groupEditorMembers.length === 0) {
+        groupEditorMembers = [createEmptyGroupMember()];
+      }
+      activeGroupMemberIdx = 0;
+      await loadActiveGroupMemberToForm();
+      openModal('modal-group');
+    }
+
+    async function saveGroupEditor(silent = false) {
+      syncActiveGroupMemberToArray();
+      const subject = document.getElementById('grp-subject').value.trim();
+      const price = Number(document.getElementById('grp-price').value || 0);
+      const duration = Number(document.getElementById('grp-duration').value || 60);
+      const subjNote = document.getElementById('grp-subject-note').value.trim();
+
+      if (!subject) {
+        showToast('Укажите название предмета группы');
+        return null;
+      }
+      if (price <= 0) {
+        showToast('Укажите стоимость занятия');
+        return null;
+      }
+
+      const validMembers = groupEditorMembers.filter(m => (m.name || '').trim().length > 0);
+      if (validMembers.length === 0) {
+        showToast('Добавьте хотя бы одного ученика в группу');
+        return null;
+      }
+
+      const allStudents = await dbGetAll('students');
+      const savedMembers = [];
+
+      for (let i = 0; i < validMembers.length; i++) {
+        const m = validMembers[i];
+        const cleanContacts = (m.contacts || []).filter(c => (c.value || '').trim().length > 0);
+        let stRecord = m.studentId ? allStudents.find(s => s.id === m.studentId) : null;
+        let subjId = m.subjectId || `subj_grp_${Date.now()}_${i}`;
+
+        if (stRecord) {
+          const existingSubjects = normalizeStudentSubjects(stRecord);
+          const subjIdx = existingSubjects.findIndex(s => s.id === subjId || (s.format === 'group' && s.subject.toLowerCase() === subject.toLowerCase()));
+          if (subjIdx >= 0) {
+            subjId = existingSubjects[subjIdx].id;
+            existingSubjects[subjIdx] = {
+              ...existingSubjects[subjIdx],
+              subject,
+              format: 'group',
+              price,
+              duration,
+              balance: Number(m.balance ?? 0),
+              note: subjNote
+            };
+          } else {
+            existingSubjects.push({
+              id: subjId,
+              subject,
+              format: 'group',
+              price,
+              duration,
+              balance: Number(m.balance ?? 0),
+              note: subjNote
+            });
+          }
+          stRecord.name = m.name.trim();
+          stRecord.contacts = cleanContacts;
+          stRecord.contact = cleanContacts[0] ? cleanContacts[0].value : '';
+          stRecord.note = m.note || stRecord.note || '';
+          stRecord.subjects = existingSubjects;
+          await dbPut('students', stRecord);
+        } else {
+          const newStId = 'st_' + Date.now() + '_' + i;
+          stRecord = {
+            id: newStId,
+            name: m.name.trim(),
+            subject,
+            format: 'group',
+            price,
+            duration,
+            balance: Number(m.balance ?? 0),
+            contacts: cleanContacts,
+            contact: cleanContacts[0] ? cleanContacts[0].value : '',
+            note: m.note || '',
+            subjects: [{
+              id: subjId,
+              subject,
+              format: 'group',
+              price,
+              duration,
+              balance: Number(m.balance ?? 0),
+              note: subjNote
+            }]
+          };
+          await dbPut('students', stRecord);
+        }
+
+        savedMembers.push({
+          studentId: stRecord.id,
+          subjectId: subjId,
+          name: stRecord.name,
+          price,
+          balance: Number(m.balance ?? 0)
+        });
+      }
+
+      const groupId = document.getElementById('grp-id').value || ('grp_' + Date.now());
+      const groupObj = {
+        id: groupId,
+        subject,
+        price,
+        duration,
+        note: subjNote,
+        members: savedMembers
+      };
+
+      await dbPut('groups', groupObj);
+      closeModal('modal-group');
+      if (!silent) showToast('Группа сохранена');
+      await renderAll();
+      return groupObj;
+    }
+
+    async function promptGroupScheduleType() {
+      const savedGroup = await saveGroupEditor(true);
+      if (!savedGroup) return;
+      pendingGroupScheduleSetup = savedGroup;
+      openModal('modal-group-schedule-type');
+    }
+
+    async function confirmGroupScheduleTypeChoice(lessonType) {
+      closeModal('modal-group-schedule-type');
+      const grp = pendingGroupScheduleSetup;
+      pendingGroupScheduleSetup = null;
+      if (!grp) return;
+
+      if (lessonType === 'regular') {
+        await openSlotModalWithGroup(grp);
+      } else {
+        await openExtraModalWithGroup(grp);
+      }
+    }
+
+    async function scheduleSavedGroup(groupId) {
+      const groups = await dbGetAll('groups');
+      const grp = groups.find(g => g.id === groupId);
+      if (!grp) return;
+      pendingGroupScheduleSetup = grp;
+      openModal('modal-group-schedule-type');
+    }
+
+    async function deleteGroupById(groupId) {
+      const ok = await showConfirmDialog({
+        title: 'Удалить группу?',
+        message: 'Карточка группы будет удалена, но сами ученики останутся в общем списке.',
+        confirmText: 'Удалить',
+        icon: svgIcon('trash', 24)
+      });
+      if (!ok) return;
+      await dbDelete('groups', groupId);
+      showToast('Группа удалена');
+      await renderAll();
+    }
