@@ -672,9 +672,9 @@
           }
         }
 
-        if (activeTabId === 'finance' && (financePeriod === 'weeks' || financePeriod === 'months')) {
-          const startedInHero = container._lastTouchTarget?.closest?.('.fin-hero-card, #fin-month-nav');
-          if (startedInHero) {
+        if (activeTabId === 'finance') {
+          const startedInMonthNav = container._lastTouchTarget?.closest?.('#fin-month-nav');
+          if (startedInMonthNav && (financePeriod === 'weeks' || financePeriod === 'months')) {
             shiftFinancePeriod(swipeNext ? 1 : -1);
             triggerHaptic('light');
             const chartBox = document.getElementById('fin-charts-box');
@@ -683,6 +683,9 @@
               void chartBox.offsetWidth;
               chartBox.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
             }
+            return;
+          }
+          if (container._lastTouchTarget?.closest?.('#fin-charts-box')) {
             return;
           }
         }
