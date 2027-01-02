@@ -634,7 +634,7 @@
           return;
         }
         const target = e.target;
-        if (target && target.closest && target.closest('input, textarea, select, .wheel-picker, .filter-chips, .subject-tabs-bar, .stat-bars.is-scrollable, .bottom-nav, .fin-tabs')) {
+        if (target && target.closest && target.closest('textarea, select, .wheel-picker, .subject-tabs-bar, .stat-bars.is-scrollable, .bottom-nav, .fin-tabs')) {
           ignoreGesture = true;
           return;
         }
@@ -683,9 +683,6 @@
               void chartBox.offsetWidth;
               chartBox.classList.add(swipeNext ? 'swipe-anim-next' : 'swipe-anim-prev');
             }
-            return;
-          }
-          if (container._lastTouchTarget?.closest?.('#fin-charts-box')) {
             return;
           }
         }

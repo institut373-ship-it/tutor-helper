@@ -331,13 +331,43 @@
         newFieldsEl.style.display = initialVal === '__new_student__' ? 'block' : 'none';
       }
 
+      const nameInp = card.querySelector('.grp-member-new-name');
+      if (nameInp) {
+        nameInp.addEventListener('input', () => refreshGroupMemberHeaders(prefix));
+      }
+
+      setActiveLessonGroupTab(prefix, container.children.length - 1);
+    }
+
+    function setActiveLessonGroupTab(prefix, activeIdx) {
+      const container = document.getElementById(`${prefix}-group-members`);
+      if (!container) return;
+      const cards = Array.from(container.children);
+      if (cards.length === 0) return;
+      const safeIdx = Math.max(0, Math.min(cards.length - 1, activeIdx));
+      container.dataset.activeIdx = String(safeIdx);
+
+      cards.forEach((card, idx) => {
+        card.style.display = idx === safeIdx ? 'block' : 'none';
+      });
       refreshGroupMemberHeaders(prefix);
+    }
+
+    function removeActiveLessonGroupMember(prefix) {
+      const container = document.getElementById(`${prefix}-group-members`);
+      if (!container) return;
+      const cards = Array.from(container.children);
+      if (cards.length <= 1) return;
+      const activeIdx = Number(container.dataset.activeIdx || 0);
+      const targetCard = cards[activeIdx];
+      if (targetCard) targetCard.remove();
+      setActiveLessonGroupTab(prefix, Math.max(0, activeIdx - 1));
     }
 
     function removeGroupMemberRow(prefix, uid) {
       const el = document.getElementById(uid);
       if (el) el.remove();
-      refreshGroupMemberHeaders(prefix);
+      setActiveLessonGroupTab(prefix, 0);
     }
 
     function renderGroupMemberBalancePicker(uid, balanceVal = 0) {
@@ -408,13 +438,37 @@
 
     function refreshGroupMemberHeaders(prefix) {
       const container = document.getElementById(`${prefix}-group-members`);
+      const tabsBar = document.getElementById(`${prefix}-group-tabs-bar`);
+      const topDelBtn = document.getElementById(`btn-${prefix}-remove-group-member`);
       if (!container) return;
       const cards = Array.from(container.children);
+      const activeIdx = Math.max(0, Math.min(cards.length - 1, Number(container.dataset.activeIdx || 0)));
+
+      if (tabsBar) {
+        const tabsHtml = cards.map((card, idx) => {
+          const pickedVal = card.querySelector('.grp-member-student-id')?.value || '';
+          let label = `Ученик ${idx + 1}`;
+          if (pickedVal === '__new_student__') {
+            const typed = (card.querySelector('.grp-member-new-name')?.value || '').trim();
+            if (typed) label = typed;
+          } else if (pickedVal) {
+            const selectedText = card.querySelector('.custom-select-text')?.textContent?.trim();
+            if (selectedText) label = selectedText;
+          }
+          return `<button type="button" class="subject-tab-btn ${idx === activeIdx ? 'active' : ''}" onclick="setActiveLessonGroupTab('${prefix}', ${idx})">${escapeHtml(label)}</button>`;
+        }).join('');
+        tabsBar.innerHTML = `${tabsHtml}<button type="button" class="subject-tab-add" onclick="addGroupMemberRow('${prefix}')">+ Ученик</button>`;
+      }
+
+      if (topDelBtn) {
+        topDelBtn.style.display = cards.length > 1 ? 'inline-flex' : 'none';
+      }
+
       cards.forEach((card, idx) => {
         const titleEl = card.querySelector('.group-member-title');
         if (titleEl) titleEl.textContent = `Ученик ${idx + 1}`;
         const delBtn = card.querySelector('.group-member-del');
-        if (delBtn) delBtn.style.display = cards.length > 1 ? 'inline-flex' : 'none';
+        if (delBtn) delBtn.style.display = 'none';
       });
     }
 
@@ -942,12 +996,16 @@
       await openSlotModal();
       await setLessonModalFormat('slot', 'group');
       await applySavedGroupToLessonModal('slot', grp.id);
+      setActiveLessonGroupTab('slot', 0);
+      forceConfirmCloseSlotModal = true;
     }
 
     async function openExtraModalWithGroup(grp) {
       await openExtraModal();
       await setLessonModalFormat('extra', 'group');
       await applySavedGroupToLessonModal('extra', grp.id);
+      setActiveLessonGroupTab('extra', 0);
+      forceConfirmCloseSlotModal = true;
     }
 
     async function openSlotModal() {
@@ -1271,6 +1329,7 @@
               price: 0
             });
           }
+          forceConfirmCloseSlotModal = false;
           closeModal('modal-extra-lesson');
           showToast(isTrialLesson ? `Пробный групповой урок добавлен (${groupMembers.length} уч.)` : `Групповой урок добавлен (${groupMembers.length} уч.)`);
           renderAll();

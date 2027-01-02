@@ -340,14 +340,14 @@
   </div>
 
   <!-- Модальное окно: Редактор группы -->
-  <div id="modal-group" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-group')">
+  <div id="modal-group" class="modal-backdrop" onclick="if(event.target===this) requestCloseGroupModal()">
     <div class="modal">
       <div class="modal-header">
         <div>
           <h3 id="group-modal-title">Новая группа</h3>
           <div style="font-size:12px; color:var(--hint-color); margin-top:2px;">Состав участников, предмет и стоимость</div>
         </div>
-        <button class="modal-close" onclick="closeModal('modal-group')">✕</button>
+        <button class="modal-close" onclick="requestCloseGroupModal()">✕</button>
       </div>
       <input type="hidden" id="grp-id" value="" />
 
@@ -388,31 +388,98 @@
         </div>
       </div>
 
-      <!-- Блок: Предметы группы -->
+      <!-- Блок: Предметы группы (полный аналог предмета ученика с шаблонами и барабаном) -->
       <div class="editor-section editor-section-subjects">
         <div class="editor-section-title">
           <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Предметы группы</span>
         </div>
 
         <div class="form-group">
+          <div class="subject-tpl-dropdown" id="grp-preset-tpl-dropdown" style="margin-top:0;">
+            <button type="button" class="btn-pick-template" onclick="toggleGroupPresetTemplateMenu(event)">
+              <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон предмета</span>
+              <span class="custom-select-arrow">▾</span>
+            </button>
+            <div class="subject-tpl-menu" id="grp-preset-tpl-menu"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
           <label>Название предмета *</label>
-          <textarea id="grp-subject" rows="1" placeholder="Например: Английский язык (B1)" oninput="autoResizeTextarea(this)"></textarea>
+          <div class="subject-input-row">
+            <textarea id="grp-subject" rows="1" placeholder="Напишите предмет..." oninput="autoResizeTextarea(this)"></textarea>
+            <button type="button" class="btn-save-template" onclick="saveGroupSubjectAsTemplate()" title="Сохранить в свои шаблоны">+ В шаблон</button>
+          </div>
+          <div class="subject-tpl-dropdown" id="grp-subject-tpl-dropdown">
+            <button type="button" class="btn-pick-template" onclick="toggleGroupSubjectTemplateMenu(event)">
+              <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон</span>
+              <span class="custom-select-arrow">▾</span>
+            </button>
+            <div class="subject-tpl-menu" id="grp-subject-tpl-menu"></div>
+          </div>
         </div>
 
         <div class="form-group">
           <label>Стоимость 1 занятия с ученика (₽) *</label>
-          <input type="number" id="grp-price" placeholder="Напишите стоимость..." />
+          <div class="subject-input-row">
+            <div class="price-input-wrap">
+              <input type="number" id="grp-price" placeholder="Напишите стоимость..." />
+            </div>
+            <button type="button" class="btn-save-template" onclick="saveGroupPriceAsTemplate()" title="Сохранить цену в шаблоны">+ В шаблон</button>
+          </div>
+          <div class="subject-tpl-dropdown" id="grp-price-tpl-dropdown">
+            <button type="button" class="btn-pick-template" onclick="toggleGroupPriceTemplateMenu(event)">
+              <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон</span>
+              <span class="custom-select-arrow">▾</span>
+            </button>
+            <div class="subject-tpl-menu" id="grp-price-tpl-menu"></div>
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Длительность занятия (мин)</label>
-          <input type="number" id="grp-duration" value="60" min="15" max="360" />
+          <label>Длительность занятия</label>
+          <input type="hidden" id="grp-duration" value="60" />
+          <div class="duration-dual-row">
+            <div class="duration-current-box" id="grp-duration-current-display">60 мин</div>
+            <button type="button" class="custom-select-trigger" style="flex:1; min-width:0;" onclick="toggleGroupDurationWheelBox()">
+              <span class="custom-select-text" style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Указать другое время</span>
+              <span class="custom-select-arrow">▾</span>
+            </button>
+          </div>
+          <div class="custom-duration-box" id="grp-custom-duration-box">
+            <div class="custom-duration-banner">
+              <span style="color:var(--hint-color);">Своя длительность:</span>
+              <strong id="grp-custom-duration-display">1 ч 00 мин (60 мин)</strong>
+            </div>
+            <div class="wheel-picker" style="height:136px;">
+              <div class="wheel-highlight"></div>
+              <div class="wheel-fade-top"></div>
+              <div class="wheel-col" id="grp-dur-wheel-hours" style="padding:48px 0; width:64px;"></div>
+              <div class="wheel-unit-label">ч</div>
+              <div class="wheel-col" id="grp-dur-wheel-minutes" style="padding:48px 0; width:64px;"></div>
+              <div class="wheel-unit-label">мин</div>
+              <div class="wheel-fade-bottom"></div>
+            </div>
+            <div class="custom-duration-actions">
+              <button type="button" class="custom-duration-done-btn" onclick="confirmGroupDurationSelection(false)">Применить</button>
+              <button type="button" class="custom-duration-tpl-btn" onclick="confirmGroupDurationSelection(true)"><span style="white-space:nowrap;">Применить +</span> <span style="white-space:nowrap;">в шаблон</span></button>
+            </div>
+          </div>
+          <div class="subject-tpl-dropdown" id="grp-duration-tpl-dropdown">
+            <button type="button" class="btn-pick-template" onclick="toggleGroupDurationTemplateMenu(event)">
+              <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Выбрать шаблон</span>
+              <span class="custom-select-arrow">▾</span>
+            </button>
+            <div class="subject-tpl-menu" id="grp-duration-tpl-menu"></div>
+          </div>
         </div>
 
         <div class="form-group" style="margin-bottom:0;">
-          <label>Заметка по предмету группы</label>
-          <textarea id="grp-subject-note" rows="1" placeholder="Например: программа, учебник" oninput="autoResizeTextarea(this)"></textarea>
+          <label>Доп. заметка по предмету</label>
+          <textarea id="grp-subject-note" rows="1" placeholder="Например: программа, учебник" oninput="autoResizeTextarea(this); updateGroupTemplateButtonsState();"></textarea>
         </div>
+
+        <button type="button" id="btn-save-grp-full-preset" class="btn btn-soft-accent btn-sm" style="margin-top:8px;" onclick="saveFullGroupSubjectPreset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Сохранить предмет в шаблон</button>
       </div>
 
       <button type="button" class="btn" onclick="saveGroupEditor(false)">Сохранить группу</button>
@@ -473,10 +540,16 @@
         </div>
       </div>
       <div id="slot-group-section" style="display:none;">
-        <div id="slot-group-members"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:8px;" onclick="addGroupMemberRow('slot')">+ Добавить ученика</button>
+        <div class="editor-section" style="margin-bottom:10px;">
+          <div class="editor-section-title" style="justify-content:space-between;">
+            <span>Участники группы</span>
+            <button type="button" id="btn-slot-remove-group-member" class="btn btn-sm btn-red" style="width:auto; padding:3px 8px; font-size:11px; display:none;" onclick="removeActiveLessonGroupMember('slot')">Удалить ученика</button>
+          </div>
+          <div class="subject-tabs-bar" id="slot-group-tabs-bar"></div>
+          <div id="slot-group-members"></div>
+        </div>
         <div class="subject-tpl-dropdown" id="slot-saved-group-dropdown" style="margin-top:0; margin-bottom:12px;">
-          <button type="button" class="btn btn-soft-accent btn-sm" onclick="toggleSavedGroupPickerMenu(event, 'slot')">Выбрать уже заполненную группу ▾</button>
+          <button type="button" class="btn btn-outline btn-sm" style="background:var(--secondary-bg);" onclick="toggleSavedGroupPickerMenu(event, 'slot')">Выбрать уже заполненную группу ▾</button>
           <div class="subject-tpl-menu" id="slot-saved-group-menu"></div>
         </div>
       </div>
@@ -538,10 +611,16 @@
         <span class="trial-switch-track"><span class="trial-switch-thumb"></span></span>
       </button>
       <div id="extra-group-section" style="display:none;">
-        <div id="extra-group-members"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:8px;" onclick="addGroupMemberRow('extra')">+ Добавить ученика</button>
+        <div class="editor-section" style="margin-bottom:10px;">
+          <div class="editor-section-title" style="justify-content:space-between;">
+            <span>Участники группы</span>
+            <button type="button" id="btn-extra-remove-group-member" class="btn btn-sm btn-red" style="width:auto; padding:3px 8px; font-size:11px; display:none;" onclick="removeActiveLessonGroupMember('extra')">Удалить ученика</button>
+          </div>
+          <div class="subject-tabs-bar" id="extra-group-tabs-bar"></div>
+          <div id="extra-group-members"></div>
+        </div>
         <div class="subject-tpl-dropdown" id="extra-saved-group-dropdown" style="margin-top:0; margin-bottom:12px;">
-          <button type="button" class="btn btn-soft-accent btn-sm" onclick="toggleSavedGroupPickerMenu(event, 'extra')">Выбрать уже заполненную группу ▾</button>
+          <button type="button" class="btn btn-outline btn-sm" style="background:var(--secondary-bg);" onclick="toggleSavedGroupPickerMenu(event, 'extra')">Выбрать уже заполненную группу ▾</button>
           <div class="subject-tpl-menu" id="extra-saved-group-menu"></div>
         </div>
       </div>

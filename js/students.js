@@ -360,6 +360,8 @@
       } else if (activeUnsavedContext === 'homework') {
         activeHomeworkModalCtx = null;
         closeModal('modal-homework-view');
+      } else if (activeUnsavedContext === 'group') {
+        closeModal('modal-group');
       } else {
         closeModal('modal-student');
       }
@@ -373,6 +375,8 @@
         await saveExtraOrReschedule();
       } else if (activeUnsavedContext === 'homework') {
         await saveHomeworkFromViewModal();
+      } else if (activeUnsavedContext === 'group') {
+        await saveGroupEditor(false);
       } else {
         await saveStudent();
       }
@@ -2305,9 +2309,16 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
       if (!member) return;
 
       const students = await dbGetAll('students');
+      const usedStudentIds = new Set(
+        groupEditorMembers
+          .filter((_, idx) => idx !== activeGroupMemberIdx)
+          .map(m => m.studentId)
+          .filter(Boolean)
+      );
+      const availableStudents = students.filter(s => !usedStudentIds.has(s.id));
       const studentOptions = [
         { value: '', label: 'Новый ученик (создать карточку)' },
-        ...students.map(s => ({ value: s.id, label: s.name }))
+        ...availableStudents.map(s => ({ value: s.id, label: s.name }))
       ];
 
       renderCustomSelect('cs-grp-member-existing', 'grp-member-existing-id', studentOptions, member.studentId || '', async (pickedId) => {
@@ -2317,17 +2328,21 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
           renderGroupMemberTabs();
           return;
         }
+        if (usedStudentIds.has(pickedId)) {
+          showToast('Этот ученик уже добавлен в группу');
+          return;
+        }
         const st = students.find(s => s.id === pickedId);
         if (!st) return;
         const contacts = normalizeStudentContacts(st);
-        const subj = getStudentSubjectInfo(st, '');
         groupEditorMembers[activeGroupMemberIdx] = {
           ...groupEditorMembers[activeGroupMemberIdx],
           studentId: st.id,
+          subjectId: '',
           name: st.name || '',
           contacts: contacts.length > 0 ? contacts : [{ type: 'tg', value: '' }],
           note: st.note || '',
-          balance: Number(subj?.balance ?? st.balance ?? 0)
+          balance: 0
         };
         await loadActiveGroupMemberToForm();
       });
@@ -2366,10 +2381,140 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
 
     async function removeActiveGroupMemberTab() {
       if (groupEditorMembers.length <= 1) return;
+      syncActiveGroupMemberToArray();
+      const cur = groupEditorMembers[activeGroupMemberIdx];
+      const hasContacts = (cur.contacts || []).some(c => (c.value || '').trim().length > 0);
+      const isEmptyDraft = !(cur.name || '').trim()
+        && !(cur.note || '').trim()
+        && !cur.studentId
+        && !hasContacts
+        && Number(cur.balance || 0) === 0;
+
+      if (!isEmptyDraft) {
+        const titleName = (cur.name || '').trim() || `Ученик ${activeGroupMemberIdx + 1}`;
+        const ok = await showConfirmDialog({
+          title: 'Удалить ученика из группы?',
+          message: `Участник «${titleName}» будет удалён из состава этой группы.`,
+          confirmText: 'Удалить',
+          icon: svgIcon('user', 24)
+        });
+        if (!ok) return;
+      }
+
       groupEditorMembers.splice(activeGroupMemberIdx, 1);
       activeGroupMemberIdx = Math.max(0, activeGroupMemberIdx - 1);
       await loadActiveGroupMemberToForm();
       showToast('Ученик убран из группы');
+    }
+
+    let groupInitialSnapshot = '';
+
+    function getGroupModalSnapshot() {
+      syncActiveGroupMemberToArray();
+      return JSON.stringify({
+        subject: (document.getElementById('grp-subject')?.value || '').trim(),
+        price: (document.getElementById('grp-price')?.value || '').trim(),
+        duration: Number(document.getElementById('grp-duration')?.value || 60),
+        note: (document.getElementById('grp-subject-note')?.value || '').trim(),
+        members: groupEditorMembers
+      });
+    }
+
+    async function requestCloseGroupModal() {
+      if (getGroupModalSnapshot() !== groupInitialSnapshot) {
+        activeUnsavedContext = 'group';
+        const titleEl = document.getElementById('unsaved-dialog-title');
+        const msgEl = document.getElementById('unsaved-dialog-msg');
+        if (titleEl) titleEl.textContent = 'Закрыть без сохранения?';
+        if (msgEl) msgEl.textContent = 'Вы изменили данные группы. Сохранить изменения перед выходом?';
+        openModal('modal-unsaved');
+        return;
+      }
+      closeModal('modal-group');
+    }
+
+    function setGroupDurationValue(mins) {
+      const val = Math.max(15, Number(mins) || 60);
+      const hid = document.getElementById('grp-duration');
+      if (hid) hid.value = String(val);
+      const disp = document.getElementById('grp-duration-current-display');
+      if (disp) disp.textContent = `${val} мин`;
+    }
+
+    function syncGroupDurationFromWheel() {
+      const hCol = document.getElementById('grp-dur-wheel-hours');
+      const mCol = document.getElementById('grp-dur-wheel-minutes');
+      if (!hCol || !mCol) return 60;
+      const hIdx = Math.max(0, Math.min(6, Math.round(hCol.scrollTop / 40)));
+      const mIdx = Math.max(0, Math.min(11, Math.round(mCol.scrollTop / 40)));
+      hCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === hIdx));
+      mCol.querySelectorAll('.wheel-item').forEach((item, i) => item.classList.toggle('active', i === mIdx));
+      const total = Math.max(15, hIdx * 60 + mIdx * 5);
+      const banner = document.getElementById('grp-custom-duration-display');
+      if (banner) {
+        const hPart = hIdx > 0 ? `${hIdx} ч ` : '';
+        banner.textContent = `${hPart}${String(mIdx * 5).padStart(2, '0')} мин (${total} мин)`;
+      }
+      return total;
+    }
+
+    function initGroupDurationWheel() {
+      const hCol = document.getElementById('grp-dur-wheel-hours');
+      const mCol = document.getElementById('grp-dur-wheel-minutes');
+      if (!hCol || !mCol) return;
+      if (!hCol.dataset.ready) {
+        let hHtml = '';
+        for (let h = 0; h <= 6; h++) {
+          hHtml += `<div class="wheel-item" onclick="scrollWheelTo('grp-dur-wheel-hours', ${h})">${h}</div>`;
+        }
+        hCol.innerHTML = hHtml;
+
+        let mHtml = '';
+        for (let m = 0; m < 60; m += 5) {
+          mHtml += `<div class="wheel-item" onclick="scrollWheelTo('grp-dur-wheel-minutes', ${m / 5})">${String(m).padStart(2, '0')}</div>`;
+        }
+        mCol.innerHTML = mHtml;
+
+        hCol.addEventListener('scroll', syncGroupDurationFromWheel, { passive: true });
+        mCol.addEventListener('scroll', syncGroupDurationFromWheel, { passive: true });
+        bindSingleStepWheel(hCol, 6);
+        bindSingleStepWheel(mCol, 11);
+        hCol.dataset.ready = '1';
+      }
+      const cur = Number(document.getElementById('grp-duration')?.value || 60);
+      const h = Math.min(6, Math.floor(cur / 60));
+      const mIdx = Math.min(11, Math.round((cur % 60) / 5));
+      requestAnimationFrame(() => {
+        scrollWheelTo('grp-dur-wheel-hours', h, false);
+        scrollWheelTo('grp-dur-wheel-minutes', mIdx, false);
+        syncGroupDurationFromWheel();
+      });
+    }
+
+    function toggleGroupDurationWheelBox() {
+      const box = document.getElementById('grp-custom-duration-box');
+      if (!box) return;
+      const opening = !box.classList.contains('open');
+      box.classList.toggle('open', opening);
+      if (opening) initGroupDurationWheel();
+    }
+
+    function confirmGroupDurationSelection(saveToTpl) {
+      const total = syncGroupDurationFromWheel();
+      setGroupDurationValue(total);
+      document.getElementById('grp-custom-duration-box')?.classList.remove('open');
+      if (saveToTpl) {
+        if (!PRESET_DURATIONS.includes(String(total))) {
+          const list = getUserDurationTemplates();
+          if (!list.includes(total)) {
+            list.push(total);
+            setUserDurationTemplates(list);
+          }
+        }
+        showToast(`Длительность ${total} мин сохранена в шаблон`);
+      } else {
+        showToast(`Длительность: ${total} мин`);
+      }
     }
 
     async function handleAddGroupClick() {
@@ -2378,12 +2523,15 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
       document.getElementById('group-modal-title').textContent = 'Новая группа';
       document.getElementById('grp-subject').value = '';
       document.getElementById('grp-price').value = '';
-      document.getElementById('grp-duration').value = '60';
+      setGroupDurationValue(60);
       document.getElementById('grp-subject-note').value = '';
+      document.getElementById('grp-custom-duration-box')?.classList.remove('open');
 
       groupEditorMembers = [createEmptyGroupMember(), createEmptyGroupMember()];
       activeGroupMemberIdx = 0;
       await loadActiveGroupMemberToForm();
+      updateGroupTemplateButtonsState();
+      groupInitialSnapshot = getGroupModalSnapshot();
       openModal('modal-group');
     }
 
@@ -2400,8 +2548,9 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
       document.getElementById('group-modal-title').textContent = 'Редактировать группу';
       document.getElementById('grp-subject').value = grp.subject || '';
       document.getElementById('grp-price').value = grp.price || '';
-      document.getElementById('grp-duration').value = grp.duration || 60;
+      setGroupDurationValue(grp.duration || 60);
       document.getElementById('grp-subject-note').value = grp.note || '';
+      document.getElementById('grp-custom-duration-box')?.classList.remove('open');
 
       groupEditorMembers = (grp.members || []).map(m => {
         const liveSt = students.find(s => s.id === m.studentId);
@@ -2421,7 +2570,266 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
       }
       activeGroupMemberIdx = 0;
       await loadActiveGroupMemberToForm();
+      updateGroupTemplateButtonsState();
+      groupInitialSnapshot = getGroupModalSnapshot();
       openModal('modal-group');
+    }
+
+    function updateGroupTemplateButtonsState() {
+      const subjVal = (document.getElementById('grp-subject')?.value || '').trim();
+      const priceVal = Number(document.getElementById('grp-price')?.value || 0);
+      const durVal = Number(document.getElementById('grp-duration')?.value || 60);
+      const noteVal = (document.getElementById('grp-subject-note')?.value || '').trim();
+
+      const fullPresets = getFullSubjectPresets();
+
+      const subjBtn = document.getElementById('btn-save-grp-subject-tpl');
+      if (subjBtn) {
+        const inUserSubjs = getUserSubjectTemplates().some(s => String(s).toLowerCase() === subjVal.toLowerCase());
+        const inFullPresets = fullPresets.some(p => String(p.subject || '').toLowerCase() === subjVal.toLowerCase());
+        const isSaved = subjVal.length > 0 && (inUserSubjs || inFullPresets);
+        subjBtn.textContent = isSaved ? '✓ Выбрано' : '+ В шаблон';
+        subjBtn.classList.toggle('saved', isSaved);
+      }
+
+      const priceBtn = document.getElementById('btn-save-grp-price-tpl');
+      if (priceBtn) {
+        const inUserPrices = getUserPriceTemplates().map(Number).includes(priceVal);
+        const inFullPresets = fullPresets.some(p => Number(p.price) === priceVal);
+        const isSaved = priceVal > 0 && (inUserPrices || inFullPresets);
+        priceBtn.textContent = isSaved ? '✓ Выбрано' : '+ В шаблон';
+        priceBtn.classList.toggle('saved', isSaved);
+      }
+
+      const fullBtn = document.getElementById('btn-save-grp-full-preset');
+      if (fullBtn) {
+        const isFullSaved = subjVal.length > 0 && priceVal > 0 && getFullSubjectPresets().some(
+          p => (p.subject || '').toLowerCase() === subjVal.toLowerCase()
+            && (p.format || 'group') === 'group'
+            && Number(p.price) === priceVal
+            && Number(p.duration) === durVal
+            && (p.note || '').trim() === noteVal
+        );
+        fullBtn.innerHTML = isFullSaved
+          ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Сохранено в шаблон`
+          : `${svgIcon('save', 14)} Сохранить предмет в шаблон`;
+        fullBtn.style.background = isFullSaved ? 'var(--success-soft)' : '';
+        fullBtn.style.color = isFullSaved ? 'var(--success-color)' : '';
+        fullBtn.style.border = isFullSaved ? '1px solid var(--success-color)' : '';
+      }
+    }
+
+    function saveGroupSubjectAsTemplate() {
+      const val = document.getElementById('grp-subject')?.value.trim();
+      if (!val) {
+        showToast('Сначала введите название предмета');
+        return;
+      }
+      const list = getUserSubjectTemplates();
+      if (!list.some(item => item.toLowerCase() === val.toLowerCase())) {
+        list.unshift(val);
+        setUserSubjectTemplates(list);
+      }
+      updateGroupTemplateButtonsState();
+      showToast(`Предмет «${val}» сохранён в шаблон`);
+    }
+
+    function saveGroupPriceAsTemplate() {
+      const val = Number(document.getElementById('grp-price')?.value || 0);
+      if (val <= 0) {
+        showToast('Сначала укажите стоимость');
+        return;
+      }
+      const list = getUserPriceTemplates();
+      if (!list.includes(val)) {
+        list.push(val);
+        setUserPriceTemplates(list);
+      }
+      updateGroupTemplateButtonsState();
+      showToast(`Стоимость ${val} ₽ сохранена в шаблон`);
+    }
+
+    function saveFullGroupSubjectPreset() {
+      const subject = document.getElementById('grp-subject')?.value.trim();
+      const price = Number(document.getElementById('grp-price')?.value || 0);
+      const duration = Number(document.getElementById('grp-duration')?.value || 60);
+      const note = document.getElementById('grp-subject-note')?.value.trim() || '';
+      if (!subject) {
+        showToast('Укажите название предмета');
+        return;
+      }
+      if (!price || price <= 0) {
+        showToast('Укажите стоимость занятия');
+        return;
+      }
+      const presets = getFullSubjectPresets();
+      const exists = presets.some(
+        p => (p.subject || '').toLowerCase() === subject.toLowerCase() && (p.format || 'group') === 'group' && Number(p.price) === price && Number(p.duration) === duration && (p.note || '').trim() === note
+      );
+      if (exists) {
+        showToast('Такой шаблон предмета уже сохранён');
+        return;
+      }
+      presets.push({ subject, format: 'group', price, duration, note });
+      setFullSubjectPresets(presets);
+      updateGroupTemplateButtonsState();
+      showToast(`Шаблон «${subject}» сохранён`);
+    }
+
+    function toggleGroupPresetTemplateMenu(event) {
+      event.stopPropagation();
+      const dd = document.getElementById('grp-preset-tpl-dropdown');
+      const menu = document.getElementById('grp-preset-tpl-menu');
+      if (!dd || !menu) return;
+      const wasOpen = dd.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (wasOpen) return;
+
+      const presets = getFullSubjectPresets();
+      if (presets.length === 0) {
+        menu.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--hint-color); text-align:center;">Пока нет сохранённых шаблонов предмета.<br>Заполните поля ниже и нажмите «Сохранить предмет в шаблон».</div>`;
+      } else {
+        menu.innerHTML = presets.map((p, idx) => {
+          const fmtIcon = p.format === 'group' ? svgIcon('users', 14) : svgIcon('user', 14);
+          const priceTxt = Number(p.price || 0).toLocaleString('ru-RU');
+          const durTxt = Number(p.duration || 60);
+          const notePreview = (p.note || '').trim() ? ` • ${escapeHtml(p.note.trim())}` : '';
+          return `
+            <div class="subject-tpl-item" onclick="applyGroupFullPreset(${idx})">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:flex; align-items:center; gap:6px;"><span style="color:var(--button-color); display:inline-flex;">${fmtIcon}</span><span>${escapeHtml(p.subject)}</span></div>
+                <div style="font-size:11px; color:var(--hint-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${priceTxt} ₽ • ${durTxt} мин${notePreview}</div>
+              </div>
+              <button type="button" class="subject-tpl-del" onclick="event.stopPropagation(); deleteFullSubjectPreset(event, ${idx}); document.getElementById('grp-preset-tpl-dropdown').classList.remove('open');" title="Удалить шаблон">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    function applyGroupFullPreset(idx) {
+      document.getElementById('grp-preset-tpl-dropdown')?.classList.remove('open');
+      const p = getFullSubjectPresets()[idx];
+      if (!p) return;
+      const subjEl = document.getElementById('grp-subject');
+      const priceEl = document.getElementById('grp-price');
+      const noteEl = document.getElementById('grp-subject-note');
+      if (subjEl) {
+        subjEl.value = p.subject || '';
+        autoResizeTextarea(subjEl);
+      }
+      if (priceEl && p.price) priceEl.value = p.price;
+      setGroupDurationValue(p.duration || 60);
+      if (noteEl) {
+        noteEl.value = p.note || '';
+        autoResizeTextarea(noteEl);
+      }
+      updateGroupTemplateButtonsState();
+      showToast(`Применён шаблон «${p.subject}»`);
+    }
+
+    function deleteGroupSubjectTemplate(event, idx) {
+      event.stopPropagation();
+      const list = getUserSubjectTemplates();
+      const removed = list[idx];
+      list.splice(idx, 1);
+      setUserSubjectTemplates(list);
+      document.getElementById('grp-subject-tpl-dropdown')?.classList.remove('open');
+      updateGroupTemplateButtonsState();
+      if (removed) showToast(`Шаблон «${removed}» удалён`);
+    }
+
+    function deleteGroupPriceTemplate(event, idx) {
+      event.stopPropagation();
+      const list = getUserPriceTemplates();
+      const removed = list[idx];
+      list.splice(idx, 1);
+      setUserPriceTemplates(list);
+      document.getElementById('grp-price-tpl-dropdown')?.classList.remove('open');
+      updateGroupTemplateButtonsState();
+      if (removed !== undefined) showToast(`Шаблон ${removed} ₽ удалён`);
+    }
+
+    function deleteGroupDurationTemplate(event, mins) {
+      event.stopPropagation();
+      const list = getUserDurationTemplates().filter(v => v !== mins);
+      setUserDurationTemplates(list);
+      document.getElementById('grp-duration-tpl-dropdown')?.classList.remove('open');
+      updateGroupTemplateButtonsState();
+      showToast(`Шаблон ${mins} мин удалён`);
+    }
+
+    function toggleGroupSubjectTemplateMenu(event) {
+      event.stopPropagation();
+      const dd = document.getElementById('grp-subject-tpl-dropdown');
+      const menu = document.getElementById('grp-subject-tpl-menu');
+      if (!dd || !menu) return;
+      const wasOpen = dd.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (wasOpen) return;
+
+      const list = getUserSubjectTemplates();
+      if (list.length === 0) {
+        menu.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--hint-color); text-align:center;">Нет сохранённых предметов</div>`;
+      } else {
+        menu.innerHTML = list.map((s, idx) => `
+          <div class="subject-tpl-item" onclick="document.getElementById('grp-subject').value='${escapeHtml(s)}'; autoResizeTextarea(document.getElementById('grp-subject')); document.getElementById('grp-subject-tpl-dropdown').classList.remove('open'); updateGroupTemplateButtonsState();">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s)}</span>
+            <button type="button" class="subject-tpl-del" onclick="deleteGroupSubjectTemplate(event, ${idx})" title="Удалить шаблон">✕</button>
+          </div>
+        `).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    function toggleGroupPriceTemplateMenu(event) {
+      event.stopPropagation();
+      const dd = document.getElementById('grp-price-tpl-dropdown');
+      const menu = document.getElementById('grp-price-tpl-menu');
+      if (!dd || !menu) return;
+      const wasOpen = dd.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (wasOpen) return;
+
+      const list = getUserPriceTemplates();
+      if (list.length === 0) {
+        menu.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--hint-color); text-align:center;">Нет сохранённых цен</div>`;
+      } else {
+        menu.innerHTML = list.map((pr, idx) => `
+          <div class="subject-tpl-item" onclick="document.getElementById('grp-price').value='${pr}'; document.getElementById('grp-price-tpl-dropdown').classList.remove('open'); updateGroupTemplateButtonsState();">
+            <span>${Number(pr).toLocaleString('ru-RU')} ₽</span>
+            <button type="button" class="subject-tpl-del" onclick="deleteGroupPriceTemplate(event, ${idx})" title="Удалить шаблон">✕</button>
+          </div>
+        `).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    function toggleGroupDurationTemplateMenu(event) {
+      event.stopPropagation();
+      const dd = document.getElementById('grp-duration-tpl-dropdown');
+      const menu = document.getElementById('grp-duration-tpl-menu');
+      if (!dd || !menu) return;
+      const wasOpen = dd.classList.contains('open');
+      document.querySelectorAll('.custom-select.open, .st-quick-add.open, .subject-tpl-dropdown.open').forEach(el => el.classList.remove('open'));
+      if (wasOpen) return;
+
+      const userDurs = getUserDurationTemplates();
+      const list = Array.from(new Set([30, 45, 60, 90, 120, ...userDurs])).sort((a, b) => a - b);
+      menu.innerHTML = list.map(mins => {
+        const isCustom = !PRESET_DURATIONS.includes(String(mins));
+        const delBtn = isCustom
+          ? `<button type="button" class="subject-tpl-del" onclick="deleteGroupDurationTemplate(event, ${mins})" title="Удалить шаблон">✕</button>`
+          : '';
+        return `
+          <div class="subject-tpl-item" onclick="setGroupDurationValue(${mins}); document.getElementById('grp-duration-tpl-dropdown').classList.remove('open');">
+            <span>${formatDurationOptionLabel(mins, isCustom)}</span>
+            ${delBtn}
+          </div>
+        `;
+      }).join('');
+      dd.classList.add('open');
     }
 
     async function saveGroupEditor(silent = false) {
@@ -2444,6 +2852,18 @@ async function openCustomTopUpFromAgenda(event, studentId, subjectId) {
       if (validMembers.length === 0) {
         showToast('Добавьте хотя бы одного ученика в группу');
         return null;
+      }
+
+      const seenIds = new Set();
+      const seenNames = new Set();
+      for (const m of validMembers) {
+        const normName = m.name.trim().toLowerCase();
+        if ((m.studentId && seenIds.has(m.studentId)) || seenNames.has(normName)) {
+          showToast(`Ученик «${m.name.trim()}» добавлен в группу дважды`);
+          return null;
+        }
+        if (m.studentId) seenIds.add(m.studentId);
+        seenNames.add(normName);
       }
 
       const allStudents = await dbGetAll('students');
